@@ -10,6 +10,8 @@ Planer für Drohnenfotos in den Bergen: Gratflug zeigt vor dem Start, was die Dr
 - **Karte** mit Start, Drohne, Motiv, Bildausschnitt am Boden, Sonnenrichtung und Schatten der Berge. Alle drei Punkte lassen sich antippen oder ziehen.
 - **Flugwerte:** Höhe über Grund, Entfernung und Sichtlinie zum Start, Abstand zum nächsten Boden mit Hinweis ab 120 m
 - **Licht:** wann die Sonne das Motiv über den Bergen wirklich trifft, von welcher Seite sie kommt und welche halbe Stunde am schönsten ist. Liegt das Motiv im Winterschatten, steht dort der nächste Tag mit Sonne.
+- **Wetter in Flughöhe:** Wind an der Drohne, Böen im Vergleich zur Windgrenze des Modells, Temperatur, Niederschlag und Wolken, mit einem Urteil für die gewählte Stunde. Der schmale Streifen unter der Zeitleiste zeigt den ganzen Tag, eine Liste die nächsten 7 Tage mit dem schönsten Licht.
+- **Nebelmeer:** vorhergesagte Obergrenze für die nächsten 7 Tage, ob dein Start darüber liegt, dazu der Nebel in Vorschau und Karte. Als Simulation lässt sich die Obergrenze auch frei einstellen.
 - **Kamera:** Bildwinkel und Neigung von Mavic Air 2, Mini 3 Pro, Mini 4 Pro und Mini 5 Pro, dazu 4:3 und 16:9, 1× und 2×, bei den Minis auch Hochformat
 
 Favoriten aus Gratlicht erscheinen in der Ortsauswahl, wenn beide Seiten unter derselben Adresse (`guitoli1.github.io`) liegen und im selben Browser benutzt werden.
@@ -28,18 +30,20 @@ Ein Doppelklick auf `index.html` reicht nicht, der Browser lädt dann den Ordner
 
 ## Ohne Empfang
 
-Den Ort einmal mit Empfang öffnen. Seite, Gelände und Gipfelnamen bleiben dann im Browser gespeichert, die Straßenkarte nicht: Ohne Netz hilft die Ansicht „Relief“. Das Gebiet 47–48° N, 11–12° O ist immer dabei. Browser dürfen gespeicherte Daten nach längerer Pause löschen.
+Den Ort einmal mit Empfang öffnen. Seite, Gelände und Gipfelnamen bleiben dann im Browser gespeichert, die Straßenkarte nicht: Ohne Netz hilft die Ansicht „Relief“. Das Gebiet 47–48° N, 11–12° O ist immer dabei. Vom Wetter bleibt die letzte geladene Vorhersage mit Uhrzeit gespeichert. Browser dürfen gespeicherte Daten nach längerer Pause löschen.
 
 ## Genauigkeit und Grenzen
 
 - Die Vorschau zeigt nur Gelände. **Häuser, Bäume, Seen und Leitungen fehlen.** Wald, Fels und Schnee sind nach Höhe, Steilheit und Jahreszeit angedeutet.
 - Das Höhenraster liegt in der Nähe je nach Quelle bei etwa 5 bis 50 m. Scharfe Grate sind abgerundet. Plane beim Abstand zum Boden immer Reserve ein.
 - Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Das Motiv ist dabei ein einzelner Punkt, nicht die ganze Bergflanke.
-- **Ob du fliegen darfst, prüft Gratflug nicht.** Flugzonen, Naturschutz und Wetter vor jedem Flug selbst prüfen; die amtlichen Karten sind in der App verlinkt.
+- Wind in Flughöhe: Zwischenwert der Vorhersage für 10, 80, 120 und 180 m über Grund. Steht die Drohne frei über einem Grat, zählt der Wind der freien Luft in dieser Höhe. Als Böe gilt der Vorhersagewert, mindestens aber 20 % mehr als der Wind. Hangwind, Düsen und Leewirbel kennt das Modell nicht. Das Urteil ist eine Hilfe beim Planen, vor Ort entscheidest du.
+- Die Nebelobergrenze ist wie in Gratlicht aus Feuchte und Temperatur weniger Höhenstufen geschätzt, Fehler von 200 m und mehr sind normal. Nebel in engen Tälern fehlt oft. Die Vorschau zeigt eine Nebeldecke ohne Bergschatten.
+- **Ob du fliegen darfst, prüft Gratflug nicht.** Flugzonen und Naturschutz vor jedem Flug selbst prüfen; die amtlichen Karten sind in der App verlinkt.
 
 ## Internet und Daten
 
-Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen (GitHub), Karte (tile.openstreetmap.org) und auf Suche hin Ortsnamen (Nominatim). Diese Dienste sehen die übliche Verbindung, die angefragten Kacheln und den Suchtext. Deine Planung bleibt im Browser. Der Link nach Gratlicht enthält Ort, Zeit und Blickrichtung.
+Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen (GitHub), Karte (tile.openstreetmap.org), Wetter und Nebel (Open-Meteo) und auf Suche hin Ortsnamen (Nominatim). Diese Dienste sehen die übliche Verbindung, die angefragten Kacheln, die Koordinaten der Drohne für das Wetter und den Suchtext. Deine Planung bleibt im Browser. Der Link nach Gratlicht enthält Ort, Zeit und Blickrichtung.
 
 ## Quellen und Lizenzen
 
@@ -48,4 +52,5 @@ Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen
 - **Weltweite Geländekacheln:** [Tilezen/Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - **Karte und Ortssuche:** © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende
 - **Gipfelnamen:** © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), aufbereitet von [caelis-landmarks](https://github.com/Dazix/caelis-landmarks); `data/peaks.json` ist ein gefilterter Auszug daraus und steht ebenfalls unter der ODbL
-- **Kameradaten der Drohnen:** technische Angaben von DJI
+- **Wetter und Nebel:** [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), kostenlos für nicht kommerzielle Nutzung
+- **Kamera- und Winddaten der Drohnen:** technische Angaben von DJI

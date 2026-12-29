@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gratflug</title>
-<meta name="claude:search" content="Gratflug: Planer für Drohnenfotos in den Bergen. Zeigt vor dem Start, was die Drohne an einem Ort, in einer Höhe und zu einer Uhrzeit sieht: 3D-Vorschau aus echten Höhendaten mit Sonne und Schatten, Karte mit Start, Drohne, Motiv und Bildausschnitt am Boden, dazu die Zeiten, in denen die Sonne das Motiv wirklich trifft. Heller Aufbau in Orange und Blau wie ein Landepad, für das Handy gemacht. Schwester-App von Gratlicht.">
+<meta name="claude:search" content="Gratflug: Planer für Drohnenfotos in den Bergen. Zeigt vor dem Start, was die Drohne an einem Ort, in einer Höhe und zu einer Uhrzeit sieht: 3D-Vorschau aus echten Höhendaten mit Sonne und Schatten, Karte mit Start, Drohne, Motiv und Bildausschnitt am Boden, dazu die Zeiten, in denen die Sonne das Motiv wirklich trifft, Wind und Wetter in Flughöhe und das Nebelmeer von oben. Heller Aufbau in Orange und Blau wie ein Landepad, für das Handy gemacht. Schwester-App von Gratlicht.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff6a13">
 <meta name="apple-mobile-web-app-title" content="Gratflug">
@@ -92,7 +92,7 @@ main{display:block}
 #when button{padding:0;width:44px;font-size:20px;flex:none}
 #when input{width:auto;flex:0 1 158px;padding:0 8px}
 #clock{margin-left:auto;font:600 34px/1 var(--num);font-variant-numeric:tabular-nums}
-#barBox{position:relative;height:66px;margin-top:12px;border-radius:8px}
+#barBox{position:relative;height:74px;margin-top:12px;border-radius:8px}
 #barBox:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 #bar{width:100%;height:100%;display:block}
 #barIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
@@ -107,7 +107,7 @@ main{display:block}
 
 <style>
 #tabs{display:flex;background:var(--blue);color:var(--onBlue)}
-#tabs button{flex:1;background:transparent;border-radius:0;min-height:48px;font-weight:600;font-size:17px;border-bottom:4px solid transparent;border-top:4px solid transparent}
+#tabs button{flex:1;padding:0 4px;background:transparent;border-radius:0;min-height:48px;font-weight:600;font-size:17px;border-bottom:4px solid transparent;border-top:4px solid transparent}
 #tabs button[aria-selected=true]{border-bottom-color:var(--pad)}
 #tabs :focus-visible{outline-color:var(--pad);outline-offset:-4px}
 .panel{padding:16px}
@@ -135,7 +135,7 @@ main{display:block}
 @media(max-width:420px){#facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="right">
-  <div id="tabs" role="tablist" aria-label="Bereiche"><button id="tabMap" type="button" role="tab" aria-controls="pMap" aria-selected="true">Karte</button><button id="tabCam" type="button" role="tab" aria-controls="pCam" aria-selected="false">Kamera</button><button id="tabLight" type="button" role="tab" aria-controls="pLight" aria-selected="false">Licht</button></div>
+  <div id="tabs" role="tablist" aria-label="Bereiche"><button id="tabMap" type="button" role="tab" aria-controls="pMap" aria-selected="true">Karte</button><button id="tabCam" type="button" role="tab" aria-controls="pCam" aria-selected="false">Kamera</button><button id="tabLight" type="button" role="tab" aria-controls="pLight" aria-selected="false">Licht</button><button id="tabWx" type="button" role="tab" aria-controls="pWx" aria-selected="false">Wetter</button></div>
 
   <section id="pMap" class="panel" role="tabpanel" aria-labelledby="tabMap">
     <div class="seg" id="tapSeg" role="group" aria-label="Tippen auf die Karte setzt"><button type="button" data-v="drone">Drohne</button><button type="button" data-v="motif">Motiv</button><button type="button" data-v="start">Start</button></div>
@@ -204,6 +204,43 @@ footer p{margin:0 0 10px;max-width:70ch}
     <div id="best"><div><span id="bestHead"></span><b id="bestTime"></b><span id="bestText"></span></div><button id="bestBtn" type="button">Zeigen</button></div>
     <ul id="runs"></ul>
     <div id="lightInfo"><p id="dusk" class="fine"></p><p class="fine">Mond, Sterne und Alpenglühen an dieser Stelle: <a id="glLink" href="https://guitoli1.github.io/Gratlicht/" target="_blank" rel="noopener">in Gratlicht öffnen</a></p></div>
+  </section>
+
+<style>
+#verdict{margin:-16px -16px 16px;padding:18px 16px}
+#verdict.ok{background:#94c3ff;color:#0c1b33}#verdict.mid{background:#cdbcf0;color:#0c1b33}#verdict.no{background:#a8152d;color:#fff}#verdict.none{background:var(--field)}
+#vText{display:block;margin:2px 0 4px;font:600 32px/1.05 var(--num)}
+#vWhy{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+#wxBox dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:0 0 20px}
+#wxBox dt{font-size:14px;color:var(--soft)}#wxBox dd{margin:2px 0 0;font:600 26px/1.1 var(--num);font-variant-numeric:tabular-nums}#wxBox dl span{font-size:15px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.wr{display:grid;white-space:nowrap;grid-template-columns:50px minmax(0,1fr) 34px;gap:8px;align-items:center;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.wr b{font:600 17px/1 var(--num);text-align:right}
+.wb{position:relative;height:18px;background:var(--field);border-radius:4px}.wb i{display:block;height:100%;background:var(--blue);border-radius:4px}.wb i.over{background:#c4203a}.wb u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--pad)}
+.blk{margin-top:28px}
+.list{list-style:none;margin:0;padding:0}.list li+li{border-top:1px solid var(--line)}
+.list button{width:100%;background:transparent;border-radius:0;display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:9px 0;min-height:52px}
+.list b{font:600 18px/1.1 var(--num);white-space:nowrap}.list i{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--soft)}
+.list em{font-style:normal;font-size:14px;font-weight:600;border-radius:6px;padding:4px 8px}.list .ok{background:#94c3ff;color:#0c1b33}.list .mid{background:#cdbcf0;color:#0c1b33}.list .no{background:#a8152d;color:#fff}
+#fogText{margin:12px 0}#fogSim{margin:12px 0 0}
+@media(min-width:960px){#verdict{margin:0 0 16px;border-radius:10px}}
+</style>
+  <section id="pWx" class="panel" role="tabpanel" aria-labelledby="tabWx" hidden>
+    <div id="verdict" class="none"><span id="vHead">Wetter</span><b id="vText">Wird geladen …</b><ul id="vWhy"></ul></div>
+    <div id="wxBox" hidden>
+      <dl><div id="wWind"><dt>Wind in Flughöhe</dt><dd></dd><span></span></div><div id="wGust"><dt>Böen</dt><dd></dd><span></span></div><div id="wTemp"><dt>Temperatur</dt><dd></dd><span></span></div><div id="wRain"><dt>Niederschlag</dt><dd></dd><span></span></div></dl>
+      <h3 id="windHead"></h3><div id="windRows"></div>
+      <p class="fine">In km/h. Der orange Strich ist die Windgrenze deiner Drohne.</p>
+    </div>
+    <div class="blk"><h3>Nebelmeer</h3>
+      <div class="seg" id="fogSeg" role="group" aria-label="Nebel im Bild"><button type="button" data-v="auto">Vorhersage</button><button type="button" data-v="sim">Simulation</button><button type="button" data-v="off">Aus</button></div>
+      <div id="fogSim" class="sl" hidden><label for="fogH">Nebel bis <output id="fogHO"></output></label><div><input id="fogH" type="range" min="300" max="3000" step="25"></div></div>
+      <p id="fogText"></p>
+      <ul id="fogList" class="list"></ul>
+    </div>
+    <div class="blk" id="weekBox" hidden><p id="fogNone" class="fine" style="margin:-16px 0 28px" hidden>In den nächsten 7 Tagen ist morgens und abends kein Nebelmeer vorhergesagt.</p>
+      <h3>Schönstes Licht, 7 Tage</h3><ul id="week" class="list"></ul></div>
+    <p id="wxStand" class="fine" style="margin-top:16px" hidden> Wetter: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Unter der Zeitleiste zeigt der schmale Streifen, wann das Wetter passt (blau), Vorsicht verlangt (violett) oder dagegen spricht (rot). Hangwind, Düsen in engen Tälern und Nebel in kleinen Mulden kennt das Wettermodell nicht. Die Nebelobergrenze kann um 200 m und mehr danebenliegen.</p>
   </section>
 </div>
 </main>
@@ -374,14 +411,14 @@ const pause=()=>new Promise(r=>setTimeout(r));
 const TILE_URL='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/', PEAK_URL='https://raw.githubusercontent.com/Dazix/caelis-landmarks/v1/tiles/';
 const REGION={latMin:47,latMax:48,lonMin:11,lonMax:12}, inRegion=(a,b)=>a>=REGION.latMin&&a<=REGION.latMax&&b>=REGION.lonMin&&b<=REGION.lonMax;
 const PRESETS=[['Garmisch',47.4835,11.0790,'Alpspitze'],['Tegernsee',47.7120,11.7570],['Seefeld in Tirol',47.3297,11.1870],['Pertisau am Achensee',47.4389,11.7010],['Patscherkofel',47.2089,11.4619]];
-// Angaben von DJI: Bildwinkel über die Diagonale, Blende, Neigung in Grad, Hochformat mit gedrehter Kamera
+// Angaben von DJI: Bildwinkel über die Diagonale, Blende, Neigung in Grad, größter Wind in m/s, Hochformat mit gedrehter Kamera
 const MODELS={
-  air2:{name:'Mavic Air 2',fov:84,f:2.8,lo:-90,hi:24,tall:false},
-  mini3:{name:'Mini 3 Pro',fov:82.1,f:1.7,lo:-90,hi:60,tall:true},
-  mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,tall:true},
-  mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,tall:true}};
+  air2:{name:'Mavic Air 2',fov:84,f:2.8,lo:-90,hi:24,wind:10.5,tall:false},
+  mini3:{name:'Mini 3 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true},
+  mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true},
+  mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,wind:12,tall:true}};
 const KEY='gratflug-v1';
-let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',osm:true,shade:true,tab:'Map'};
+let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',osm:true,shade:true,tab:'Map',fog:'auto',fogH:1200}, TABS=['Map','Cam','Light','Wx'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const E=createEngine();
 let ORD=[], world=null, ready=false;       // ORD: Höhenstufen, feinste zuerst; world: Geländekacheln aus dem Netz erreichbar
@@ -528,7 +565,7 @@ const glC=$('gl'), ovC=$('ov'), ox=ovC.getContext('2d');
 let gl=null, P={}, meshOk=false;
 const COMMON=`#version 300 es
 precision highp float; precision highp int;
-uniform vec3 uSun,uSunCol,uZen,uHor,uAmb; uniform float uExp,uGlow;
+uniform vec3 uSun,uSunCol,uZen,uHor,uAmb; uniform float uExp,uGlow,uIn;
 vec3 sky(vec3 d){float h=clamp(d.z,0.,1.),c=max(dot(d,uSun),0.);vec3 k=mix(uHor,uZen,1.-exp(-h*3.6));
  float low=exp(-h*7.);k+=uGlow*vec3(1.,.42,.12)*(pow(c,5.)*low*.55+pow(c,40.)*.5);k+=uSunCol*(pow(c,350.)*.12);return k;}
 vec3 tone(vec3 c){c=1.-exp(-c*uExp);return pow(c,vec3(1./2.2));}
@@ -540,10 +577,11 @@ uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vP; out vec
 void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vG=aG;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
  int r=gl_VertexID%${NR},a=gl_VertexID/${NR};vL=vec2((float(r)*.5+.5)/${LR}.,(float(a)*.5+.5)/${LA}.);
  float w=dot(p,uF);gl_Position=vec4(dot(p,uR)/uT.x,dot(p,uU)/uT.y,(w*150001.-300000.)/149999.,w);}`;
-const FS=COMMON+`in vec3 vP; in vec2 vG,vL; in float vZ; out vec4 o; uniform sampler2D uLight; uniform vec2 uOff; uniform float uSnow,uTree,uVis;
+const FS=COMMON+`in vec3 vP; in vec2 vG,vL; in float vZ; out vec4 o; uniform sampler2D uLight; uniform vec2 uOff; uniform float uSnow,uTree,uVis,uEye,uFog;
 uint hs(uvec2 q){q=1103515245U*((q>>1U)^q.yx);uint n=1103515245U*(q.x^(q.y>>3U));return n^(n>>16U);}
 float rnd(ivec2 i){return float(hs(uvec2(i+ivec2(1048576)))&65535U)/65535.;}
 float ns(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+ivec2(1,0)),f.x),mix(rnd(i+ivec2(0,1)),rnd(i+ivec2(1,1)),f.x),f.y);}
+float wave(vec2 p){return .5*ns(p/820.)+.3*ns(p/300.)+.2*ns(p/110.);}
 void main(){
  float d=length(vP);vec3 dir=vP/d;vec2 q=vP.xy+uOff;float px=d*.0016/max(.06,abs(dir.z)+.12);
  vec3 n=normalize(vec3(-vG,1.));float slope=1.-n.z;
@@ -566,15 +604,23 @@ void main(){
  vec3 lit=col*(uSunCol*max(dot(n,uSun),0.)*L+uAmb*(.45+.55*n.z));
  vec3 hz=sky(normalize(vec3(dir.xy,max(dir.z,.01))));
  float fog=1.-exp(-d/uVis*(1.5-.5*smoothstep(500.,1500.,vZ)));
- o=vec4(tone(mix(lit,hz,fog)),1.);}`;
+ vec3 C=mix(lit,hz,fog);
+ if(uIn>.5) C=mix(C,uAmb*1.05+uSunCol*.1,1.-exp(-d/90.));
+ else if(uFog>0.&&vZ<uFog+90.){                    // Blick von oben auf die Nebeldecke
+  float D=uEye-uFog,K=${CURV.toExponential(6)}*dot(dir.xy,dir.xy),q2=dir.z*dir.z-4.*K*D,t=d;if(dir.z<0.&&q2>0.) t=min(d,2.*D/(sqrt(q2)-dir.z));
+  vec2 w=dir.xy*t+uOff;float far=exp(-t/14000.),n0=mix(.5,wave(w),far),cov=smoothstep(-25.,45.,uFog+(n0-.5)*130.-vZ);
+  if(cov>0.){float sl=(mix(.5,wave(w+normalize(uSun.xy+1e-4)*70.),far)-n0);
+   vec3 F=vec3(.84,.87,.92)*(uAmb*(1.3+(n0-.5)*1.1)+uSunCol*(.17+.55*max(uSun.z,0.))*clamp(1.-sl*8.,.2,2.2));
+   C=mix(C,mix(F,hz,1.-exp(-t/uVis)),cov);}}
+ o=vec4(tone(C),1.);}`;
 const VS2=`#version 300 es
 precision highp float; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vD;
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=uF+uR*p.x*uT.x+uU*p.y*uT.y;gl_Position=vec4(p,.99999,1.);}`;
-const FS2=COMMON+`in vec3 vD; out vec4 o; void main(){vec3 d=normalize(vD);vec3 c=sky(d);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunCol*6.*(1.-smoothstep(.0045,.0060,a));o=vec4(tone(c),1.);}`;
+const FS2=COMMON+`in vec3 vD; out vec4 o; void main(){vec3 d=normalize(vD);vec3 c=sky(d);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunCol*6.*(1.-smoothstep(.0045,.0060,a));if(uIn>.5) c=uAmb*1.05+uSunCol*.1;o=vec4(tone(c),1.);}`;
 function initGL(){
   gl=glC.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}); if(!gl) return false;
   const prog=(v,f)=>{const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);} gl.linkProgram(p);
-    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
+    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
   P={land:prog(VS,FS),sky:prog(VS2,FS2),vao:gl.createVertexArray(),empty:gl.createVertexArray(),pos:gl.createBuffer(),tex:gl.createTexture()};
   gl.bindVertexArray(P.vao); gl.bindBuffer(gl.ARRAY_BUFFER,P.pos);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
@@ -662,18 +708,18 @@ function sizeStage(){
 }
 function draw(){
   if(!ready) return;
-  const C=camera(), here=!meshAt||(meshAt.lat===S.drone.lat&&meshAt.lon===S.drone.lon), eye=here?shownEye=eyeAlt():shownEye, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
+  const C=camera(), here=!meshAt||(meshAt.lat===S.drone.lat&&meshAt.lon===S.drone.lon), eye=here?shownEye=eyeAlt():shownEye, fog=fogShown(), inside=fog>0&&eye<fog+15, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
   if(gl&&!gl.isContextLost()){
     gl.viewport(0,0,glC.width,glC.height); gl.clearColor(.06,.12,.22,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const common=u=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform1f(u.uExp,k.exp);gl.uniform1f(u.uGlow,k.glow);gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);};
+    const common=u=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,k.exp);gl.uniform1f(u.uGlow,k.glow);gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);};
     gl.useProgram(P.sky.p); common(P.sky.u); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     if(meshOk){
-      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); gl.useProgram(P.land.p); common(u); gl.uniform3fv(u.uAmb,k.amb); gl.uniform1f(u.uEye,eye); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
+      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
       gl.uniform2f(u.uOff,(E.mercU(meshAt.lon)*c0)%65536,(-E.mercV(meshAt.lat)*c0)%65536);
       gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.bindVertexArray(P.vao); gl.drawElements(gl.TRIANGLES,P.count,gl.UNSIGNED_INT,0); gl.bindVertexArray(null);
     }
   }
-  drawOverlay(C,eye);
+  drawOverlay(C,eye,fog,inside);
 }
 // Beschriftung über dem Bild
 let vis=[], path=[], visKey='', visId=0;
@@ -692,10 +738,11 @@ async function findVisible(){               // Gipfel und Sonnenbahn, die von de
   path=out; requestDraw();
 }
 let visTimer=0; const wantVisible=()=>{clearTimeout(visTimer);visTimer=setTimeout(findVisible,120);};
-function drawOverlay(C,eye){
+function drawOverlay(C,eye,fog,inside){
   const d=Math.min(2,devicePixelRatio||1), W=ovC.width/d, H=ovC.height/d, taken=[]; ox.setTransform(d,0,0,d,0,0); ox.clearRect(0,0,W,H);
   const proj=v=>{const z=v[0]*C.f[0]+v[1]*C.f[1]+v[2]*C.f[2]; if(z<=0) return null; return [W/2*(1+(v[0]*C.r[0]+v[1]*C.r[1])/z/C.w),H/2*(1-(v[0]*C.u[0]+v[1]*C.u[1]+v[2]*C.u[2])/z/C.h)];};
   ox.strokeStyle='rgba(255,255,255,.28)'; ox.lineWidth=1; ox.beginPath(); for(const k of [1/3,2/3]){ox.moveTo(W*k,0);ox.lineTo(W*k,H);ox.moveTo(0,H*k);ox.lineTo(W,H*k);} ox.stroke();
+  if(inside){ox.textAlign='center';ox.font='600 17px "Barlow Semi Condensed",sans-serif';ox.fillStyle='#0c1b33';ox.fillText('Im Nebel, Obergrenze '+nf(fog)+' m',W/2,H*.4);ox.textAlign='left';return;}
   // Sonnenbahn
   const pts=path.map(p=>{const c=Math.cos(p.alt*D2R); return [proj([Math.sin(p.az*D2R)*c,Math.cos(p.az*D2R)*c,Math.sin(p.alt*D2R)]),p];});
   ox.strokeStyle='#ffc93c'; ox.lineWidth=2; ox.beginPath(); for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i]; if(a[0]&&b[0]&&(a[1].free||b[1].free)&&b[1].m-a[1].m===10){ox.moveTo(...a[0]);ox.lineTo(...b[0]);}} ox.stroke();
@@ -706,11 +753,11 @@ function drawOverlay(C,eye){
   const mark=(p,h,col,label,clear)=>{const w=toward(S.drone,p); if(w.d<3) return; const q=proj(place3(w,h,eye)); if(!q||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20) return;
     ox.globalAlpha=clear?1:.55; ox.lineWidth=5; ox.strokeStyle='rgba(5,10,22,.7)'; ox.beginPath(); ox.arc(q[0],q[1],11,0,7); ox.stroke(); ox.lineWidth=2.5; ox.strokeStyle=col; ox.stroke(); ox.fillStyle=col; ox.beginPath(); ox.arc(q[0],q[1],2.5,0,7); ox.fill();
     ox.font='600 15px "Barlow Semi Condensed",sans-serif'; const tw=ox.measureText(label).width, x=clamp(q[0]-tw/2,6,W-tw-6); let y=q[1]-18; if(y<18) y=q[1]+30; taken.push([x-3,y-15,tw+6,20],[q[0]-13,q[1]-13,26,26]); text(label,x,y,col,ox.font); ox.globalAlpha=1;};
-  if(S.motif){const seen=facts.motifSeen!==false; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(seen?'':' (verdeckt)'),seen);}
+  if(S.motif){const seen=facts.motifSeen!==false, under=ground(S.motif)<fog-20; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(under?' (im Nebel)':seen?'':' (verdeckt)'),seen&&!under);}
   if(facts.dStart>25) mark(S.start,ground(S.start)+2,'#8db8ff','Start',facts.sight);
   // Gipfelnamen
   ox.textAlign='left'; let n=0; ox.font='600 14px "Barlow Semi Condensed",sans-serif';
-  for(const p of vis){if(n>=7) break; if(S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
+  for(const p of vis){if(n>=7) break; if(p.h<fog+20||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
     ox.strokeStyle='rgba(255,255,255,.8)'; ox.lineWidth=1; ox.beginPath(); ox.moveTo(q[0],q[1]-2); ox.lineTo(q[0],q[1]-10); ox.stroke(); text(p.name,x,y,'#fff');}
   for(const [q,p] of pts) if(q&&p.free&&p.m%60===0&&q[0]>0&&q[0]<W&&q[1]>14&&q[1]<H){ox.fillStyle='#ffc93c'; ox.beginPath(); ox.arc(q[0],q[1],3,0,7); ox.fill(); const t=String(p.m/60); if(free(q[0]+5,q[1]-16,16,16)) text(t,q[0]+6,q[1]-4,'#ffd970');}
 }
@@ -750,9 +797,10 @@ function setProbe(){const p=target(); return E.points('motif',p.lat,p.lon,[E.mer
 const viewAz=()=>S.motif&&toward(S.drone,S.motif).d>5?toward(S.drone,S.motif).az:S.yaw;
 function sideOf(az,view){const r=angDiff(az,view), a=Math.abs(r); return a<45?'back':a>135?'front':r>0?'right':'left';}
 const SIDE={back:'Gegenlicht',front:'Sonne im Rücken',left:'Seitenlicht von links',right:'Seitenlicht von rechts'};
-function computeDay(){
-  const t0=dayStart(), p=target(), view=viewAz(), alt=new Float32Array(1440), az=new Float32Array(1440), geo=new Float32Array(1440), lit=new Uint8Array(1440), has=setProbe();
-  for(let m=0;m<1440;m++){const s=sunAt(t0+m*60000,p); alt[m]=s.alt;az[m]=s.az;geo[m]=s.geo; if(s.alt>-0.8) lit[m]=!has||E.light('motif',s.az,s.alt,0,1)[0]>127?1:0;}
+function computeDay(){day=lightOf(dayStart()); renderDay();}
+function lightOf(t0,coarse){
+  const p=target(), view=viewAz(), alt=new Float32Array(1440), az=new Float32Array(1440), geo=new Float32Array(1440), lit=new Uint8Array(1440), has=setProbe();
+  for(let m=0;m<1440;m++){if(coarse&&m%3){alt[m]=alt[m-1];az[m]=az[m-1];geo[m]=geo[m-1];lit[m]=lit[m-1];continue;} const s=sunAt(t0+m*60000,p); alt[m]=s.alt;az[m]=s.az;geo[m]=s.geo; if(s.alt>-0.8) lit[m]=!has||E.light('motif',s.az,s.alt,0,1)[0]>127?1:0;}
   let m0=0,m1=1439; while(m0<1439&&geo[m0]<-8) m0++; while(m1>0&&geo[m1]<-8) m1--; if(m1-m0<60){m0=0;m1=1439;}
   m0=Math.max(0,m0-10); m1=Math.min(1439,m1+10);
   // zusammenhängende Zeiten mit Sonne, unterteilt nach Lichtrichtung
@@ -767,14 +815,14 @@ function computeDay(){
   const score=m=>lit[m]?(alt[m]<9?1:alt[m]<16?0.72:alt[m]<28?0.45:0.2)*({left:1,right:1,back:0.72,front:0.66})[sideOf(az[m],view)]:0;
   let sum=0,best=null; for(let m=0;m<1440;m++){sum+=score(m); if(m>=30) sum-=score(m-30); if(m>=29&&sum>0.5&&(!best||sum>best.s+0.01)) best={s:sum,a:m-29,b:m};}
   if(best){while(best.a<best.b&&!lit[best.a]) best.a++; while(best.b>best.a&&!lit[best.b]) best.b--;}
-  day={t0,alt,az,geo,lit,m0,m1,runs:good,best,view}; renderDay();
+  return {t0,alt,az,geo,lit,m0,m1,runs:good,best,view};
 }
 function minuteOf(){return clamp(Math.round((S.t-dayStart())/60000),0,1439);}
 function renderDay(){
   const d=day, at=m=>hm(d.t0+m*60000), i=$('barIn'); i.min=d.m0; i.max=d.m1; i.value=minuteOf(); nextId++;
   const deg=q=>Math.round(q.lo)===Math.round(q.hi)?nf(Math.max(0,q.hi))+'°':nf(Math.max(0,q.lo))+' bis '+nf(q.hi)+'°';
   $('runs').replaceChildren(...d.runs.map(q=>{const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span'),n=document.createElement('i');b.type='button';t.textContent=at(q.a)+'–'+at(q.b+1);s.textContent=SIDE[q.side];n.textContent=deg(q);b.append(t,s,n);b.addEventListener('click',()=>goMinute(Math.round((q.a+q.b)/2)));li.append(b);return li;}));
-  if(d.best){$('bestHead').textContent='Schönstes Licht'+(S.motif&&S.motif.name?': '+S.motif.name:' auf dem Motiv'); const m=(d.best.a+d.best.b)>>1; $('bestTime').textContent=at(d.best.a)+' bis '+at(d.best.b+1); $('bestText').textContent='Sonne '+nf(Math.max(0,d.alt[m]))+'° hoch, '+({back:'gegen das Licht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(d.az[m],d.view)]; $('bestBtn').hidden=false; $('bestBtn').textContent='Zeigen'; $('bestBtn').onclick=()=>goMinute(m);}
+  if(d.best){$('bestHead').textContent='Schönstes Licht'+(S.motif&&S.motif.name?': '+S.motif.name:' auf dem Motiv'); const m=(d.best.a+d.best.b)>>1; $('bestTime').textContent=at(d.best.a)+' bis '+at(d.best.b+1); $('bestText').textContent='Sonne '+nf(Math.max(0,d.alt[m]))+'° hoch, '+({back:'gegen das Licht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(d.az[m],d.view)]; const w=weatherAt(d.t0+m*60000); if(w) $('bestText').textContent+='. Wolken '+nf(w.cloud||0)+' %, Böen '+nf(w.gust)+' km/h'; $('bestBtn').hidden=false; $('bestBtn').textContent='Zeigen'; $('bestBtn').onclick=()=>goMinute(m);}
   else{$('bestHead').textContent='An diesem Tag'; $('bestTime').textContent='Keine Sonne'; $('bestText').textContent='Das Motiv bleibt im Schatten der Berge.'; $('bestBtn').hidden=true; findNextLit();}
   const span=(lo,hi)=>{const o=[];let a=-1;for(let m=0;m<=1440;m++){const on=m<1440&&d.geo[m]>=lo&&d.geo[m]<hi;if(on&&a<0)a=m;if(!on&&a>=0){if(m-a>2)o.push(at(a)+'–'+at(m));a=-1;}}return o.join(' und ');};
   const blue=span(-6,-4), gold=span(-4,6); $('dusk').textContent=(blue?'Blaue Stunde '+blue+'. ':'')+(gold?'Goldene Stunde '+gold+', ohne Berge gerechnet.':'');
@@ -795,20 +843,146 @@ const barC=$('bar'), bx=barC.getContext('2d');
 function drawBar(){
   if(!day) return; const r=barC.getBoundingClientRect(), k=Math.min(2,devicePixelRatio||1), W=r.width, H=r.height; if(!W) return;
   barC.width=Math.round(W*k); barC.height=Math.round(H*k); bx.setTransform(k,0,0,k,0,0);
-  const {m0,m1,geo,alt,lit}=day, h=H-20, X=m=>(m-m0)/(m1-m0)*W, st=(m1-m0)/W;
+  const {m0,m1,geo,alt,lit}=day, wet=wxHere(day.t0+m0*60000)||wxHere(day.t0+m1*60000), h=H-(wet?31:20), X=m=>(m-m0)/(m1-m0)*W, st=(m1-m0)/W;
   for(let x=0;x<W;x++){const m=clamp(Math.round(m0+x*st),0,1439); bx.fillStyle=lit[m]?(alt[m]<9?'#ff8f1f':'#ffc93c'):geo[m]>-0.8?'#8391ac':geo[m]>-6?'#40548a':'#16213f'; bx.fillRect(x,0,1.5,h);}
+  if(wet) for(let q=Math.floor(m0/60)-1;q<=Math.ceil(m1/60);q++){const w=weatherAt(day.t0+q*3600000); if(!w) continue; const a=clamp(X(q*60-30),0,W), b=clamp(X(q*60+30),0,W); if(b>a){bx.fillStyle=['#2b7de9','#b9a3e3','#c4203a'][w.level]; bx.fillRect(a,h+3,b-a-(b<W?1:0),8);}}
   bx.font='600 14px "Barlow Semi Condensed",sans-serif'; bx.textAlign='center'; bx.textBaseline='middle';
   const kind=m=>lit[m]?'Sonne':geo[m]>-0.8?'Schatten':''; let a=m0;
   for(let m=m0+1;m<=m1+1;m++) if(m>m1||kind(m)!==kind(a)){const t=kind(a), w=X(m)-X(a); if(t&&w>bx.measureText(t).width+14){bx.fillStyle=t==='Sonne'?'#0c1b33':'#fff'; bx.fillText(t,X(a)+w/2,h/2);} a=m;}
   const css=getComputedStyle(document.body); bx.fillStyle=css.getPropertyValue('--soft')?getComputedStyle($('rules')).color:'#51607a'; bx.font='500 13px Barlow,sans-serif'; const every=(m1-m0)/60>W/34?2:1;
   for(let m=Math.ceil(m0/60)*60;m<=m1;m+=60){if((m/60)%every) continue; const x=X(m); if(x<8||x>W-8) continue; bx.fillText(String(new Date(day.t0+m*60000).getHours()),x,H-8);}
-  const x=clamp(X(minuteOf()),2,W-2); bx.fillStyle='#0c1b33'; bx.fillRect(x-3.5,0,7,h); bx.fillStyle='#fff'; bx.fillRect(x-1.5,0,3,h); bx.beginPath(); bx.arc(x,h,8,0,7); bx.fillStyle='#0c1b33'; bx.fill(); bx.beginPath(); bx.arc(x,h,5.5,0,7); bx.fillStyle='#fff'; bx.fill();
+  const x=clamp(X(minuteOf()),2,W-2); const hk=wet?h+7:h; bx.fillStyle='#0c1b33'; bx.fillRect(x-3.5,0,7,hk); bx.fillStyle='#fff'; bx.fillRect(x-1.5,0,3,hk); bx.beginPath(); bx.arc(x,hk,8,0,7); bx.fillStyle='#0c1b33'; bx.fill(); bx.beginPath(); bx.arc(x,hk,5.5,0,7); bx.fillStyle='#fff'; bx.fill();
 }
 function renderTime(){
   const m=minuteOf(), d=new Date(S.t); $('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes()); $('barIn').value=m; $('barIn').setAttribute('aria-valuetext',$('clock').textContent+' Uhr'); $('date').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   if(day){const a=day.alt[m], g=day.geo[m]; $('now').textContent=g<-12?'Nacht':g<-6?'Späte Dämmerung':g<-4?'Blaue Stunde':a<-0.8?'Dämmerung, Sonne unter dem Horizont':day.lit[m]?'Sonne auf dem Motiv, '+nf(Math.max(0,a))+'° hoch, '+({back:'Gegenlicht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(day.az[m],day.view)]:'Motiv im Schatten, Sonne '+nf(Math.max(0,a))+'° hoch';}
   $('glLink').href='https://guitoli1.github.io/Gratlicht/#ort='+S.drone.lat.toFixed(5)+','+S.drone.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&blick='+S.yaw.toFixed(1)+'&name='+encodeURIComponent(S.name);
   drawBar();
+}
+
+/* ====================== Wetter in Flughöhe und Nebelmeer (Open-Meteo) ====================== */
+const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const WX_KEY='gratflug-wetter', PRESS=[1000,975,950,925,900,850,800,700], HEIGHTS=[10,80,120,180];
+const AIR=['temperature_2m','relative_humidity_2m','weather_code','cloud_cover_low','visibility',...PRESS.flatMap(p=>['relative_humidity_','temperature_','geopotential_height_'].map(k=>k+p+'hPa'))];
+const SITE=[...AIR,'dew_point_2m','precipitation','precipitation_probability','cloud_cover','wind_gusts_10m',...HEIGHTS.flatMap(h=>['wind_speed_'+h+'m','wind_direction_'+h+'m']),...PRESS.map(p=>'wind_speed_'+p+'hPa')];
+let wx={at:0,lat:0,lon:0,cols:null}, wxLimit=false, wxJob=0, wxTimer=0, fogHours=new Map();
+const wxFar=()=>toward(wx,S.drone).d>2500;
+function wantWx(){                          // holt die Vorhersage für die Drohne, höchstens alle 45 Minuten für denselben Ort
+  if(!ready||world===null) return; if(wx.cols&&!wxFar()&&Date.now()-wx.at<2700000||wx.fail&&Date.now()-wx.fail<60000) return;
+  clearTimeout(wxTimer); wxTimer=setTimeout(()=>{const id=++wxJob;loadWx(id).catch(()=>{if(id===wxJob){if(wx.cols&&wxFar()) wx={at:0,lat:0,lon:0,cols:null};wx.fail=Date.now();wxChanged();}});},wx.cols?700:60);
+}
+function readWx(j,p,az){const h=j&&j.hourly; if(!h||!Array.isArray(h.time)||!h.time.length) throw new Error('Wetterformat'); return {az,elev:typeof j.elevation==='number'?j.elevation:0,h,t0:h.time[0]*1000,n:h.time.length};}
+async function loadWx(id){
+  const p={lat:S.drone.lat,lon:S.drone.lon}, use=o=>{wx={at:o.at,lat:o.lat,lon:o.lon,cols:o.cols}; fogHours=new Map(); wxChanged();};
+  let kept=null; try{kept=JSON.parse(localStorage.getItem(WX_KEY)); if(!kept||!Array.isArray(kept.cols)||toward(kept,p).d>2500) kept=null;}catch(e){kept=null;}
+  if(kept&&Date.now()-kept.at<2700000){use(kept);return;}
+  if(!world){if(kept){use(kept);return;} throw new Error('kein Netz');}
+  // Nebel füllt zuerst die tiefen Lagen: dazu die vier tiefsten Stellen im Umkreis
+  const c=[], pts=[]; for(let az=0;az<360;az+=30) for(const km of [20,35]){const q={lat:clamp(p.lat+km/111.2*Math.cos(az*D2R),-85,85),lon:norm360(p.lon+km/111.2*Math.sin(az*D2R)/Math.max(.1,Math.cos(p.lat*D2R))+180)-180}, h=E.heightAt(q.lat,q.lon).h; if(h===h) c.push({...q,az,h});}
+  c.sort((a,b)=>a.h-b.h); for(const q of c) if(pts.length<4&&!pts.some(o=>Math.abs(angDiff(o.az,q.az))<60)) pts.push(q);
+  const get=async(list,vars,more)=>{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+list.map(q=>q.lat.toFixed(3)).join(',')+'&longitude='+list.map(q=>q.lon.toFixed(3)).join(',')+more+'&hourly='+vars.join(',')+'&forecast_days=7&timeformat=unixtime&timezone=UTC',{signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
+    wxLimit=r.status===429; if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); return Array.isArray(j)?j:[j];};
+  try{
+    const [a,b]=await Promise.all([get([p],SITE,'&elevation='+Math.round(ground(p))),pts.length?get(pts,AIR,'').catch(()=>[]):[]]); if(id!==wxJob) return;
+    const o={at:Date.now(),lat:p.lat,lon:p.lon,cols:[readWx(a[0],p,null),...b.map((j,i)=>readWx(j,pts[i],pts[i].az))]}; use(o); try{localStorage.setItem(WX_KEY,JSON.stringify(o));}catch(e){}
+  }catch(e){if(id!==wxJob) return; if(kept) use(kept); else throw e;}
+}
+const hourAt=(c,t)=>{const i=Math.round((t-c.t0)/3600000);return i>=0&&i<c.n?i:-1;};
+const val=(c,k,i)=>{const x=c.h[k]&&c.h[k][i];return typeof x==='number'?x:null;};
+function between(list,x){                   // Zwischenwert aus [Höhe, Wert], am Rand der nächste
+  const l=list.filter(q=>q[0]!==null&&q[1]!==null).sort((a,b)=>a[0]-b[0]); if(!l.length) return null; if(x<=l[0][0]) return l[0][1];
+  for(let k=1;k<l.length;k++) if(x<=l[k][0]) return l[k-1][1]+(l[k][1]-l[k-1][1])*(x-l[k-1][0])/(l[k][0]-l[k-1][0]); return l[l.length-1][1];
+}
+let site={agl:0,eye:0,open:0};              // wie frei die Drohne steht: 0 im Tal, 1 über einem Grat
+function computeSite(){
+  let sum=0,n=0; for(let a=0;a<360;a+=30) for(const r of [1200,2600]){const h=groundUV(E.mercU(S.drone.lon)+Math.sin(a*D2R)*r/(CIRC*Math.cos(S.drone.lat*D2R)),E.mercV(S.drone.lat)-Math.cos(a*D2R)*r/(CIRC*Math.cos(S.drone.lat*D2R)));if(h===h){sum+=h;n++;}}
+  site={agl:Math.max(2,facts.agl),eye:eyeAlt(),open:n?smooth(eyeAlt()-sum/n,120,450):0};
+}
+const free=(c,i,z)=>between(PRESS.map(p=>[val(c,'geopotential_height_'+p+'hPa',i),val(c,'wind_speed_'+p+'hPa',i)]),z);
+function windAt(c,i,agl,z){                 // über einem Grat zählt der Wind der freien Luft, im Tal der über Grund
+  const low=between(HEIGHTS.map(h=>[h,val(c,'wind_speed_'+h+'m',i)]),agl), f=free(c,i,z); if(low===null) return f; return f===null?low:low+Math.max(0,f-low)*site.open;
+}
+const limitOf=()=>MODELS[S.model].wind*3.6;
+function weatherAt(t){                      // Wetter und Urteil für eine Stunde, null ohne Vorhersage
+  const c=wx.cols&&wx.cols[0], i=c?hourAt(c,t):-1; if(i<0) return null; const g=k=>val(c,k,i), wind=windAt(c,i,site.agl,site.eye); if(wind===null) return null;
+  const near=HEIGHTS.reduce((a,b)=>Math.abs(b-site.agl)<Math.abs(a-site.agl)?b:a), g10=g('wind_gusts_10m'), w={wind,gust:Math.max(g10||0,wind*1.2),dir:g('wind_direction_'+near+'m')??g('wind_direction_10m'),temp:g('temperature_2m'),dew:g('dew_point_2m'),rain:g('precipitation')||0,prob:g('precipitation_probability'),cloud:g('cloud_cover'),code:g('weather_code')||0,vis:g('visibility'),rh:between(PRESS.map(p=>[g('geopotential_height_'+p+'hPa'),g('relative_humidity_'+p+'hPa')]),site.eye),fog:fogLevel(t),c,i,level:0,why:[]};
+  const lim=limitOf(), say=(l,s,k)=>{w.level=Math.max(w.level,l);w.why.push([l,s,k]);}, m=MODELS[S.model].name, gs=ground(S.start);
+  if(w.code>=95) say(2,'Gewitter vorhergesagt.','Gewitter');
+  if(w.gust>lim) say(2,'Böen bis '+nf(w.gust)+' km/h, mehr als die '+nf(Math.floor(lim))+' km/h, die DJI für die '+m+' angibt.','Böen'); else if(w.gust>lim*.65) say(1,'Böen bis '+nf(w.gust)+' km/h, die Grenze der '+m+' liegt bei '+nf(Math.floor(lim))+'.','Böen');
+  if(w.rain>=.1) say(2,w.code>=71&&w.code<=77||w.code===85||w.code===86?'Schneefall.':'Regen, '+nf(w.rain,1)+' mm in der Stunde.','Nässe'); else if(w.prob!==null&&w.prob>=40) say(1,'Niederschlag möglich, '+nf(w.prob)+' %.','Nässe');
+  if(w.fog&&site.eye<w.fog.top+30) say(w.fog.p>=.55?2:1,'Die Drohne wäre im Nebel.','Nebel'); else if(w.fog&&gs<w.fog.top-20) say(w.fog.p>=.55?2:1,'Dein Start liegt im Nebel, du siehst die Drohne nicht.','Nebel');
+  else if(w.rh!==null&&w.rh>=96&&!w.fog) say(1,'Sehr feuchte Luft in Flughöhe, vielleicht Wolken.','Wolken'); else if(w.vis!==null&&w.vis<2500) say(1,'Schlechte Sicht, etwa '+distText(w.vis)+'.','Sicht');
+  if(w.temp!==null){if(w.temp<-10) say(2,'Kälter als −10 °C, dafür ist die Drohne nicht gemacht.','Kälte'); else if(w.temp<0) say(w.temp<-4?1:0,'Kälte kostet Flugzeit, Akku vorher anwärmen.','Kälte'); if(w.temp<1&&w.dew!==null&&w.temp-w.dew<1&&w.level<2) say(1,'Feucht und kalt, Propeller können vereisen.','Eis');}
+  if(facts.dStart>150&&w.dir!==null){const head=wind*Math.cos(angDiff(w.dir,toward(S.drone,S.start).az)*D2R); if(head>15) say(head>28?1:0,'Auf dem Rückweg '+nf(head)+' km/h Gegenwind, früh umkehren.','Gegenwind');}
+  w.why.sort((a,b)=>b[0]-a[0]); return w;
+}
+// Luftsäule: unten feucht, darüber trocken und nicht kälter, dazwischen tiefe Wolken oder Nebel
+function fogColumn(c,i){
+  const v=k=>val(c,k,i), L=[]; for(const p of PRESS){const z=v('geopotential_height_'+p+'hPa'),rh=v('relative_humidity_'+p+'hPa'),t=v('temperature_'+p+'hPa'); if(z!==null&&rh!==null&&t!==null&&z>c.elev+60&&z<4300) L.push({z,rh,t});}
+  L.sort((a,b)=>a.z-b.z); const rh2=v('relative_humidity_2m'),t2=v('temperature_2m'),vis=v('visibility'),code=v('weather_code'),low=v('cloud_cover_low');
+  const wet=rh2!==null&&t2!==null&&(code===45||code===48||(vis===null?rh2>=98:rh2>=95&&vis<1500)); let k=wet?-1:L.findIndex(l=>l.z<2300&&l.rh>=90); if(L.length<3||k<0&&!wet) return null;
+  while(k+1<L.length&&L[k+1].rh>=88) k++; const a=k<0?{z:c.elev+2,rh:Math.max(rh2,95),t:t2}:L[k], b=L[k+1]; if(!b) return null;
+  const top=a.z+(b.z-a.z)*clamp((a.rh-85)/(a.rh-b.rh),.1,.9); if(top>2700) return null;
+  const over=L.slice(k+1).filter(l=>l.z<top+1700), dry=1-smooth(over.reduce((m,l)=>m+l.rh,0)/over.length,50,82), calm=smooth((b.t-a.t)/(b.z-a.z)*1000,-6,-1);
+  return {top,q:dry*calm*(wet?1:smooth(low===null?0:low,30,75)),az:c.az};
+}
+function fogHour(t){
+  const l=[]; for(const c of wx.cols){const i=hourAt(c,t); if(i<0) continue; const f=fogColumn(c,i); if(f&&f.q>.2) l.push(f);} if(!l.length) return null;
+  l.sort((a,b)=>b.q-a.q); const same=l.filter(f=>Math.abs(f.top-l[0].top)<400), w=same.reduce((m,f)=>m+f.q,0); return {top:same.reduce((m,f)=>m+f.top*f.q,0)/w,p:same.length>1?(same[0].q+same[1].q)/2:same[0].q*.75};
+}
+function fogLevel(t){                       // Obergrenze und Chance, null ohne Nebelmeer
+  if(!wx.cols) return null; const x=t/3600000, i=Math.floor(x), w=x-i, g=j=>{if(!fogHours.has(j)) fogHours.set(j,fogHour(j*3600000));return fogHours.get(j);}, a=g(i), b=w>0?g(i+1):null, p=(a?a.p*(1-w):0)+(b?b.p*w:0);
+  return p<.35?null:{top:Math.round((a&&b?a.top+(b.top-a.top)*w:(a||b).top)/10)*10,p};
+}
+const fogShown=()=>{if(S.fog==='sim') return S.fogH; if(S.fog!=='auto') return 0; const f=fogLevel(S.t); return f?f.top:0;};      // Nebel in Vorschau und Karte, 0 für keinen
+const wxHere=t=>{const c=wx.cols&&wx.cols[0];return !!c&&hourAt(c,t)>=0;};
+function wxChanged(){computeSite();renderWx();planWeek();renderDay();renderTime();wantVisible();drawMap();requestDraw();}
+
+const LEVEL=[['ok','Wetter passt'],['mid','Mit Vorsicht'],['no','Besser nicht fliegen']];
+const SKYTEXT=c=>c>=95?'Gewitter':c>=85?'Schneeschauer':c>=80?'Regenschauer':c>=71?'Schnee':c>=61?'Regen':c>=51?'Nieselregen':c>=45?'Nebel':c===3?'bedeckt':c===2?'wechselnd bewölkt':c===1?'meist klar':'klar';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c) e.className=c;if(x!==undefined) e.textContent=x;return e;};
+let wxDrawn='';
+function renderWx(force){
+  const key=[Math.round(S.t/3600000),wx.at,wx.fail,S.model,Math.round(site.agl),Math.round(site.eye),site.open.toFixed(2),Math.round(facts.dStart/20),world,S.fog,S.fogH,Math.round(ground(S.start))].join('|'); if(!force&&key===wxDrawn) return; wxDrawn=key;
+  const w=weatherAt(S.t), v=$('verdict'), d=new Date(Math.round(S.t/3600000)*3600000), when=d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+', '+d.getHours()+' Uhr';
+  v.className=w?LEVEL[w.level][0]:'none'; $('vHead').textContent=w?when:'Wetter'; $('wxBox').hidden=!w;
+  $('vText').textContent=w?LEVEL[w.level][1]:wx.cols?'Keine Vorhersage':world===false?'Nur mit Netz':wx.fail?'Nicht erreichbar':'Wird geladen …';
+  const why=w?w.why.map(q=>q[1]):[wx.cols?'Die Vorhersage reicht 7 Tage. Wähle oben einen näheren Tag.':world===false?'Die Vorhersage erscheint auf deiner eigenen Seite bei GitHub. Den Nebel kannst du hier trotzdem ausprobieren.':wx.fail?(wxLimit?'Der Wetterdienst hat sein Tageslimit für deinen Anschluss erreicht. Später klappt es wieder.':'Der Wetterdienst antwortet gerade nicht.'):'']; $('vWhy').replaceChildren(...(why.length?why:['Wind, Temperatur und Niederschlag sprechen nicht dagegen.']).filter(Boolean).map(t=>el('li','',t)));
+  if(w){
+    const set=(id,a,b)=>{$(id).querySelector('dd').textContent=a;$(id).querySelector('span').textContent=b;};
+    set('wWind',nf(w.wind)+' km/h',w.dir===null?'':'aus '+compass(w.dir)); set('wGust',nf(w.gust)+' km/h','Grenze '+nf(Math.floor(limitOf()))); set('wTemp',w.temp===null?'–':nf(Math.round(w.temp)||0)+' °C',SKYTEXT(w.code)); set('wRain',w.rain<.1?'trocken':nf(w.rain,1)+' mm',w.cloud===null?'':'Wolken '+nf(w.cloud)+' %');
+    $('windHead').textContent='Wind nach Höhe über Grund'; const lim=limitOf(), rows=[10,50,80,120].map(h=>[h,windAt(w.c,w.i,h,site.eye-site.agl+h)]), max=Math.max(lim*1.12,...rows.map(r=>r[1]));
+    $('windRows').replaceChildren(...rows.map(([h,q])=>{const r=el('div','wr'),b=el('div','wb'),f=el('i',q>lim?'over':'');f.style.width=q/max*100+'%';const l=el('u');l.style.left=lim/max*100+'%';b.append(f,l);r.append(el('span','',h+' m'),b,el('b','',nf(q)));return r;}));
+  }
+  const s=$('wxStand'); s.hidden=!wx.cols; if(wx.cols) s.firstChild.textContent='Stand '+new Date(wx.at).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' Uhr. ';
+  renderFog();
+}
+function renderFog(){
+  const f=fogLevel(S.t), sim=S.fog==='sim', top=sim?S.fogH:f?Math.round(f.top/50)*50:0, gs=ground(S.start), eye=eyeAlt(), d=Math.round((gs-top)/10)*10; let t;
+  $('fogSim').hidden=!sim; $('fogH').value=S.fogH; $('fogHO').textContent=nf(S.fogH)+' m'; for(const b of $('fogSeg').children){b.setAttribute('aria-pressed',String(b.dataset.v===S.fog));if(b.dataset.v==='auto') b.disabled=world===false&&!wx.cols;}
+  if(top){
+    t=(sim?'Angenommen, der Nebel reicht bis '+nf(top)+' m: ':(f.p>=.7?'Nebelmeer wahrscheinlich':f.p>=.5?'Nebelmeer möglich':'Nebelmeer eher unsicher')+', Obergrenze etwa '+nf(top)+' m. ');
+    t+=d>=30?'Dein Start liegt '+nf(d)+' m darüber. '+(eye>top+30?'Freier Blick von oben.':''):d>-40?'Dein Start liegt am oberen Rand, da wird es schnell grau.':'Dein Start liegt '+nf(-d)+' m tiefer, also im Nebel. Durch den Nebel verlierst du die Drohne aus den Augen. Such dir einen Startplatz ab etwa '+nf(Math.ceil((top+80)/50)*50)+' m, auf der Karte ist der Nebel weiß.';
+  }else t=!wx.cols?(world===false?'Vorhersage nur auf deiner eigenen Seite. Mit „Simulation“ siehst du, wie das Bild bei Nebel aussähe.':wx.fail?'Die Vorhersage ist gerade nicht erreichbar.':'Vorhersage wird geladen …'):wxHere(S.t)?'Zu dieser Zeit ist kein Nebelmeer vorhergesagt.':'So weit reicht die Vorhersage nicht.';
+  $('fogText').textContent=t;
+}
+function sunEdges(t0,p){                    // Auf- und Untergang am flachen Horizont in Minuten
+  const o=[]; let a=sunAt(t0,p).geo; for(let m=5;m<=1440;m+=5){const b=sunAt(t0+m*60000,p).geo; if(a<-.833!==b<-.833) o.push([m-5+5*(-.833-a)/(b-a),b>a]); a=b;} return o;
+}
+let weekId=0;
+async function planWeek(){                  // die nächsten Tage: schönstes Licht auf dem Motiv, dazu das Wetter, und das Nebelmeer
+  const id=++weekId, on=!!wx.cols; $('weekBox').hidden=!on; $('fogList').replaceChildren(); if(!on) return;
+  const n=new Date(), rows=[], fogs=[], fmt=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}).replace(/[.,]+ /,' '), go=(t,x)=>{S.t=Math.round(t/60000)*60000;if(x) x();apply({day:true,time:true});scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};
+  for(let k=0;k<7;k++){
+    const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k).getTime(); await pause(); if(id!==weekId) return; const L=lightOf(t0,true), b=L.best;
+    const r=el('button'), t=b?t0+((b.a+b.b)>>1)*60000:t0+12*3600000, w=weatherAt(t); r.type='button'; if(!w) continue; if(t<Date.now()-1800000) continue;
+    const mid=el('span','',b?hm(t0+b.a*60000)+'–'+hm(t0+(b.b+1)*60000):'Motiv im Schatten'); mid.append(el('i','','Böen '+nf(w.gust)+(w.cloud===null?'':', Wolken '+nf(w.cloud)+' %')+(w.fog&&site.eye>w.fog.top+30?', Nebelmeer':''))); r.append(el('b','',fmt(t0)),mid,el('em',LEVEL[w.level][0],w.level?w.why[0][2]:'passt')); r.addEventListener('click',()=>go(t)); const li=el('li'); li.append(r); rows.push(li);
+    for(const [m,up] of sunEdges(t0,S.drone)){const s=t0+(m+(up?10:-10))*60000, f=s>Date.now()-1800000?fogLevel(s):null; if(f&&f.p>=.45) fogs.push({s,up,f,e:t0+m*60000});}
+  }
+  if(id!==weekId) return; $('week').replaceChildren(...rows); const gs=ground(S.start);
+  $('fogList').replaceChildren(...fogs.slice(0,6).map(q=>{const top=Math.round(q.f.top/50)*50,r=el('button'),mid=el('span','',(q.up?'früh ':'abends ')+hm(q.e)),over=gs>top+20; r.type='button'; mid.append(el('i','','bis '+nf(top)+' m, '+(over?'Start '+nf(Math.round((gs-top)/10)*10)+' m darüber':'Start im Nebel'))); r.append(el('b','',fmt(q.e)),mid,el('em',over?(q.f.p>=.7?'ok':'mid'):'no',over?(q.f.p>=.7?'gut':'möglich'):'zu tief')); r.addEventListener('click',()=>go(q.s,()=>{S.fog='auto';})); const li=el('li'); li.append(r); return li;}));
+  $('fogNone').hidden=fogs.length>0;
 }
 
 /* ====================== Karte ====================== */
@@ -870,6 +1044,10 @@ function drawMap(){
     $('osmNote').hidden=!osm;
     const sun=sunAt(S.t,S.drone), P2=p=>[E.mercU(p.lon)*sc-left,E.mercV(p.lat)*sc-top];
     if(S.shade){if(sun.alt<-0.8){mc.fillStyle='rgba(14,24,66,.46)';mc.fillRect(0,0,w,h);} else if(map.shade){const g=map.shade.g; mc.imageSmoothingEnabled=true; mc.drawImage(map.shade.c,g.u0*sc-left,g.v0*sc-top,g.nx*g.du*sc,g.ny*g.du*sc);}}
+    const fog=fogShown(); if(fog&&ORD.length){                    // alles unterhalb der Obergrenze liegt im Nebel
+      const c=5, nx=Math.ceil(w/c), ny=Math.ceil(h/c), key=[map.u,map.v,map.z,w,h,fog,terrainKey,terrainAt&&terrainAt.lat].join(); if(!map.fog||map.fog.key!==key){const q=document.createElement('canvas');q.width=nx;q.height=ny;const x=q.getContext('2d'),im=x.createImageData(nx,ny);for(let j=0,i=0;j<ny;j++) for(let k=0;k<nx;k++,i++){const g=groundUV((left+(k+.5)*c)/sc,(top+(j+.5)*c)/sc);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=255;im.data[i*4+3]=g===g?smooth(fog-g,-15,25)*205:0;}x.putImageData(im,0,0);map.fog={key,c:q};}
+      mc.imageSmoothingEnabled=true; mc.drawImage(map.fog.c,0,0,nx*c,ny*c);
+    }
     const D=P2(S.drone), A=P2(S.start);
     if(!drag){const f=footprint(); mc.beginPath(); f.forEach((p,i)=>mc[i?'lineTo':'moveTo'](p[0]*sc-left,p[1]*sc-top)); mc.closePath(); mc.fillStyle='rgba(255,106,19,.26)'; mc.fill(); mc.lineWidth=2; mc.strokeStyle='#d64c00'; mc.lineJoin='round'; mc.stroke();}
     if(Math.hypot(D[0]-A[0],D[1]-A[1])>20){mc.setLineDash([6,5]);mc.lineWidth=2.5;mc.strokeStyle='#1450b8';mc.beginPath();mc.moveTo(...A);mc.lineTo(...D);mc.stroke();mc.setLineDash([]);}
@@ -935,14 +1113,14 @@ function syncControls(){
   $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); $('layerBtn').textContent=S.osm?'Relief zeigen':'Karte zeigen'; $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
 }
 function apply(o){
-  if(!ready) return; computeFacts(); if(S.follow) aim();
+  if(!ready) return; computeFacts(); computeSite(); if(S.follow) aim();
   if(o.day) computeDay(); if(o.mesh) buildMesh(); if(o.geo||o.day) wantVisible(); if(o.time||o.day){wantLight();wantShade();}
-  syncControls(); renderFacts(); renderTime(); drawMap(); requestDraw(); save();
+  syncControls(); renderFacts(); renderTime(); renderWx(); if(o.geo||o.mesh||o.plan) planWeek(); wantWx(); drawMap(); requestDraw(); save();
 }
 function goMinute(m){S.t=dayStart()+m*60000;apply({time:true});}
 function setDay(d){const o=new Date(S.t);S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();apply({day:true});}
 function turn(dy,dp){const m=MODELS[S.model];S.follow=false;S.yaw=norm360(S.yaw+dy);S.pitch=clamp(S.pitch+dp,m.lo,m.hi);syncControls();renderTime();drawMap();requestDraw();save();}
-function showTab(t){S.tab=t;for(const k of ['Map','Cam','Light']){$('tab'+k).setAttribute('aria-selected',String(k===t));$('tab'+k).tabIndex=k===t?0:-1;$('p'+k).hidden=k!==t;}if(t==='Map'){wantShade();drawMap();}save();}
+function showTab(t){S.tab=t;for(const k of TABS){$('tab'+k).setAttribute('aria-selected',String(k===t));$('tab'+k).tabIndex=k===t?0:-1;$('p'+k).hidden=k!==t;}if(t==='Map'){wantShade();drawMap();}save();}
 const say=t=>{$('placeMsg').textContent=t;};
 function placeOpen(on){$('place').hidden=!on;$('placeBtn').setAttribute('aria-expanded',String(on));if(on&&!$('hits').childElementCount) listPlaces();}
 function hit(name,lat,lon){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{placeOpen(false);setPlace(lat,lon,name.split(',')[0]);});li.append(b);return li;}
@@ -980,7 +1158,7 @@ function readLink(){                        // #ort=47.2686,11.3933&t=1798533480
 }
 function restore(){
   const pt=p=>p&&Math.abs(p.lat)<=85&&Math.abs(p.lon)<=180&&typeof p.lat==='number'&&typeof p.lon==='number';
-  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!['Map','Cam','Light'].includes(S.tab)) S.tab='Map'; if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300);}}catch(e){}
+  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!TABS.includes(S.tab)) S.tab='Map'; if(!['auto','sim','off'].includes(S.fog)) S.fog='auto'; S.fogH=clamp(S.fogH,300,3000); if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300);}}catch(e){}
   if(!S.drone) S.drone={...S.start};
   if(!isFinite(S.t)||!S.t){const d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes()).getTime();} else if(S.t<Date.now()-86400000){const o=new Date(S.t),d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();}
 }
@@ -997,15 +1175,17 @@ function restore(){
   $('barIn').addEventListener('input',e=>goMinute(+e.target.value));
   $('date').addEventListener('change',e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(y>1900&&y<2200) setDay(new Date(y,m-1,d));else renderTime();});
   const step=n=>{const d=new Date(S.t);d.setDate(d.getDate()+n);setDay(d);}; $('dayB').addEventListener('click',()=>step(-1)); $('dayF').addEventListener('click',()=>step(1));
-  ['Map','Cam','Light'].forEach((k,i,a)=>{$('tab'+k).addEventListener('click',()=>showTab(k));$('tab'+k).addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=a[(i+d+3)%3];showTab(n);$('tab'+n).focus();}});});
+  TABS.forEach((k,i,a)=>{$('tab'+k).addEventListener('click',()=>showTab(k));$('tab'+k).addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=a[(i+d+a.length)%a.length];showTab(n);$('tab'+n).focus();}});});
   const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(b.dataset.v);if(id!=='tapSeg') sizeStage();apply({});}});
   seg('tapSeg',v=>S.tap=v); seg('fmtSeg',v=>S.fmt=v); seg('zoomSeg',v=>S.zoom=+v); seg('tallSeg',v=>S.tall=v==='1');
-  $('model').addEventListener('change',e=>{S.model=e.target.value;const m=MODELS[S.model];S.pitch=clamp(S.pitch,m.lo,m.hi);sizeStage();apply({});});
+  $('model').addEventListener('change',e=>{S.model=e.target.value;const m=MODELS[S.model];S.pitch=clamp(S.pitch,m.lo,m.hi);sizeStage();apply({plan:true});});
   const setV=(k,v)=>{if(k==='alt'){S.alt=clamp(v,-100,300);apply({geo:true});}else if(k==='yaw') turn(angDiff(v,S.yaw),0);else turn(0,v-S.pitch);};
   for(const k of ['alt','yaw','pitch']) $(k).addEventListener('input',e=>setV(k,+e.target.value));
   document.querySelectorAll('.sl button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.s,Math.round(S[b.dataset.s])+ +b.dataset.d)));
   $('zIn').addEventListener('click',()=>mapZoom(.7)); $('zOut').addEventListener('click',()=>mapZoom(-.7)); $('fitBtn').addEventListener('click',fitMap);
   $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});}); $('layerBtn').addEventListener('click',()=>{S.osm=!S.osm;apply({});});
+  $('fogSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.fog=b.dataset.v;apply({});}}); $('fogH').addEventListener('input',e=>{S.fogH=+e.target.value;apply({});});
+  addEventListener('online',()=>{wx.fail=0;wantWx();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden) wantWx();});
   mapEvents();
   const f=$('frame'); let last=null;        // Ziehen dreht und neigt die Kamera
   f.addEventListener('pointerdown',e=>{if(e.target.closest('button')||last) return;last=[e.pointerId,e.clientX,e.clientY];f.setPointerCapture(e.pointerId);});
