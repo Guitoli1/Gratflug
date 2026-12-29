@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gratflug</title>
+<meta name="claude:search" content="Gratflug: Planer für Drohnenfotos in den Bergen. Zeigt vor dem Start, was die Drohne an einem Ort, in einer Höhe und zu einer Uhrzeit sieht: 3D-Vorschau aus echten Höhendaten mit Sonne und Schatten, Karte mit Start, Drohne, Motiv und Bildausschnitt am Boden, dazu die Zeiten, in denen die Sonne das Motiv wirklich trifft. Heller Aufbau in Orange und Blau wie ein Landepad, für das Handy gemacht. Schwester-App von Gratlicht.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff6a13">
+<meta name="apple-mobile-web-app-title" content="Gratflug">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+/* Farben eines Landepads: eine Seite orange, eine Seite blau */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1322);--ink:light-dark(#0c1b33,#edf2fb);--soft:light-dark(#51607a,#a5b4cf);--line:light-dark(#d3dae6,#2a3a56);--field:light-dark(#eef2f8,#16233a);--pad:#ff6a13;--padInk:#0c1b33;--padText:light-dark(#b84300,#ff9a5c);--blue:light-dark(#1450b8,#7db0ff);--onBlue:light-dark(#fff,#081224);--num:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.1;margin:0}
+h2{font-size:22px}p{margin:0}a{color:var(--blue)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:var(--field);padding:0 14px;font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+input[type=date],input[type=search],select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.fine{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;background:var(--pad);color:var(--padInk);padding:4px 8px 4px 16px;min-height:52px}
+header svg{width:30px;height:30px;flex:none}
+h1{font-size:24px;flex:none}
+#placeBtn{margin-left:auto;background:transparent;color:inherit;display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden}
+#placeBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#placeBtn svg{width:18px;height:18px}
+header :focus-visible{outline-color:var(--padInk)}
+</style>
+<header>
+  <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1450b8"/><circle cx="15" cy="15" r="11.6" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M11 9.5v11M19 9.5v11M11 15h8" stroke="#fff" stroke-width="2.6"/></svg>
+  <h1>Gratflug</h1>
+  <button id="placeBtn" type="button" aria-expanded="false" aria-controls="place"><span id="placeName">Ort wählen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+</header>
+
+<style>
+#place{background:var(--field);padding:16px}
+#place>div{max-width:760px;margin:0 auto;display:grid;gap:12px}
+#searchForm{display:flex;gap:8px}#searchForm input{flex:1}
+.go{background:var(--blue);color:var(--onBlue)}
+#hits{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#locBtn{background:var(--bg);justify-self:start}
+#hits button{background:var(--bg);text-align:left;padding:8px 14px}
+</style>
+<section id="place" aria-label="Ort" hidden><div>
+  <form id="searchForm"><input id="search" type="search" placeholder="Ort, Gipfel oder Koordinaten" aria-label="Ort, Gipfel oder Koordinaten" autocomplete="off"><button class="go">Suchen</button></form>
+  <button id="locBtn" type="button" hidden>Mein Standort</button>
+  <p id="placeMsg" class="fine" role="status"></p>
+  <ul id="hits"></ul>
+</div></section>
+
+<style>
+main{display:block}
+#stage{position:relative;background:#05080f;display:flex;align-items:center;justify-content:center;height:min(75vw,46vh);height:min(75vw,46svh)}
+#frame{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#frame:active{cursor:grabbing}
+#frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none;color:#fff;font:600 15px/1.2 var(--num)}
+#hudText{white-space:pre;background:rgba(5,8,15,.66);border-radius:6px;padding:6px 9px;font-variant-numeric:tabular-nums}
+#aimBtn{pointer-events:auto;background:rgba(5,8,15,.66);color:#fff;font-size:15px;padding:0 12px;flex:none}
+#aimBtn[aria-pressed=true]{background:var(--pad);color:var(--padInk)}
+#busy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0f1e38;color:#fff;padding:20px;text-align:center}
+#busy progress{width:200px;height:8px;accent-color:var(--pad)}
+</style>
+<main>
+<div id="left">
+  <section id="stage" aria-label="Vorschau aus der Drohne">
+    <div id="frame" tabindex="0" role="img" aria-label="Vorschau aus der Drohne. Ziehen oder Pfeiltasten drehen und neigen die Kamera.">
+      <canvas id="gl"></canvas><canvas id="ov"></canvas>
+    </div>
+    <div id="hud"><span id="hudText"></span><button id="aimBtn" type="button" aria-pressed="true">Motiv im Blick</button></div>
+    <div id="busy"><span id="busyText">Gelände wird geladen …</span><progress id="busyBar" max="1"></progress></div>
+  </section>
+
+<style>
+@media(max-width:959px){#left,#right{display:contents}#stage{position:sticky;top:0;z-index:5}}
+#time{padding:12px 16px 14px}
+#when{display:flex;align-items:center;gap:6px}
+#when button{padding:0;width:44px;font-size:20px;flex:none}
+#when input{width:auto;flex:0 1 158px;padding:0 8px}
+#clock{margin-left:auto;font:600 34px/1 var(--num);font-variant-numeric:tabular-nums}
+#barBox{position:relative;height:66px;margin-top:12px;border-radius:8px}
+#barBox:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+#bar{width:100%;height:100%;display:block}
+#barIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+#now{margin-top:8px;font-weight:500}
+</style>
+  <section id="time" aria-label="Datum und Uhrzeit">
+    <div id="when"><button id="dayB" type="button" aria-label="Einen Tag zurück">‹</button><input id="date" type="date" aria-label="Datum"><button id="dayF" type="button" aria-label="Einen Tag vor">›</button><output id="clock">–</output></div>
+    <div id="barBox"><canvas id="bar"></canvas><input id="barIn" type="range" min="0" max="1439" step="1" aria-label="Uhrzeit"></div>
+    <p id="now" role="status"></p>
+  </section>
+</div>
+
+<style>
+#tabs{display:flex;background:var(--blue);color:var(--onBlue)}
+#tabs button{flex:1;background:transparent;border-radius:0;min-height:48px;font-weight:600;font-size:17px;border-bottom:4px solid transparent;border-top:4px solid transparent}
+#tabs button[aria-selected=true]{border-bottom-color:var(--pad)}
+#tabs :focus-visible{outline-color:var(--pad);outline-offset:-4px}
+.panel{padding:16px}
+.panel>h2{margin-bottom:12px}
+.seg{display:flex;gap:4px;background:var(--field);border-radius:10px;padding:4px}
+.seg button{flex:1;background:transparent;border-radius:7px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--onBlue)}
+#mapBox{position:relative;margin-top:10px;height:min(86vw,360px);border-radius:10px;overflow:hidden;background:var(--field)}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.mb{position:absolute;right:8px;display:grid;gap:6px}
+.mb button{width:44px;padding:0;background:var(--bg);font-size:20px;box-shadow:0 1px 4px rgba(5,12,28,.35)}
+#mapTools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#mapTools button{flex:1 1 auto}
+#mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+#osmNote{position:absolute;left:0;bottom:0;background:rgba(255,255,255,.85);color:#0c1b33;font-size:13px;padding:1px 6px}
+#osmNote a{color:#0c1b33}
+#facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:16px 0 0}
+#facts div{border-top:3px solid var(--line);padding-top:6px}
+#facts div.bad{border-color:var(--pad)}
+#facts dt{font-size:14px;color:var(--soft);line-height:1.2}
+#facts dd{margin:3px 0 0;font:600 23px/1.1 var(--num);font-variant-numeric:tabular-nums}
+#warn{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+#warn li{background:var(--pad);color:var(--padInk);border-radius:8px;padding:9px 12px;font-weight:500;line-height:1.35}
+#rules{margin-top:14px}
+@media(max-width:420px){#facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div id="right">
+  <div id="tabs" role="tablist" aria-label="Bereiche"><button id="tabMap" type="button" role="tab" aria-controls="pMap" aria-selected="true">Karte</button><button id="tabCam" type="button" role="tab" aria-controls="pCam" aria-selected="false">Kamera</button><button id="tabLight" type="button" role="tab" aria-controls="pLight" aria-selected="false">Licht</button></div>
+
+  <section id="pMap" class="panel" role="tabpanel" aria-labelledby="tabMap">
+    <div class="seg" id="tapSeg" role="group" aria-label="Tippen auf die Karte setzt"><button type="button" data-v="drone">Drohne</button><button type="button" data-v="motif">Motiv</button><button type="button" data-v="start">Start</button></div>
+    <div id="mapBox"><canvas id="map" tabindex="0" role="img" aria-label="Karte. Tippen setzt den gewählten Punkt, Pfeiltasten verschieben, Plus und Minus zoomen, Eingabe setzt den Punkt in der Mitte."></canvas>
+      <div class="mb" style="top:8px"><button id="zIn" type="button" aria-label="Näher">+</button><button id="zOut" type="button" aria-label="Weiter weg">−</button></div>
+      <span id="osmNote" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+    </div>
+    <div id="mapTools"><button id="fitBtn" type="button">Alles zeigen</button><button id="homeBtn" type="button">Über Start</button><button id="shadeBtn" type="button" aria-pressed="true">Schatten</button><button id="layerBtn" type="button" hidden>Relief</button></div>
+    <dl id="facts"><div id="fGround"><dt>Über Grund</dt><dd>–</dd></div><div id="fStart"><dt>Zum Start</dt><dd>–</dd></div><div id="fSight"><dt>Sichtlinie</dt><dd>–</dd></div><div id="fMotif"><dt>Zum Motiv</dt><dd>–</dd></div></dl>
+    <ul id="warn"></ul>
+    <p id="rules" class="fine">Ob du hier fliegen darfst, prüft Gratflug nicht. Das zeigen die amtlichen Karten für <a href="https://maptool-dipul.dfs.de/" target="_blank" rel="noopener">Deutschland</a>, <a href="https://map.dronespace.at/" target="_blank" rel="noopener">Österreich</a>, die <a href="https://map.aviation.admin.ch/" target="_blank" rel="noopener">Schweiz</a> und <a href="https://www.d-flight.it/" target="_blank" rel="noopener">Italien</a>.</p>
+  </section>
+
+<style>
+.sl{margin-bottom:18px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:500}
+.sl output{font:600 23px/1 var(--num);font-variant-numeric:tabular-nums}
+.sl>div{display:flex;gap:10px;align-items:center;margin-top:4px}
+.sl>div button{width:44px;padding:0;flex:none;font-size:20px}
+.sl input{flex:1;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+.sl input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+.sl input::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--pad);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pad)}
+.sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pad);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pad)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts>div:first-child{grid-column:1/-1}
+.opts .lab{display:block;font-weight:500;margin-bottom:4px}
+</style>
+  <section id="pCam" class="panel" role="tabpanel" aria-labelledby="tabCam" hidden>
+    <div class="sl"><label for="alt">Höhe über Start <output id="altO"></output></label><div><button type="button" data-s="alt" data-d="-5" aria-label="5 Meter tiefer">−</button><input id="alt" type="range" min="-100" max="300" step="1"><button type="button" data-s="alt" data-d="5" aria-label="5 Meter höher">+</button></div></div>
+    <div class="sl"><label for="yaw">Blickrichtung <output id="yawO"></output></label><div><button type="button" data-s="yaw" data-d="-5" aria-label="5 Grad nach links">−</button><input id="yaw" type="range" min="0" max="359" step="1"><button type="button" data-s="yaw" data-d="5" aria-label="5 Grad nach rechts">+</button></div></div>
+    <div class="sl"><label for="pitch">Neigung <output id="pitchO"></output></label><div><button type="button" data-s="pitch" data-d="-5" aria-label="5 Grad nach unten">−</button><input id="pitch" type="range" min="-90" max="24" step="1"><button type="button" data-s="pitch" data-d="5" aria-label="5 Grad nach oben">+</button></div></div>
+    <div class="opts">
+      <div><label class="lab" for="model">Drohne</label><select id="model"></select></div>
+      <div><span class="lab">Format</span><div class="seg" id="fmtSeg" role="group" aria-label="Format"><button type="button" data-v="photo">4:3</button><button type="button" data-v="video">16:9</button></div></div>
+      <div><span class="lab">Ausschnitt</span><div class="seg" id="zoomSeg" role="group" aria-label="Ausschnitt"><button type="button" data-v="1">1×</button><button type="button" data-v="2">2×</button></div></div>
+      <div id="tallBox"><span class="lab">Lage</span><div class="seg" id="tallSeg" role="group" aria-label="Lage"><button type="button" data-v="0">Quer</button><button type="button" data-v="1">Hoch</button></div></div>
+    </div>
+    <p id="camNote" class="fine" style="margin-top:14px"></p>
+  </section>
+
+<style>
+#best{background:var(--pad);color:var(--padInk);margin:-16px -16px 16px;padding:18px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+#best b{display:block;margin:2px 0 4px;font:600 32px/1.05 var(--num);font-variant-numeric:tabular-nums}
+#best button{background:var(--padInk);color:#fff}
+#runs{list-style:none;margin:0;padding:0}
+#runs li+li{border-top:1px solid var(--line)}
+#runs button{width:100%;background:transparent;border-radius:0;display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 0;min-height:52px}
+#runs b{font:600 19px/1.1 var(--num);font-variant-numeric:tabular-nums}
+#runs i{font-style:normal;color:var(--soft);font-size:14px;white-space:nowrap}
+#lightInfo{margin-top:14px;display:grid;gap:10px}
+footer{padding:20px 16px 32px;border-top:1px solid var(--line);margin-top:8px}
+footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+footer p{margin:0 0 10px;max-width:70ch}
+@media(min-width:960px){
+  main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);max-width:1500px;margin:0 auto}
+  #left{position:sticky;top:0;align-self:start}
+  #stage{height:min(calc((100vw - 0px)*.43),calc(100vh - 190px))}
+  #tabs{display:none}.panel,.panel[hidden]{display:block!important}
+  .panel+style+.panel{border-top:1px solid var(--line)}
+  #best{margin:0 0 12px;border-radius:10px}
+  #mapBox{height:380px}
+}
+</style>
+  <section id="pLight" class="panel" role="tabpanel" aria-labelledby="tabLight" hidden>
+    <div id="best"><div><span id="bestHead"></span><b id="bestTime"></b><span id="bestText"></span></div><button id="bestBtn" type="button">Zeigen</button></div>
+    <ul id="runs"></ul>
+    <div id="lightInfo"><p id="dusk" class="fine"></p><p class="fine">Mond, Sterne und Alpenglühen an dieser Stelle: <a id="glLink" href="https://guitoli1.github.io/Gratlicht/" target="_blank" rel="noopener">in Gratlicht öffnen</a></p></div>
+  </section>
+</div>
+</main>
+
+<footer><details><summary>Genauigkeit und Quellen</summary>
+  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten. Häuser, Bäume, Seen und Leitungen fehlen, Wald, Fels und Schnee sind nur nach Höhe, Steilheit und Jahreszeit angedeutet. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein.</p>
+  <p class="fine">Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Uhrzeiten stehen in der Zeitzone deines Geräts.</p>
+  <p class="fine" id="srcBundle">Höhendaten in dieser Fassung: AW3D30, Originaldaten bereitgestellt von JAXA, © JAXA; <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a> aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen; umgerechnet und gerundet.</p>
+  <p class="fine">Weltweite Höhendaten: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen/Mapzen Terrain Tiles</a>. Gipfelnamen, Karte und Ortssuche: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Gipfel aufbereitet von <a href="https://github.com/Dazix/caelis-landmarks" target="_blank" rel="noopener">caelis-landmarks</a>. Kameradaten der Drohnen: Angaben von DJI.</p>
+</details></footer>
+
+<script>
+'use strict';
+/* ====================== Gelände: Höhen und Sonnenlicht (aus Gratlicht) ====================== */
+function createEngine(){
+  const RE=6371008.8, K=0.13, D2R=Math.PI/180;
+  let peakH=-500;                               // highest ground in store
+  const levels=new Map();                       // zoom (256px tiles) -> Map(blockKey -> Float32Array 256x256)
+
+  function addBlock(z,bx,by,data){
+    let m=levels.get(z); if(!m){m=new Map();levels.set(z,m);}
+    const k=by*16384+bx, old=m.get(k);
+    if(old){for(let i=0;i<65536;i++) if(data[i]===data[i]) old[i]=data[i];}
+    else m.set(k,data);
+    for(let i=0;i<65536;i++) if(data[i]>peakH) peakH=data[i];
+  }
+  function clear(){levels.clear();sets.clear();peakH=-500;}
+
+  // bilinear height at continuous world pixel coordinates of level z; NaN if unknown
+  function sample(m,W,px,py){
+    px-=0.5; py-=0.5;
+    let ix=Math.floor(px), iy=Math.floor(py);
+    const fx=px-ix, fy=py-iy;
+    ix=((ix%W)+W)%W;
+    const lx=ix&255, ly=iy&255;
+    let a,b,c,d;
+    if(lx<255&&ly<255){
+      const t=m.get((iy>>8)*16384+(ix>>8)); if(!t) return NaN;
+      const o=ly*256+lx; a=t[o]; b=t[o+1]; c=t[o+256]; d=t[o+257];
+    }else{
+      const g=(x,y)=>{x=x%W; const t=m.get((y>>8)*16384+(x>>8)); return t?t[(y&255)*256+(x&255)]:NaN;};
+      a=g(ix,iy); b=g(ix+1,iy); c=g(ix,iy+1); d=g(ix+1,iy+1);
+    }
+    return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+  }
+  const mercU=lon=>(lon+180)/360;
+  const mercV=lat=>0.5-Math.atanh(Math.sin(lat*D2R))/(2*Math.PI);
+  const zooms=()=>[...levels.keys()].sort((a,b)=>b-a);
+
+  // finest known height at a point: {h, z}
+  function heightAt(lat,lon){
+    const u=mercU(lon), v=mercV(lat);
+    for(const z of zooms()){
+      const W=256*2**z, h=sample(levels.get(z),W,u*W,v*W);
+      if(h===h) return {h,z};
+    }
+    return {h:NaN,z:-1};
+  }
+
+  // ---- sunlight: rays from terrain points towards the sun, blocked by whatever ground rises above them
+  const sets=new Map(), CIRC=2*Math.PI*RE, CURV=(1-K)/(2*RE), SUN=0.27*D2R;
+  function plan(lat){
+    const L=[...levels.keys()].sort((a,b)=>a-b).map(z=>({m:levels.get(z),W:256*2**z,res:CIRC*Math.cos(lat*D2R)/(256*2**z)}));
+    if(!L.length) return null;
+    const dist=[], ord=[]; let d=30;
+    while(d<130000){
+      const step=Math.max(24,d*0.07), fit=L.filter(l=>l.res<=step*1.3).sort((a,b)=>b.res-a.res), rest=L.filter(l=>l.res>step*1.3).sort((a,b)=>a.res-b.res);
+      dist.push(d); ord.push([...fit,...rest]); d+=step;
+    }
+    return {L,dist,ord};
+  }
+  // u, v: Mercator position 0..1 of each point. The ground height is looked up here, a little above it the ray starts.
+  function points(name,lat,lon,u,v){
+    const P=plan(lat); if(!P){sets.delete(name);return false;}
+    const n=u.length, h=new Float32Array(n), first=new Uint8Array(n), fine=[...P.L].reverse();
+    for(let i=0;i<n;i++){
+      let q=0, x=NaN; for(;q<fine.length;q++){x=sample(fine[q].m,fine[q].W,u[i]*fine[q].W,v[i]*fine[q].W);if(x===x) break;}
+      if(!(x===x)){h[i]=NaN;continue;}
+      const res=fine[q].res; h[i]=x+2+res*0.03; let f=0; while(f<P.dist.length-1&&P.dist[f]<res*1.4) f++; first[i]=f;
+    }
+    sets.set(name,{n,u,v,h,first,P,lat,lon,u0:mercU(lon),v0:mercV(lat),k0:CIRC*Math.cos(lat*D2R)}); return true;
+  }
+  // share of the sun's disc (0..255) that points from..to see; az and alt belong to the place itself
+  function light(name,az,alt,from,to,out){
+    const S=sets.get(name); if(!S) return null;
+    const {u,v,h,first,P,u0,v0,k0}=S, {dist,ord}=P, N=dist.length, sa=Math.sin(az*D2R), ca=Math.cos(az*D2R), bend=Math.sin(S.lat*D2R)*360;
+    if(!out) out=new Uint8Array(to-from);
+    for(let i=from;i<to;i++){
+      const hi=h[i]; if(!(hi===hi)){out[i-from]=255;continue;}         // 255: no height data here
+      const al=(alt+((u[i]-u0)*k0*sa+(v0-v[i])*k0*ca)/111195)*D2R, lo=Math.tan(al-SUN), top=Math.tan(al+SUN);     // the sun stands higher for places further towards it
+      let best=Math.max(lo,-2*Math.sqrt(Math.max(0,hi)*CURV));      // sea level horizon
+      if(best<top){
+        const A=(az+(u[i]-u0)*bend)*D2R, kk=1/(CIRC/Math.cosh(Math.PI*(1-2*v[i]))), du=Math.sin(A)*kk, dv=-Math.cos(A)*kk;
+        for(let q=first[i];q<N;q++){
+          const t=dist[q], c=t*CURV; if((peakH-hi)/t-c<best) break;
+          let H=NaN; const O=ord[q]; for(let j=0;j<O.length;j++){const l=O[j]; H=sample(l.m,l.W,(u[i]+du*t)*l.W,(v[i]+dv*t)*l.W); if(H===H) break;}
+          const a=(H-hi)/t-c; if(a>best){best=a;if(a>=top) break;}
+        }
+      }
+      out[i-from]=Math.round(Math.max(0,Math.min(1,(top-best)/(top-lo)))*254);
+    }
+    return out;
+  }
+  let gridKey='';
+  function grid(key,g,lat,lon){         // regular grid of map cells
+    if(gridKey===key&&sets.has('map')) return true;
+    const n=g.nx*g.ny, u=new Float64Array(n), v=new Float64Array(n);
+    for(let y=0,i=0;y<g.ny;y++) for(let x=0;x<g.nx;x++,i++){u[i]=g.u0+(x+0.5)*g.du;v[i]=g.v0+(y+0.5)*g.du;}
+    gridKey=key; return points('map',lat,lon,u,v);
+  }
+  const order=()=>[...levels.keys()].sort((a,b)=>b-a).map(z=>({m:levels.get(z),W:256*2**z}));
+  function ground(O,u,v){for(const l of O){const h=sample(l.m,l.W,u*l.W,v*l.W);if(h===h) return h;} return NaN;}
+  return {addBlock,clear,heightAt,sample,levels,mercU,mercV,points,light,grid,order,ground,set:name=>sets.get(name)};
+}
+
+/* ====================== PNG lesen (aus Gratlicht) ====================== */
+async function decodePNG(buf){
+  if(typeof DecompressionStream==='undefined') return decodeViaCanvas(buf);
+  const u=new Uint8Array(buf), dv=new DataView(buf);
+  let p=8, w=0, h=0, ch=1; const idat=[];
+  while(p<u.length){
+    const len=dv.getUint32(p), type=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);
+    if(type==='IHDR'){w=dv.getUint32(p+8);h=dv.getUint32(p+12);const ct=u[p+17];ch={0:1,2:3,6:4}[ct];if(!ch||u[p+16]!==8||u[p+20])throw new Error('PNG-Format');}
+    else if(type==='IDAT') idat.push(u.subarray(p+8,p+8+len));
+    else if(type==='IEND') break;
+    p+=12+len;
+  }
+  const raw=new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const row=w*ch, out=new Uint8Array(row*h);
+  for(let y=0;y<h;y++){
+    const f=raw[y*(row+1)], src=y*(row+1)+1, dst=y*row;
+    for(let x=0;x<row;x++){
+      const a=x>=ch?out[dst+x-ch]:0, b=y?out[dst+x-row]:0, c=(x>=ch&&y)?out[dst+x-row-ch]:0;
+      let v=raw[src+x];
+      if(f===1) v+=a; else if(f===2) v+=b; else if(f===3) v+=(a+b)>>1;
+      else if(f===4){const q=a+b-c,pa=Math.abs(q-a),pb=Math.abs(q-b),pc=Math.abs(q-c); v+=(pa<=pb&&pa<=pc)?a:(pb<=pc?b:c);}
+      out[dst+x]=v;
+    }
+  }
+  return {w,h,ch,data:out};
+}
+async function decodeViaCanvas(buf){
+  const bmp=await createImageBitmap(new Blob([buf],{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bmp,0,0);
+  return {w:c.width,h:c.height,ch:4,data:x.getImageData(0,0,c.width,c.height).data};
+}
+function rectToBlocks(z,x0,y0,w,h,vals,emit){
+  for(let by=y0>>8;by<=(y0+h-1)>>8;by++) for(let bx=x0>>8;bx<=(x0+w-1)>>8;bx++){
+    const t=new Float32Array(65536).fill(NaN);
+    for(let ly=0;ly<256;ly++){
+      const sy=by*256+ly-y0; if(sy<0||sy>=h) continue;
+      for(let lx=0;lx<256;lx++){const sx=bx*256+lx-x0; if(sx>=0&&sx<w) t[ly*256+lx]=vals[sy*w+sx];}
+    }
+    emit(z,bx,by,t);
+  }
+}
+
+
+/* ====================== Grundlagen ====================== */
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180, RE=6371008.8, CIRC=2*Math.PI*RE, CURV=(1-0.13)/(2*RE);     // Erdkrümmung mit üblicher Lichtbrechung
+const clamp=(x,a,b)=>x<a?a:x>b?b:x, norm360=a=>((a%360)+360)%360, angDiff=(a,b)=>norm360(a-b+180)-180, pad=n=>String(n).padStart(2,'0');
+const nf=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const distText=m=>m<995?nf(m<100?Math.round(m):Math.round(m/10)*10)+' m':nf(m/1000,m<9950?1:0)+' km';
+const DIRS=['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'], compass=a=>DIRS[Math.round(norm360(a)/22.5)%16];
+const pause=()=>new Promise(r=>setTimeout(r));
+const TILE_URL='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/', PEAK_URL='https://raw.githubusercontent.com/Dazix/caelis-landmarks/v1/tiles/';
+const REGION={latMin:47,latMax:48,lonMin:11,lonMax:12}, inRegion=(a,b)=>a>=REGION.latMin&&a<=REGION.latMax&&b>=REGION.lonMin&&b<=REGION.lonMax;
+const PRESETS=[['Garmisch',47.4835,11.0790,'Alpspitze'],['Tegernsee',47.7120,11.7570],['Seefeld in Tirol',47.3297,11.1870],['Pertisau am Achensee',47.4389,11.7010],['Patscherkofel',47.2089,11.4619]];
+// Angaben von DJI: Bildwinkel über die Diagonale, Blende, Neigung in Grad, Hochformat mit gedrehter Kamera
+const MODELS={
+  air2:{name:'Mavic Air 2',fov:84,f:2.8,lo:-90,hi:24,tall:false},
+  mini3:{name:'Mini 3 Pro',fov:82.1,f:1.7,lo:-90,hi:60,tall:true},
+  mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,tall:true},
+  mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,tall:true}};
+const KEY='gratflug-v1';
+let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',osm:true,shade:true,tab:'Map'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const E=createEngine();
+let ORD=[], world=null, ready=false;       // ORD: Höhenstufen, feinste zuerst; world: Geländekacheln aus dem Netz erreichbar
+
+const groundUV=(u,v)=>E.ground(ORD,u,v);
+const ground=p=>{const h=groundUV(E.mercU(p.lon),E.mercV(p.lat));return h===h?h:0;};
+function toward(a,b){                       // Richtung und Entfernung von a nach b
+  const p1=a.lat*D2R,p2=b.lat*D2R,dl=(b.lon-a.lon)*D2R,s=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return {d:2*RE*Math.asin(Math.min(1,Math.sqrt(s))),az:norm360(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/D2R)};
+}
+const latOf=v=>Math.atan(Math.sinh(Math.PI*(1-2*v)))/D2R, lonOf=u=>u*360-180;
+const eyeAlt=()=>Math.max(ground(S.start)+S.alt,ground(S.drone)+2);
+
+/* ====================== Sonne ====================== */
+function sunAt(ms,p){                       // Azimut und scheinbare Höhe in Grad, auf etwa 0,01° genau
+  const T=(ms/86400000+2440587.5+0.0008-2451545)/36525, M=(357.52911+35999.05029*T-0.0001537*T*T)*D2R;
+  const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);
+  const om=(125.04-1934.136*T)*D2R, lam=(280.46646+36000.76983*T+0.0003032*T*T+C-0.00569-0.00478*Math.sin(om))*D2R;
+  const eps=(23.439291-0.0130042*T+0.00256*Math.cos(om))*D2R, ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam)), de=Math.asin(Math.sin(eps)*Math.sin(lam));
+  const gmst=280.46061837+360.98564736629*(ms/86400000+2440587.5-2451545), H=(gmst+p.lon)*D2R-ra, ph=p.lat*D2R;
+  const geo=Math.asin(Math.sin(ph)*Math.sin(de)+Math.cos(ph)*Math.cos(de)*Math.cos(H))/D2R;
+  const az=norm360(Math.atan2(-Math.cos(de)*Math.sin(H),Math.sin(de)*Math.cos(ph)-Math.cos(de)*Math.cos(H)*Math.sin(ph))/D2R);
+  const lift=geo>-1?1.02/Math.tan((geo+10.3/(geo+5.11))*D2R)/60:geo>-5?0.64*(geo+5)/4:0;
+  return {az,geo,alt:geo+lift};
+}
+
+/* ====================== Höhendaten laden ====================== */
+async function fetchBuf(url,ms){
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),ms||20000);
+  try{const r=await fetch(url,{signal:ctl.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.arrayBuffer();}finally{clearTimeout(t);}
+}
+function busy(text,v){
+  $('busy').hidden=text===null; if(text===null) return;
+  $('busyText').textContent=text; if(v===undefined) $('busyBar').removeAttribute('value'); else $('busyBar').value=v;
+}
+let bundle=null;
+function loadBundle(){                      // mitgelieferte Höhen für 47–48° N, 11–12° O und die Berge ringsum
+  return bundle=bundle||(async()=>{
+    const meta=JSON.parse(new TextDecoder().decode(await fetchBuf('data/meta.json'))), blocks=[]; let done=0;
+    await Promise.all(meta.layers.map(async L=>{
+      const png=await decodePNG(await fetchBuf('data/'+L.file,60000)), {w,h,q}=L, ch=png.ch, d=png.data, v=new Int32Array(w*h), f=new Float32Array(w*h);
+      for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++){
+        const zz=d[i*ch]|(d[(i+w*h)*ch]<<8), r=(zz&1)?-((zz+1)>>1):(zz>>1);
+        v[i]=(y?(x?v[i-1]+v[i-w]-v[i-w-1]:v[i-w]):(x?v[i-1]:0))+r; f[i]=v[i]?v[i]*q:NaN;
+      }
+      rectToBlocks(L.z,L.x0,L.y0,w,h,f,(z,bx,by,t)=>blocks.push([z,bx,by,t]));
+      busy('Gelände wird geladen …',++done/meta.layers.length);
+    }));
+    return blocks;
+  })().catch(e=>{bundle=null;throw e;});
+}
+const tileCache=new Map();
+function loadTile(z,x,y){
+  const k=z+'/'+x+'/'+y; let p=tileCache.get(k); if(p) return p;
+  p=(async()=>{
+    const png=await decodePNG(await fetchBuf(TILE_URL+k+'.png')), d=png.data, ch=png.ch, t=new Float32Array(65536);
+    for(let i=0;i<65536;i++) t[i]=d[i*ch]*256+d[i*ch+1]+d[i*ch+2]/256-32768;
+    return t;
+  })();
+  p.catch(()=>tileCache.delete(k)); if(tileCache.size>420) tileCache.clear(); tileCache.set(k,p); return p;
+}
+function tilesFor(p){                       // je weiter weg, desto gröber
+  const out=[];
+  for(const [z,dmin,dmax] of [[14,0,2600],[13,1800,6500],[11,4500,40000],[9,32000,95000],[8,80000,130000]]){
+    const n=2**z, dLat=dmax/111195, dLon=Math.min(180,dLat/Math.max(0.05,Math.cos(p.lat*D2R))), ty=a=>clamp(Math.floor(E.mercV(clamp(a,-85,85))*n),0,n-1);
+    const x0=Math.floor(E.mercU(p.lon-dLon)*n), x1=Math.floor(E.mercU(p.lon+dLon)*n), dist=(a,b)=>Math.hypot((a-p.lat)*111195,(b-p.lon)*111195*Math.cos(p.lat*D2R));
+    for(let x=x0;x<=Math.min(x1,x0+n-1);x++) for(let y=ty(p.lat+dLat);y<=ty(p.lat-dLat);y++){
+      const w=lonOf(x/n), e=lonOf((x+1)/n), nl=latOf(y/n), sl=latOf((y+1)/n);
+      const near=dist(clamp(p.lat,sl,nl),clamp(p.lon,w,e)), far=Math.max(dist(nl,w),dist(nl,e),dist(sl,w),dist(sl,e));
+      if(near<=dmax&&far>=dmin) out.push([z,((x%n)+n)%n,y]);
+    }
+  }
+  return out;
+}
+let terrainKey='', terrainAt=null, loadId=0;
+function useBlocks(blocks,key,p){E.clear(); for(const b of blocks) E.addBlock(b[0],b[1],b[2],b[3]); ORD=E.order(); terrainKey=key; terrainAt={...p}; reliefTiles.clear();}
+async function loadTerrain(p){              // true, wenn an diesem Ort Höhen da sind
+  const id=++loadId; busy('Gelände wird geladen …');
+  if(world===null){
+    const n=2**8; world=await loadTile(8,Math.floor(E.mercU(p.lon)*n),Math.floor(E.mercV(p.lat)*n)).then(()=>true,()=>false);
+    document.body.classList.toggle('world',world); $('layerBtn').hidden=$('locBtn').hidden=!world;
+  }
+  if(id!==loadId) return null;
+  let ok=false;
+  if(world){
+    const list=tilesFor(p), got=[], queue=list.slice(); let n=0;
+    await Promise.all(Array.from({length:8},async()=>{while(queue.length&&id===loadId){const [z,x,y]=queue.shift(); try{got.push([z,x,y,await loadTile(z,x,y)]);}catch(e){} if(id===loadId) busy('Gelände wird geladen …',++n/list.length);}}));
+    if(id!==loadId) return null;
+    useBlocks(got,'w',p); const h=E.heightAt(p.lat,p.lon); ok=h.h===h.h&&h.z>=11;
+  }
+  if(!ok&&inRegion(p.lat,p.lon)){
+    try{const b=await loadBundle(); if(id!==loadId) return null; if(terrainKey!=='b') useBlocks(b,'b',p); terrainAt={...p}; ok=true;}catch(e){}
+  }
+  return ok;
+}
+
+/* ====================== Gipfelnamen ====================== */
+let peaks=[], peakBundle=null; const peakTiles=new Map();
+function readPeakTile(buf){                 // Format von caelis-landmarks
+  const v=new DataView(buf), dec=new TextDecoder(), out=[]; if(buf.byteLength<12||v.getUint32(0)!==0x434C4D4B) throw new Error('Gipfelformat');
+  let o=12; for(let i=v.getInt32(8);i>0;i--){
+    const lat=v.getInt32(o)/1e6, lon=v.getInt32(o+4)/1e6, h=v.getInt16(o+8); o+=10; let name='';
+    for(let k=0;k<3;k++){const n=v.getUint16(o); if(k===0) name=dec.decode(new Uint8Array(buf,o+2,n)); o+=2+n;}
+    if(name) out.push([lat,lon,h,name]);
+  }
+  return out;
+}
+async function loadPeaks(p){
+  let list=[];
+  if(world){
+    const dy=0.65, dx=dy/Math.max(0.2,Math.cos(p.lat*D2R)), jobs=[];
+    for(let a=Math.floor(p.lat-dy);a<=Math.floor(p.lat+dy);a++) for(let b=Math.floor(p.lon-dx);b<=Math.floor(p.lon+dx);b++){
+      const e=((b+540)%360)-180, n=(a<0?'S':'N')+pad(Math.abs(a)), key=n+'/'+n+(e<0?'W':'E')+String(Math.abs(e)).padStart(3,'0');
+      if(!peakTiles.has(key)) peakTiles.set(key,fetchBuf(PEAK_URL+key+'.peaks').then(readPeakTile).catch(()=>{peakTiles.delete(key);return [];}));
+      jobs.push(peakTiles.get(key));
+    }
+    list=(await Promise.all(jobs)).flat();
+  }
+  if(!list.length&&inRegion(p.lat,p.lon)) list=await bundledPeaks();
+  return list;
+}
+function bundledPeaks(){return peakBundle=peakBundle||fetchBuf('data/peaks.json',30000).then(b=>JSON.parse(new TextDecoder().decode(b)).peaks).catch(()=>{peakBundle=null;return [];});}
+function sees(a,ha,b,hb){                   // freie Sicht zwischen zwei Punkten mit absoluter Höhe?
+  const u0=E.mercU(a.lon),v0=E.mercV(a.lat),du=E.mercU(b.lon)-u0,dv=E.mercV(b.lat)-v0,d=toward(a,b).d;
+  for(let t=Math.min(20,d/4);t<d*0.985;t+=Math.max(12,t*0.02)){const f=t/d, h=groundUV(u0+du*f,v0+dv*f); if(h>ha+(hb-ha)*f-t*(d-t)*CURV+0.5) return false;}
+  return true;
+}
+function pickMotif(){                       // auffälligster sichtbarer Gipfel in der Nähe, sonst ein Punkt vor der Kamera
+  const from=S.start, eye=ground(from)+Math.max(60,S.alt), all=[], set=PRESETS.find(p=>p[1]===from.lat&&p[2]===from.lon&&p[3]), wish=set&&peaks.find(p=>p[3]===set[3]);
+  if(wish) return {lat:wish[0],lon:wish[1],name:wish[3]};
+  for(const p of peaks){const q={lat:p[0],lon:p[1]}; if(Math.abs(q.lat-from.lat)>0.12||Math.abs(q.lon-from.lon)>0.18) continue; const w=toward(from,q); if(w.d>1200&&w.d<9000) all.push([(p[2]-eye)/w.d,p,q]);}
+  all.sort((a,b)=>b[0]-a[0]);
+  for(const [,p,q] of all.slice(0,25)) if(sees(from,eye,q,ground(q)+15)) return {...q,name:p[3]};
+  const at=(d,y)=>({lat:from.lat+d*Math.cos(y*D2R)/111195,lon:from.lon+d*Math.sin(y*D2R)/(111195*Math.cos(from.lat*D2R)),name:''});
+  for(const d of [800,500,300,150]) for(const t of [0,30,-30,60,-60,100,-100,140,-140,180]){const q=at(d,S.yaw+t); if(sees(from,eye,q,ground(q)+5)) return q;}
+  return at(80,S.yaw);
+}
+
+/* ====================== 3D-Vorschau ====================== */
+// Gelände als Netz aus Ringen um die Drohne: nah fein, fern grob. Mitte ist die Drohne, x Ost, y Nord, z Höhe über dem Meer.
+const NA=1200, RINGS=(()=>{const r=[0,4]; while(r[r.length-1]<125000) r.push(r[r.length-1]+Math.max(4,0.0215*r[r.length-1])); return new Float64Array(r);})(), NR=RINGS.length;
+const LA=NA/2+1, LR=NR>>1;                  // Netz für Licht und Schatten, halb so fein
+const glC=$('gl'), ovC=$('ov'), ox=ovC.getContext('2d');
+let gl=null, P={}, meshOk=false;
+const COMMON=`#version 300 es
+precision highp float; precision highp int;
+uniform vec3 uSun,uSunCol,uZen,uHor,uAmb; uniform float uExp,uGlow;
+vec3 sky(vec3 d){float h=clamp(d.z,0.,1.),c=max(dot(d,uSun),0.);vec3 k=mix(uHor,uZen,1.-exp(-h*3.6));
+ float low=exp(-h*7.);k+=uGlow*vec3(1.,.42,.12)*(pow(c,5.)*low*.55+pow(c,40.)*.5);k+=uSunCol*(pow(c,350.)*.12);return k;}
+vec3 tone(vec3 c){c=1.-exp(-c*uExp);return pow(c,vec3(1./2.2));}
+`;
+const VS=`#version 300 es
+precision highp float; precision highp int;
+layout(location=0) in vec3 aP; layout(location=1) in vec2 aG;
+uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vP; out vec2 vG,vL; out float vZ;
+void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vG=aG;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
+ int r=gl_VertexID%${NR},a=gl_VertexID/${NR};vL=vec2((float(r)*.5+.5)/${LR}.,(float(a)*.5+.5)/${LA}.);
+ float w=dot(p,uF);gl_Position=vec4(dot(p,uR)/uT.x,dot(p,uU)/uT.y,(w*150001.-300000.)/149999.,w);}`;
+const FS=COMMON+`in vec3 vP; in vec2 vG,vL; in float vZ; out vec4 o; uniform sampler2D uLight; uniform vec2 uOff; uniform float uSnow,uTree,uVis;
+uint hs(uvec2 q){q=1103515245U*((q>>1U)^q.yx);uint n=1103515245U*(q.x^(q.y>>3U));return n^(n>>16U);}
+float rnd(ivec2 i){return float(hs(uvec2(i+ivec2(1048576)))&65535U)/65535.;}
+float ns(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+ivec2(1,0)),f.x),mix(rnd(i+ivec2(0,1)),rnd(i+ivec2(1,1)),f.x),f.y);}
+void main(){
+ float d=length(vP);vec3 dir=vP/d;vec2 q=vP.xy+uOff;float px=d*.0016/max(.06,abs(dir.z)+.12);
+ vec3 n=normalize(vec3(-vG,1.));float slope=1.-n.z;
+ float f1=1.-smoothstep(3.,14.,px),f2=1.-smoothstep(12.,60.,px),f3=1.-smoothstep(90.,500.,px);
+ float a=ns(q/9.),b=ns(q/42.),c=ns(q/260.),e=ns(q/900.);
+ a=mix(.5,a,f1);b=mix(.5,b,f2);c=mix(.5,c,f3);
+ n=normalize(n+vec3((a-.5)*.5*f1,(b-.5)*.35*f2,0.));
+ float line=uTree+(e-.5)*260.+(c-.5)*160.;
+ float wood=smoothstep(.42,.56,c*.55+e*.3+smoothstep(.03,.22,slope)*.42)*(1.-smoothstep(line-60.,line+60.,vZ))*(1.-smoothstep(.36,.5,slope));
+ vec2 cell=floor(q/vec2(150.,110.)+vec2(ns(q/400.)*1.5));float fld=mix(.5,rnd(ivec2(cell)),1.-smoothstep(30.,120.,px));
+ vec3 grass=mix(vec3(.15,.23,.06),vec3(.27,.29,.11),fld)*(.8+.4*b);
+ grass=mix(grass,vec3(.21,.21,.10)*(.75+.5*b),smoothstep(line-250.,line+250.,vZ));
+ vec3 tree=mix(vec3(.022,.05,.022),vec3(.055,.09,.035),a)*(.75+.5*b);
+ vec3 rock=mix(vec3(.24,.23,.22),vec3(.4,.38,.35),b)*(.75+.5*c);
+ float stone=max(smoothstep(.2,.36,slope+(b-.5)*.12),smoothstep(line+350.,line+900.,vZ)*.8);
+ vec3 col=mix(mix(grass,tree,wood),rock,stone);
+ float sn=smoothstep(uSnow-120.,uSnow+260.,vZ+(c-.5)*260.+(b-.5)*90.)*(1.-smoothstep(.32,.6,slope+(b-.5)*.14));
+ col=mix(col,vec3(.8,.85,.93),sn*mix(1.,.5,wood));
+ float L=texture(uLight,vL).r;
+ vec3 lit=col*(uSunCol*max(dot(n,uSun),0.)*L+uAmb*(.45+.55*n.z));
+ vec3 hz=sky(normalize(vec3(dir.xy,max(dir.z,.01))));
+ float fog=1.-exp(-d/uVis*(1.5-.5*smoothstep(500.,1500.,vZ)));
+ o=vec4(tone(mix(lit,hz,fog)),1.);}`;
+const VS2=`#version 300 es
+precision highp float; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vD;
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=uF+uR*p.x*uT.x+uU*p.y*uT.y;gl_Position=vec4(p,.99999,1.);}`;
+const FS2=COMMON+`in vec3 vD; out vec4 o; void main(){vec3 d=normalize(vD);vec3 c=sky(d);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunCol*6.*(1.-smoothstep(.0045,.0060,a));o=vec4(tone(c),1.);}`;
+function initGL(){
+  gl=glC.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}); if(!gl) return false;
+  const prog=(v,f)=>{const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);} gl.linkProgram(p);
+    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
+  P={land:prog(VS,FS),sky:prog(VS2,FS2),vao:gl.createVertexArray(),empty:gl.createVertexArray(),pos:gl.createBuffer(),tex:gl.createTexture()};
+  gl.bindVertexArray(P.vao); gl.bindBuffer(gl.ARRAY_BUFFER,P.pos);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+  const idx=new Uint32Array(NA*(NR-1)*6); let k=0;
+  for(let a=0;a<NA;a++) for(let r=0;r<NR-1;r++){const i=a*NR+r, j=i+NR; idx[k++]=i;idx[k++]=i+1;idx[k++]=j+1;idx[k++]=i;idx[k++]=j+1;idx[k++]=j;}
+  P.count=k; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW); gl.bindVertexArray(null);
+  gl.bindTexture(gl.TEXTURE_2D,P.tex); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.enable(gl.DEPTH_TEST); return true;
+}
+glC.addEventListener('webglcontextlost',e=>{e.preventDefault();meshOk=false;});
+glC.addEventListener('webglcontextrestored',()=>{try{if(initGL()) buildMesh();}catch(e){}});
+
+let meshId=0, meshAt=null;
+async function buildMesh(){                 // neu, sobald die Drohne woanders steht
+  if(!gl||!ORD.length) return;
+  const id=++meshId, D={...S.drone}, sp=Math.sin(D.lat*D2R), cp=Math.cos(D.lat*D2R), lam=D.lon*D2R, res=z=>CIRC*cp/(256*2**z);
+  const zs=[...E.levels.keys()].sort((a,b)=>b-a), lv=zs.map(z=>({m:E.levels.get(z),W:256*2**z,res:res(z)}));
+  const order=Array.from(RINGS,r=>{const s=Math.max(4,r*0.0215)*0.75, fit=lv.filter(l=>l.res<=s).sort((a,b)=>b.res-a.res), rest=lv.filter(l=>l.res>s).sort((a,b)=>a.res-b.res); return [...fit,...rest];});
+  const buf=new Float32Array((NA+1)*NR*5), h=new Float32Array((NA+1)*NR), lu=new Float64Array(LA*LR), lv2=new Float64Array(LA*LR); let t=performance.now();
+  for(let a=0;a<=NA;a++){
+    const A=a*2*Math.PI/NA, sa=Math.sin(A), ca=Math.cos(A);
+    for(let r=0;r<NR;r++){
+      const R=RINGS[r], q=R/RE, sd=Math.sin(q), cd=Math.cos(q), s2=sp*cd+cp*sd*ca, u=(lam+Math.atan2(sa*sd*cp,cd-sp*s2))/(2*Math.PI)+0.5, v=0.5-Math.log((1+s2)/(1-s2))/(4*Math.PI);
+      let H=NaN; const O=order[r]; for(let j=0;j<O.length;j++){H=E.sample(O[j].m,O[j].W,u*O[j].W,v*O[j].W); if(H===H) break;}
+      const i=a*NR+r; h[i]=H===H?H:0; const o=i*5; buf[o]=R*sa; buf[o+1]=R*ca; buf[o+2]=h[i]-R*R*CURV;
+      if(!(a&1)&&!(r&1)&&(r>>1)<LR){const k=(a>>1)*LR+(r>>1); lu[k]=u; lv2[k]=v;}
+    }
+    if(!(a&15)&&performance.now()-t>14){await pause(); if(id!==meshId) return; t=performance.now();}
+  }
+  for(let a=0;a<=NA;a++){
+    const A=a*2*Math.PI/NA, sa=Math.sin(A), ca=Math.cos(A), p=(a?a-1:NA-1)*NR, n=(a<NA?a+1:1)*NR;
+    for(let r=0;r<NR;r++){
+      const i=a*NR+r, r0=Math.max(0,r-1), r1=Math.min(NR-1,r+1), gr=(h[a*NR+r1]-h[a*NR+r0])/(RINGS[r1]-RINGS[r0]), ga=r?(h[n+r]-h[p+r])/(RINGS[r]*4*Math.PI/NA):0;
+      buf[i*5+3]=gr*sa+ga*ca; buf[i*5+4]=gr*ca-ga*sa;
+    }
+    if(!(a&63)&&performance.now()-t>14){await pause(); if(id!==meshId) return; t=performance.now();}
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,P.pos); gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+  E.points('view',D.lat,D.lon,lu,lv2); meshAt=D; meshOk=true; light.key=''; wantLight(); requestDraw();
+}
+
+// Licht und Schatten auf dem Gelände, zuerst im Bildfeld
+const light={buf:new Uint8Array(LA*LR).fill(254),busy:false,key:'',again:false};
+function wantLight(){if(light.busy) light.again=true; else runLight();}
+async function runLight(){
+  if(!gl||!meshOk) return;
+  const id=meshId, sun=sunAt(S.t,meshAt), key=[id,Math.round(sun.az*8),Math.round(sun.alt*12)].join(); if(key===light.key) return;
+  light.busy=true; light.again=false; light.key=key;
+  const put=()=>{gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,LR,LA,0,gl.RED,gl.UNSIGNED_BYTE,light.buf); requestDraw();};
+  if(sun.alt<-1.5){light.buf.fill(0); put(); light.busy=false; if(light.again) runLight(); return;}
+  const cols=Array.from({length:LA},(_,i)=>i).sort((a,b)=>Math.abs(angDiff(a*720/NA,S.yaw))-Math.abs(angDiff(b*720/NA,S.yaw))), first=Math.round(LA*0.25); let t=performance.now(), alive=true;
+  for(let i=0;i<LA;i++){
+    E.light('view',sun.az,sun.alt,cols[i]*LR,(cols[i]+1)*LR,light.buf.subarray(cols[i]*LR,(cols[i]+1)*LR));
+    if(i===first){put(); if(light.again){alive=false;break;}}
+    if(performance.now()-t>12){await pause(); t=performance.now(); if(id!==meshId||(light.again&&i>first)){alive=false;break;}}
+  }
+  light.busy=false; if(alive) put(); else light.key=''; if(light.again||!alive) runLight();
+}
+
+const SKY=[ // Sonnenhöhe, Zenit, Horizont, Sonnenlicht, Himmelslicht, Glut
+  [-18,[.002,.004,.012],[.008,.011,.022],[0,0,0],[.006,.008,.014],0],[-7,[.012,.03,.1],[.12,.11,.17],[0,0,0],[.035,.045,.08],.25],
+  [-2,[.05,.12,.32],[.55,.34,.3],[0,0,0],[.15,.17,.26],.8],[0,[.08,.17,.42],[.72,.47,.36],[.9,.28,.09],[.2,.22,.32],.9],
+  [4,[.11,.24,.55],[.72,.62,.55],[2.3,1.15,.48],[.26,.31,.43],.7],[15,[.12,.29,.68],[.56,.69,.84],[3.2,2.55,1.8],[.33,.43,.6],.15],[50,[.09,.25,.66],[.46,.62,.82],[3.6,3.3,2.85],[.36,.47,.64],0]];
+function skyOf(alt){
+  let i=0; while(i<SKY.length-2&&alt>SKY[i+1][0]) i++; const a=SKY[i],b=SKY[i+1],f=clamp((alt-a[0])/(b[0]-a[0]),0,1), mix=(x,y)=>typeof x==='number'?x+(y-x)*f:x.map((q,k)=>q+(y[k]-q)*f);
+  const o=[1,2,3,4,5].map(k=>mix(a[k],b[k])); return {zen:o[0],hor:o[1],sun:o[2],amb:o[3],glow:o[4],exp:alt>4?1.5+Math.max(0,15-alt)*.03:alt>-2?1.83+(4-alt)*.08:Math.min(5,2.31+(-2-alt)*.27)};
+}
+function snowLine(){                        // übliche Schneegrenze der Jahreszeit, nur zur Andeutung im Bild
+  const d=new Date(S.t), m=(d.getMonth()+(d.getDate()-15)/30+(S.drone.lat<0?6:0)+12)%12, T=[1150,1150,1300,1700,2250,2700,3000,3100,2900,2450,1850,1350], i=Math.floor(m);
+  return T[i]*(1-m%1)+T[(i+1)%12]*(m%1)+(47-Math.abs(S.drone.lat))*110;
+}
+function lens(){                            // halbe Bildbreite und -höhe als Tangens, dazu das Seitenverhältnis
+  const t=Math.tan(MODELS[S.model].fov/2*D2R)/S.zoom; let w=t*0.8, h=S.fmt==='photo'?t*0.6:t*0.45; if(tall()) [w,h]=[h,w]; return {w,h};
+}
+const tall=()=>S.tall&&MODELS[S.model].tall;
+function camera(){
+  const y=S.yaw*D2R,p=S.pitch*D2R,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p),l=lens();
+  return {f:[sy*cp,cy*cp,sp],r:[cy,-sy,0],u:[-sy*sp,-cy*sp,cp],w:l.w,h:l.h};
+}
+let queued=false, shownEye=0;
+function requestDraw(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw();});}}
+function sizeStage(){
+  const b=$('stage').getBoundingClientRect(), l=lens(), a=l.w/l.h, w=Math.min(b.width,b.height*a), h=w/a, f=$('frame'); f.style.width=w+'px'; f.style.height=h+'px';
+  const d=Math.min(2,devicePixelRatio||1); for(const c of [glC,ovC]){c.width=Math.round(w*d);c.height=Math.round(h*d);} requestDraw();
+}
+function draw(){
+  if(!ready) return;
+  const C=camera(), here=!meshAt||(meshAt.lat===S.drone.lat&&meshAt.lon===S.drone.lon), eye=here?shownEye=eyeAlt():shownEye, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
+  if(gl&&!gl.isContextLost()){
+    gl.viewport(0,0,glC.width,glC.height); gl.clearColor(.06,.12,.22,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const common=u=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform1f(u.uExp,k.exp);gl.uniform1f(u.uGlow,k.glow);gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);};
+    gl.useProgram(P.sky.p); common(P.sky.u); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    if(meshOk){
+      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); gl.useProgram(P.land.p); common(u); gl.uniform3fv(u.uAmb,k.amb); gl.uniform1f(u.uEye,eye); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
+      gl.uniform2f(u.uOff,(E.mercU(meshAt.lon)*c0)%65536,(-E.mercV(meshAt.lat)*c0)%65536);
+      gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.bindVertexArray(P.vao); gl.drawElements(gl.TRIANGLES,P.count,gl.UNSIGNED_INT,0); gl.bindVertexArray(null);
+    }
+  }
+  drawOverlay(C,eye);
+}
+// Beschriftung über dem Bild
+let vis=[], path=[], visKey='', visId=0;
+const place3=(w,h,eye)=>[w.d*Math.sin(w.az*D2R),w.d*Math.cos(w.az*D2R),h-w.d*w.d*CURV-eye];
+async function findVisible(){               // Gipfel und Sonnenbahn, die von der Drohne aus wirklich frei liegen
+  const id=++visId, eye=eyeAlt(), D={...S.drone}, list=[]; let t=performance.now();
+  for(const p of peaks){
+    const q={lat:p[0],lon:p[1]}; if(Math.abs(q.lat-D.lat)>0.6||Math.abs(q.lon-D.lon)>0.9) continue;
+    const w=toward(D,q), h=ground(q); if(w.d>60000||w.d<150||h<eye-900) continue;
+    if(sees(D,eye,q,h+12)) list.push({w,h,name:p[3],s:(h-eye)/w.d+Math.min(h,4000)/16000-w.d/160000});
+    if(performance.now()-t>12){await pause(); if(id!==visId) return; t=performance.now();}
+  }
+  list.sort((a,b)=>b.s-a.s); vis=list;
+  const day=dayStart(), out=[], u0=E.mercU(D.lon), v0=E.mercV(D.lat), kk=1/(CIRC*Math.cos(D.lat*D2R));
+  for(let m=0;m<1440;m+=10){const s=sunAt(day+m*60000,D); if(s.alt<-1.5) continue; let free=true; const ta=Math.tan(s.alt*D2R),sa=Math.sin(s.az*D2R)*kk,ca=Math.cos(s.az*D2R)*kk; for(let r=30;r<100000;r*=1.07) if(groundUV(u0+sa*r,v0-ca*r)>eye+ta*r+r*r*CURV){free=false;break;} out.push({m,az:s.az,alt:s.alt,free});}
+  path=out; requestDraw();
+}
+let visTimer=0; const wantVisible=()=>{clearTimeout(visTimer);visTimer=setTimeout(findVisible,120);};
+function drawOverlay(C,eye){
+  const d=Math.min(2,devicePixelRatio||1), W=ovC.width/d, H=ovC.height/d, taken=[]; ox.setTransform(d,0,0,d,0,0); ox.clearRect(0,0,W,H);
+  const proj=v=>{const z=v[0]*C.f[0]+v[1]*C.f[1]+v[2]*C.f[2]; if(z<=0) return null; return [W/2*(1+(v[0]*C.r[0]+v[1]*C.r[1])/z/C.w),H/2*(1-(v[0]*C.u[0]+v[1]*C.u[1]+v[2]*C.u[2])/z/C.h)];};
+  ox.strokeStyle='rgba(255,255,255,.28)'; ox.lineWidth=1; ox.beginPath(); for(const k of [1/3,2/3]){ox.moveTo(W*k,0);ox.lineTo(W*k,H);ox.moveTo(0,H*k);ox.lineTo(W,H*k);} ox.stroke();
+  // Sonnenbahn
+  const pts=path.map(p=>{const c=Math.cos(p.alt*D2R); return [proj([Math.sin(p.az*D2R)*c,Math.cos(p.az*D2R)*c,Math.sin(p.alt*D2R)]),p];});
+  ox.strokeStyle='#ffc93c'; ox.lineWidth=2; ox.beginPath(); for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i]; if(a[0]&&b[0]&&(a[1].free||b[1].free)&&b[1].m-a[1].m===10){ox.moveTo(...a[0]);ox.lineTo(...b[0]);}} ox.stroke();
+  const text=(t,x,y,col,font)=>{ox.font=font||'600 14px "Barlow Semi Condensed",sans-serif'; ox.lineJoin='round'; ox.strokeStyle='rgba(5,10,22,.75)'; ox.lineWidth=3.5; ox.strokeText(t,x,y); ox.fillStyle=col; ox.fillText(t,x,y);};
+  const free=(x,y,w,h)=>{if(x<4||x+w>W-4||y<4) return false; for(const r of taken) if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1]) return false; taken.push([x,y,w,h]); return true;};
+  taken.push([0,H-54,W,54]);
+  // Motiv und Start
+  const mark=(p,h,col,label,clear)=>{const w=toward(S.drone,p); if(w.d<3) return; const q=proj(place3(w,h,eye)); if(!q||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20) return;
+    ox.globalAlpha=clear?1:.55; ox.lineWidth=5; ox.strokeStyle='rgba(5,10,22,.7)'; ox.beginPath(); ox.arc(q[0],q[1],11,0,7); ox.stroke(); ox.lineWidth=2.5; ox.strokeStyle=col; ox.stroke(); ox.fillStyle=col; ox.beginPath(); ox.arc(q[0],q[1],2.5,0,7); ox.fill();
+    ox.font='600 15px "Barlow Semi Condensed",sans-serif'; const tw=ox.measureText(label).width, x=clamp(q[0]-tw/2,6,W-tw-6); let y=q[1]-18; if(y<18) y=q[1]+30; taken.push([x-3,y-15,tw+6,20],[q[0]-13,q[1]-13,26,26]); text(label,x,y,col,ox.font); ox.globalAlpha=1;};
+  if(S.motif){const seen=facts.motifSeen!==false; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(seen?'':' (verdeckt)'),seen);}
+  if(facts.dStart>25) mark(S.start,ground(S.start)+2,'#8db8ff','Start',facts.sight);
+  // Gipfelnamen
+  ox.textAlign='left'; let n=0; ox.font='600 14px "Barlow Semi Condensed",sans-serif';
+  for(const p of vis){if(n>=7) break; if(S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
+    ox.strokeStyle='rgba(255,255,255,.8)'; ox.lineWidth=1; ox.beginPath(); ox.moveTo(q[0],q[1]-2); ox.lineTo(q[0],q[1]-10); ox.stroke(); text(p.name,x,y,'#fff');}
+  for(const [q,p] of pts) if(q&&p.free&&p.m%60===0&&q[0]>0&&q[0]<W&&q[1]>14&&q[1]<H){ox.fillStyle='#ffc93c'; ox.beginPath(); ox.arc(q[0],q[1],3,0,7); ox.fill(); const t=String(p.m/60); if(free(q[0]+5,q[1]-16,16,16)) text(t,q[0]+6,q[1]-4,'#ffd970');}
+}
+
+/* ====================== Flugwerte ====================== */
+let facts={dStart:0,agl:0,near:0,sight:true,dMotif:0,motifSeen:true,stuck:false};
+function computeFacts(){
+  const gs=ground(S.start), gd=ground(S.drone), eye=eyeAlt(), w=toward(S.start,S.drone), u0=E.mercU(S.drone.lon), v0=E.mercV(S.drone.lat), kk=1/(CIRC*Math.cos(S.drone.lat*D2R));
+  let near=eye-gd;                          // kürzester Weg zum Boden, auch schräg zum Hang
+  for(let a=0;a<360;a+=12) for(let r=8;r<near;r+=Math.max(6,near/25)){const h=groundUV(u0+Math.sin(a*D2R)*r*kk,v0-Math.cos(a*D2R)*r*kk); if(h===h){const q=Math.hypot(r,eye-h); if(q<near) near=q;}}
+  facts={dStart:w.d,agl:eye-gd,near,sight:w.d<15||sees(S.start,gs+1.7,S.drone,eye),stuck:gs+S.alt<gd+2,dMotif:0,motifSeen:true};
+  if(S.motif){facts.dMotif=toward(S.drone,S.motif).d; facts.motifSeen=facts.dMotif<30||sees(S.drone,eye,S.motif,ground(S.motif)+10);}
+}
+function renderFacts(){
+  const f=facts, set=(id,t,bad)=>{const e=$(id); e.querySelector('dd').textContent=t; e.classList.toggle('bad',!!bad);}, w=[];
+  set('fGround',nf(Math.round(f.agl))+' m',f.stuck||f.agl<15||f.near>120); set('fStart',f.dStart<5?'darüber':distText(f.dStart),f.dStart>300); set('fSight',f.sight?'frei':'verdeckt',!f.sight); set('fMotif',S.motif?distText(f.dMotif):'–',!f.motifSeen);
+  if(f.stuck) w.push('Auf dieser Höhe steckt die Drohne im Hang. Die Vorschau zeigt sie 2 m über dem Boden.');
+  else if(f.agl<15) w.push('Nur '+nf(Math.round(f.agl))+' m über Grund. Bäume und Leitungen sind nicht eingerechnet.');
+  if(f.near>120) w.push(nf(Math.round(f.near))+' m bis zum nächsten Boden. In der offenen Kategorie sind höchstens 120 m erlaubt.');
+  if(!f.sight) w.push('Zwischen Start und Drohne liegt Gelände, du verlierst den Sichtkontakt.');
+  else if(f.dStart>300) w.push('Auf '+distText(f.dStart)+' ist eine so kleine Drohne mit bloßem Auge kaum noch zu sehen.');
+  if(!f.motifSeen) w.push('Das Motiv liegt hinter einem Berg.');
+  $('warn').replaceChildren(...w.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+}
+function aim(){                             // Kamera aufs Motiv, soweit der Gimbal reicht
+  if(!S.motif) return; const w=toward(S.drone,S.motif); if(w.d<2){S.pitch=-90;return;}
+  const m=MODELS[S.model], a=Math.atan2(ground(S.motif)-w.d*w.d*CURV-eyeAlt(),w.d)/D2R, third=Math.atan(lens().h/3)/D2R*clamp((a+25)/20,0,1);   // Berge aufs obere Drittel, steil nach unten in die Mitte
+  S.yaw=w.az; S.pitch=clamp(a-third,m.lo,m.hi);
+}
+
+/* ====================== Licht auf dem Motiv ====================== */
+const dayStart=()=>{const d=new Date(S.t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();};
+const hm=ms=>{const d=new Date(ms+30000);return d.getHours()+':'+pad(d.getMinutes());};
+let day=null, nextId=0;
+const target=()=>S.motif||S.drone;
+function setProbe(){const p=target(); return E.points('motif',p.lat,p.lon,[E.mercU(p.lon)],[E.mercV(p.lat)]);}
+const viewAz=()=>S.motif&&toward(S.drone,S.motif).d>5?toward(S.drone,S.motif).az:S.yaw;
+function sideOf(az,view){const r=angDiff(az,view), a=Math.abs(r); return a<45?'back':a>135?'front':r>0?'right':'left';}
+const SIDE={back:'Gegenlicht',front:'Sonne im Rücken',left:'Seitenlicht von links',right:'Seitenlicht von rechts'};
+function computeDay(){
+  const t0=dayStart(), p=target(), view=viewAz(), alt=new Float32Array(1440), az=new Float32Array(1440), geo=new Float32Array(1440), lit=new Uint8Array(1440), has=setProbe();
+  for(let m=0;m<1440;m++){const s=sunAt(t0+m*60000,p); alt[m]=s.alt;az[m]=s.az;geo[m]=s.geo; if(s.alt>-0.8) lit[m]=!has||E.light('motif',s.az,s.alt,0,1)[0]>127?1:0;}
+  let m0=0,m1=1439; while(m0<1439&&geo[m0]<-8) m0++; while(m1>0&&geo[m1]<-8) m1--; if(m1-m0<60){m0=0;m1=1439;}
+  m0=Math.max(0,m0-10); m1=Math.min(1439,m1+10);
+  // zusammenhängende Zeiten mit Sonne, unterteilt nach Lichtrichtung
+  const runs=[]; let r=null;
+  for(let m=0;m<1440;m++){
+    if(!lit[m]){r=null;continue;} const side=sideOf(az[m],view);
+    if(r&&(r.side===side||m-r.a<10)){if(m-r.a<10) r.side=side; r.b=m;} else{r={a:m,b:m,side};runs.push(r);}
+  }
+  for(let i=runs.length-1;i>0;i--) if(runs[i].b-runs[i].a<8&&runs[i-1].b===runs[i].a-1){runs[i-1].b=runs[i].b;runs.splice(i,1);}
+  const good=runs.filter(q=>q.b-q.a>=4); for(const q of good){q.lo=90;q.hi=-9;for(let m=q.a;m<=q.b;m++){q.lo=Math.min(q.lo,alt[m]);q.hi=Math.max(q.hi,alt[m]);}}
+  // schönste halbe Stunde: tiefe Sonne, am liebsten von der Seite
+  const score=m=>lit[m]?(alt[m]<9?1:alt[m]<16?0.72:alt[m]<28?0.45:0.2)*({left:1,right:1,back:0.72,front:0.66})[sideOf(az[m],view)]:0;
+  let sum=0,best=null; for(let m=0;m<1440;m++){sum+=score(m); if(m>=30) sum-=score(m-30); if(m>=29&&sum>0.5&&(!best||sum>best.s+0.01)) best={s:sum,a:m-29,b:m};}
+  if(best){while(best.a<best.b&&!lit[best.a]) best.a++; while(best.b>best.a&&!lit[best.b]) best.b--;}
+  day={t0,alt,az,geo,lit,m0,m1,runs:good,best,view}; renderDay();
+}
+function minuteOf(){return clamp(Math.round((S.t-dayStart())/60000),0,1439);}
+function renderDay(){
+  const d=day, at=m=>hm(d.t0+m*60000), i=$('barIn'); i.min=d.m0; i.max=d.m1; i.value=minuteOf(); nextId++;
+  const deg=q=>Math.round(q.lo)===Math.round(q.hi)?nf(Math.max(0,q.hi))+'°':nf(Math.max(0,q.lo))+' bis '+nf(q.hi)+'°';
+  $('runs').replaceChildren(...d.runs.map(q=>{const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span'),n=document.createElement('i');b.type='button';t.textContent=at(q.a)+'–'+at(q.b+1);s.textContent=SIDE[q.side];n.textContent=deg(q);b.append(t,s,n);b.addEventListener('click',()=>goMinute(Math.round((q.a+q.b)/2)));li.append(b);return li;}));
+  if(d.best){$('bestHead').textContent='Schönstes Licht'+(S.motif&&S.motif.name?': '+S.motif.name:' auf dem Motiv'); const m=(d.best.a+d.best.b)>>1; $('bestTime').textContent=at(d.best.a)+' bis '+at(d.best.b+1); $('bestText').textContent='Sonne '+nf(Math.max(0,d.alt[m]))+'° hoch, '+({back:'gegen das Licht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(d.az[m],d.view)]; $('bestBtn').hidden=false; $('bestBtn').textContent='Zeigen'; $('bestBtn').onclick=()=>goMinute(m);}
+  else{$('bestHead').textContent='An diesem Tag'; $('bestTime').textContent='Keine Sonne'; $('bestText').textContent='Das Motiv bleibt im Schatten der Berge.'; $('bestBtn').hidden=true; findNextLit();}
+  const span=(lo,hi)=>{const o=[];let a=-1;for(let m=0;m<=1440;m++){const on=m<1440&&d.geo[m]>=lo&&d.geo[m]<hi;if(on&&a<0)a=m;if(!on&&a>=0){if(m-a>2)o.push(at(a)+'–'+at(m));a=-1;}}return o.join(' und ');};
+  const blue=span(-6,-4), gold=span(-4,6); $('dusk').textContent=(blue?'Blaue Stunde '+blue+'. ':'')+(gold?'Goldene Stunde '+gold+', ohne Berge gerechnet.':'');
+  drawBar();
+}
+async function findNextLit(){               // nächster Tag, an dem die Sonne das Motiv wieder erreicht
+  const id=nextId, p=target(), t0=dayStart(); let t=performance.now();
+  for(let k=1;k<=366;k++){
+    const d=new Date(t0); d.setDate(d.getDate()+k); const s0=d.getTime(); let n=0;
+    if(!setProbe()) return;
+    for(let m=0;m<1440;m+=5){const s=sunAt(s0+m*60000,p); if(s.alt>0&&E.light('motif',s.az,s.alt,0,1)[0]>127&&++n>=2) break;}
+    if(n>=2){$('bestText').textContent='Das Motiv liegt im Schatten der Berge. Wieder Sonne ab '+d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})+'.'; $('bestBtn').hidden=false; $('bestBtn').textContent='Zeigen'; $('bestBtn').onclick=()=>{setDay(d);if(day.best) goMinute((day.best.a+day.best.b)>>1);}; return;}
+    if(performance.now()-t>12){await pause(); if(id!==nextId) return; t=performance.now();}
+  }
+  $('bestText').textContent='Auch im nächsten Jahr erreicht die Sonne diese Stelle nicht.';
+}
+const barC=$('bar'), bx=barC.getContext('2d');
+function drawBar(){
+  if(!day) return; const r=barC.getBoundingClientRect(), k=Math.min(2,devicePixelRatio||1), W=r.width, H=r.height; if(!W) return;
+  barC.width=Math.round(W*k); barC.height=Math.round(H*k); bx.setTransform(k,0,0,k,0,0);
+  const {m0,m1,geo,alt,lit}=day, h=H-20, X=m=>(m-m0)/(m1-m0)*W, st=(m1-m0)/W;
+  for(let x=0;x<W;x++){const m=clamp(Math.round(m0+x*st),0,1439); bx.fillStyle=lit[m]?(alt[m]<9?'#ff8f1f':'#ffc93c'):geo[m]>-0.8?'#8391ac':geo[m]>-6?'#40548a':'#16213f'; bx.fillRect(x,0,1.5,h);}
+  bx.font='600 14px "Barlow Semi Condensed",sans-serif'; bx.textAlign='center'; bx.textBaseline='middle';
+  const kind=m=>lit[m]?'Sonne':geo[m]>-0.8?'Schatten':''; let a=m0;
+  for(let m=m0+1;m<=m1+1;m++) if(m>m1||kind(m)!==kind(a)){const t=kind(a), w=X(m)-X(a); if(t&&w>bx.measureText(t).width+14){bx.fillStyle=t==='Sonne'?'#0c1b33':'#fff'; bx.fillText(t,X(a)+w/2,h/2);} a=m;}
+  const css=getComputedStyle(document.body); bx.fillStyle=css.getPropertyValue('--soft')?getComputedStyle($('rules')).color:'#51607a'; bx.font='500 13px Barlow,sans-serif'; const every=(m1-m0)/60>W/34?2:1;
+  for(let m=Math.ceil(m0/60)*60;m<=m1;m+=60){if((m/60)%every) continue; const x=X(m); if(x<8||x>W-8) continue; bx.fillText(String(new Date(day.t0+m*60000).getHours()),x,H-8);}
+  const x=clamp(X(minuteOf()),2,W-2); bx.fillStyle='#0c1b33'; bx.fillRect(x-3.5,0,7,h); bx.fillStyle='#fff'; bx.fillRect(x-1.5,0,3,h); bx.beginPath(); bx.arc(x,h,8,0,7); bx.fillStyle='#0c1b33'; bx.fill(); bx.beginPath(); bx.arc(x,h,5.5,0,7); bx.fillStyle='#fff'; bx.fill();
+}
+function renderTime(){
+  const m=minuteOf(), d=new Date(S.t); $('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes()); $('barIn').value=m; $('barIn').setAttribute('aria-valuetext',$('clock').textContent+' Uhr'); $('date').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  if(day){const a=day.alt[m], g=day.geo[m]; $('now').textContent=g<-12?'Nacht':g<-6?'Späte Dämmerung':g<-4?'Blaue Stunde':a<-0.8?'Dämmerung, Sonne unter dem Horizont':day.lit[m]?'Sonne auf dem Motiv, '+nf(Math.max(0,a))+'° hoch, '+({back:'Gegenlicht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(day.az[m],day.view)]:'Motiv im Schatten, Sonne '+nf(Math.max(0,a))+'° hoch';}
+  $('glLink').href='https://guitoli1.github.io/Gratlicht/#ort='+S.drone.lat.toFixed(5)+','+S.drone.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&blick='+S.yaw.toFixed(1)+'&name='+encodeURIComponent(S.name);
+  drawBar();
+}
+
+/* ====================== Karte ====================== */
+const mapC=$('map'), mc=mapC.getContext('2d'), map={u:0,v:0,z:12.5,queued:false,shade:null,shadeId:0};
+const reliefTiles=new Map(), osmTiles=new Map();
+const RAMP=[[0,[196,214,188]],[600,[211,222,193]],[1200,[226,222,196]],[1900,[222,210,192]],[2600,[222,217,214]],[3500,[250,251,255]]];
+function reliefTile(z,x,y){
+  const k=z+'/'+x+'/'+y; let c=reliefTiles.get(k); if(c) return c; if(!ORD.length) return null;
+  const all=[...E.levels.keys()].sort((a,b)=>b-a), cap=world?z+1:Math.min(z+1,11), use=all.filter(q=>q<=cap), zs=use.length?use:all.slice(-1), W=256*2**z, h=new Float32Array(65536).fill(NaN);
+  for(let j=0,i=0;j<256;j++) for(let q=0;q<256;q++,i++) for(const l of zs){const L=256*2**l, v=E.sample(E.levels.get(l),L,(x*256+q+.5)/W*L,(y*256+j+.5)/W*L); if(v===v){h[i]=v;break;}}
+  c=document.createElement('canvas');c.width=c.height=256; const g=c.getContext('2d'), im=g.createImageData(256,256), o=im.data, res=CIRC*Math.cos(latOf((y+.5)/2**z)*D2R)/W;
+  for(let j=0,i=0;j<256;j++) for(let q=0;q<256;q++,i++){
+    const v=h[i]; if(v!==v) continue; let gx=((q<255?h[i+1]:v)-(q?h[i-1]:v))/((q&&q<255?2:1)*res), gy=((j?h[i-256]:v)-(j<255?h[i+256]:v))/((j&&j<255?2:1)*res); if(gx!==gx)gx=0; if(gy!==gy)gy=0;
+    let n=0; while(n<RAMP.length-2&&v>RAMP[n+1][0]) n++; const f=clamp((v-RAMP[n][0])/(RAMP[n+1][0]-RAMP[n][0]),0,1), s=clamp(1.02+(gx-gy)*.4,.6,1.1);
+    for(let e=0;e<3;e++) o[i*4+e]=(RAMP[n][1][e]+(RAMP[n+1][1][e]-RAMP[n][1][e])*f)*s; o[i*4+3]=255;
+  }
+  g.putImageData(im,0,0); if(reliefTiles.size>90) reliefTiles.clear(); reliefTiles.set(k,c); return c;
+}
+function osmTile(z,x,y){
+  const k=z+'/'+x+'/'+y; let i=osmTiles.get(k); if(i) return i.complete&&i.naturalWidth?i:null;
+  i=new Image(); i.onload=()=>drawMap(); i.src='https://tile.openstreetmap.org/'+k+'.png'; if(osmTiles.size>200) osmTiles.delete(osmTiles.keys().next().value); osmTiles.set(k,i); return null;
+}
+// Grundriss des Bildes auf dem Gelände: Strahlen durch den Bildrand bis zum Boden
+let foot={key:'',pts:[]};
+function footprint(){
+  const C=camera(), eye=eyeAlt(), key=[S.drone.lat,S.drone.lon,eye,S.yaw,S.pitch,C.w,C.h,terrainKey].join(); if(foot.key===key) return foot.pts;
+  const u0=E.mercU(S.drone.lon), v0=E.mercV(S.drone.lat), kk=1/(CIRC*Math.cos(S.drone.lat*D2R)), pts=[], N=10;
+  const ray=(x,y)=>{
+    const d=[0,1,2].map(i=>C.f[i]+C.r[i]*x*C.w+C.u[i]*y*C.h), L=Math.hypot(...d), hz=Math.hypot(d[0],d[1])/L, over=t=>{const X=d[0]/L*t,Y=d[1]/L*t,g=groundUV(u0+X*kk,v0-Y*kk); return g===g&&eye+d[2]/L*t+t*t*hz*hz*CURV<g;};
+    let t=4,p=0; while(t<12000&&!over(t)){p=t;t+=Math.max(6,t*.03);} if(t<12000) for(let i=0;i<7;i++){const m=(p+t)/2; if(over(m)) t=m; else p=m;}
+    const g=Math.min(t,12000); return [u0+d[0]/L*g*kk,v0-d[1]/L*g*kk];};
+  for(let i=0;i<N;i++) pts.push(ray(-1+2*i/N,-1)); for(let i=0;i<N;i++) pts.push(ray(1,-1+2*i/N)); for(let i=0;i<N;i++) pts.push(ray(1-2*i/N,1)); for(let i=0;i<N;i++) pts.push(ray(-1,1-2*i/N));
+  foot={key,pts}; return pts;
+}
+let shadeTimer=0;
+function wantShade(){
+  clearTimeout(shadeTimer); if(!S.shade||!ORD.length) return;
+  shadeTimer=setTimeout(async()=>{
+    const r=mapC.getBoundingClientRect(); if(!r.width) return; const sc=256*2**map.z, c=5, lat=latOf(map.v), lon=lonOf(map.u), s=sunAt(S.t,{lat,lon}), key=[map.u.toFixed(7),map.v.toFixed(7),map.z.toFixed(2),Math.round(s.az*4),Math.round(s.alt*8),r.width,terrainKey].join();
+    if(map.shade&&map.shade.key===key||s.alt<-0.8) return;
+    const nx=Math.ceil(r.width/c), ny=Math.ceil(r.height/c), g={u0:map.u-r.width/2/sc,v0:map.v-r.height/2/sc,du:c/sc,nx,ny}, id=++map.shadeId;
+    if(!E.grid(key,g,lat,lon)) return; const o=new Uint8Array(nx*ny); let t=performance.now();
+    for(let y=0;y<ny;y++){E.light('map',s.az,s.alt,y*nx,(y+1)*nx,o.subarray(y*nx,(y+1)*nx)); if(performance.now()-t>12){await pause(); if(id!==map.shadeId) return; t=performance.now();}}
+    const q=document.createElement('canvas'); q.width=nx;q.height=ny; const x=q.getContext('2d'), im=x.createImageData(nx,ny); for(let i=0;i<nx*ny;i++){im.data[i*4]=14;im.data[i*4+1]=24;im.data[i*4+2]=66;im.data[i*4+3]=(1-Math.min(1,o[i]/254))*100;} x.putImageData(im,0,0);
+    map.shade={key,c:q,g}; drawMap();
+  },90);
+}
+const mapSize=()=>{const r=mapC.getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,t:r.top};};
+function drawMap(){
+  if(map.queued) return; map.queued=true;
+  requestAnimationFrame(()=>{
+    map.queued=false; const {w,h}=mapSize(), d=Math.min(2,devicePixelRatio||1); if(!w||!ready) return;
+    if(mapC.width!==Math.round(w*d)||mapC.height!==Math.round(h*d)){mapC.width=Math.round(w*d);mapC.height=Math.round(h*d);}
+    mc.setTransform(d,0,0,d,0,0); mc.fillStyle='#c9d3de'; mc.fillRect(0,0,w,h);
+    const sc=256*2**map.z, left=map.u*sc-w/2, top=map.v*sc-h/2, osm=world&&S.osm; let made=0, more=false;
+    const layer=(get,tz,slow)=>{const n=2**tz, ts=sc/n; for(let y=Math.max(0,Math.floor(top/ts));y<=Math.min(n-1,Math.floor((top+h)/ts));y++) for(let x=Math.floor(left/ts);x<=Math.floor((left+w)/ts);x++){
+      const X=((x%n)+n)%n; if(slow&&!reliefTiles.has(tz+'/'+X+'/'+y)&&++made>2){more=true;continue;} const t=get(tz,X,y); if(t) mc.drawImage(t,x*ts-left,y*ts-top,ts+.6,ts+.6);}};
+    if(osm) layer(osmTile,clamp(Math.round(map.z+(d>1?.6:0)),2,18)); else layer(reliefTile,clamp(Math.round(map.z),6,world?15:13),true);
+    $('osmNote').hidden=!osm;
+    const sun=sunAt(S.t,S.drone), P2=p=>[E.mercU(p.lon)*sc-left,E.mercV(p.lat)*sc-top];
+    if(S.shade){if(sun.alt<-0.8){mc.fillStyle='rgba(14,24,66,.46)';mc.fillRect(0,0,w,h);} else if(map.shade){const g=map.shade.g; mc.imageSmoothingEnabled=true; mc.drawImage(map.shade.c,g.u0*sc-left,g.v0*sc-top,g.nx*g.du*sc,g.ny*g.du*sc);}}
+    const D=P2(S.drone), A=P2(S.start);
+    if(!drag){const f=footprint(); mc.beginPath(); f.forEach((p,i)=>mc[i?'lineTo':'moveTo'](p[0]*sc-left,p[1]*sc-top)); mc.closePath(); mc.fillStyle='rgba(255,106,19,.26)'; mc.fill(); mc.lineWidth=2; mc.strokeStyle='#d64c00'; mc.lineJoin='round'; mc.stroke();}
+    if(Math.hypot(D[0]-A[0],D[1]-A[1])>20){mc.setLineDash([6,5]);mc.lineWidth=2.5;mc.strokeStyle='#1450b8';mc.beginPath();mc.moveTo(...A);mc.lineTo(...D);mc.stroke();mc.setLineDash([]);}
+    const M=S.motif&&P2(S.motif), label=(t,x,y)=>{mc.font='600 15px "Barlow Semi Condensed",sans-serif';mc.textAlign='center';mc.lineJoin='round';mc.strokeStyle='#fff';mc.lineWidth=4;mc.strokeText(t,x,y);mc.fillStyle='#0c1b33';mc.fillText(t,x,y);};
+    if(M){
+      if(sun.alt>-0.8){const a=sun.az*D2R, e=[M[0]+Math.sin(a)*74,M[1]-Math.cos(a)*74]; mc.lineCap='round'; for(const [c,b] of [['#0c1b33',6],['#ffc93c',3.5]]){mc.strokeStyle=c;mc.lineWidth=b;mc.beginPath();mc.moveTo(M[0]+Math.sin(a)*13,M[1]-Math.cos(a)*13);mc.lineTo(...e);mc.stroke();} mc.fillStyle='#ffc93c';mc.strokeStyle='#0c1b33';mc.lineWidth=1.5;mc.beginPath();mc.arc(e[0],e[1],8,0,7);mc.fill();mc.stroke(); mc.lineCap='butt';}
+      mc.beginPath();mc.arc(M[0],M[1],11,0,7);mc.fillStyle='#fff';mc.fill();mc.lineWidth=3;mc.strokeStyle='#0c1b33';mc.stroke();mc.beginPath();mc.arc(M[0],M[1],4,0,7);mc.fillStyle='#ff6a13';mc.fill();
+      if(S.motif.name) label(S.motif.name,clamp(M[0],50,w-50),M[1]+29);
+    }
+    mc.beginPath();mc.arc(A[0],A[1],19,0,7);mc.fillStyle='#1450b8';mc.fill();mc.lineWidth=2;mc.strokeStyle='#fff';mc.stroke(); mc.lineWidth=3;mc.beginPath();for(const q of [[-5,-7,-5,7],[5,-7,5,7],[-5,0,5,0]]){mc.moveTo(A[0]+q[0],A[1]+q[1]);mc.lineTo(A[0]+q[2],A[1]+q[3]);}mc.stroke();
+    mc.save();mc.translate(...D);mc.beginPath();mc.arc(0,0,13,0,7);mc.fillStyle='#ff6a13';mc.fill();mc.lineWidth=2;mc.strokeStyle='#0c1b33';mc.stroke();mc.rotate(S.yaw*D2R);mc.beginPath();mc.moveTo(0,-9);mc.lineTo(6.5,6);mc.lineTo(0,2.5);mc.lineTo(-6.5,6);mc.closePath();mc.fillStyle='#0c1b33';mc.fill();mc.restore();
+    if(more) drawMap();
+  });
+}
+function fitMap(){
+  const pts=[S.start,S.drone,S.motif].filter(Boolean).map(p=>[E.mercU(p.lon),E.mercV(p.lat)]), us=pts.map(p=>p[0]), vs=pts.map(p=>p[1]), {w,h}=mapSize(), W=w||360, H=h||330;
+  const a=Math.max(...us)-Math.min(...us), b=Math.max(...vs)-Math.min(...vs); map.u=(Math.max(...us)+Math.min(...us))/2; map.v=(Math.max(...vs)+Math.min(...vs))/2;
+  map.z=clamp(Math.log2(Math.min((W-130)/Math.max(a,1e-6),(H-150)/Math.max(b,1e-6))/256),9,15.5); wantShade(); drawMap();
+}
+function bound(){map.u=((map.u%1)+1)%1;map.v=clamp(map.v,.03,.97);if(!world&&inRegion(S.start.lat,S.start.lon)){map.u=clamp(map.u,E.mercU(10.9),E.mercU(12.1));map.v=clamp(map.v,E.mercV(48.1),E.mercV(46.9));}}
+function mapZoom(f,x,y){
+  const {w,h}=mapSize(), nz=clamp(map.z+f,world?3:8.5,world?18:15); if(x!==undefined){const a=256*2**map.z,b=256*2**nz,X=x-w/2,Y=y-h/2;map.u+=X/a-X/b;map.v+=Y/a-Y/b;} map.z=nz; bound(); wantShade(); drawMap();
+}
+const mapPoint=(x,y)=>{const {w,h}=mapSize(),sc=256*2**map.z;return {lat:latOf(map.v+(y-h/2)/sc),lon:lonOf(map.u+(x-w/2)/sc)};};
+let drag=null;
+function movePoint(kind,p){                 // Punkt gesetzt oder losgelassen
+  if(!world&&!inRegion(p.lat,p.lon)){say('Außerhalb des mitgelieferten Gebiets gibt es in dieser Fassung keine Höhen.');placeOpen(true);apply({});return;}
+  const q={lat:+p.lat.toFixed(6),lon:+p.lon.toFixed(6)};
+  if(kind==='motif'){let near=null,best=140;for(const k of peaks){const d=Math.abs(k[0]-q.lat)<.002?toward(q,{lat:k[0],lon:k[1]}).d:1e9;if(d<best){best=d;near=k;}} S.motif={...(near?{lat:near[0],lon:near[1]}:q),name:near?near[3]:''}; S.follow=true; apply({geo:true,day:true});return;}
+  if(kind==='start'){const on=toward(S.start,S.drone).d<5; S.start=q; S.name='Eigener Startplatz'; if(on) S.drone={...q};}
+  else S.drone=q;
+  if(world&&terrainAt&&toward(terrainAt,S.drone).d>3500) openPlace(true); else apply({mesh:true,geo:true,day:true});
+}
+function mapEvents(){
+  const pts=new Map(); let moved=0,pinch=0,multi=false;
+  const hit=(x,y)=>{const sc=256*2**map.z,{w,h}=mapSize(); let best=null,bd=26; for(const k of [S.tap,'drone','motif','start']){const p=S[k]; if(!p) continue; const d=Math.hypot((E.mercU(p.lon)-map.u)*sc+w/2-x,(E.mercV(p.lat)-map.v)*sc+h/2-y); if(d<bd-.5){bd=d;best=k;}} return best;};
+  mapC.addEventListener('pointerdown',e=>{const m=mapSize(); pts.set(e.pointerId,[e.clientX,e.clientY]); if(pts.size===1){moved=0;multi=false;drag=null;const k=hit(e.clientX-m.l,e.clientY-m.t);if(k) drag={k,from:{...S[k]},live:false};}else{multi=true;if(drag){S[drag.k]={...S[drag.k],...drag.from};drag=null;}} pinch=0; try{mapC.setPointerCapture(e.pointerId);}catch(_){}});
+  mapC.addEventListener('pointermove',e=>{
+    const p=pts.get(e.pointerId); if(!p) return; const dx=e.clientX-p[0],dy=e.clientY-p[1]; pts.set(e.pointerId,[e.clientX,e.clientY]); moved+=Math.abs(dx)+Math.abs(dy);
+    if(pts.size===1&&moved>8){if(drag){drag.live=true;const m=mapSize();S[drag.k]={...S[drag.k],...mapPoint(e.clientX-m.l,e.clientY-m.t)};if(S[drag.k].name) S[drag.k].name='';drawMap();} else{const sc=256*2**map.z;map.u-=dx/sc;map.v-=dy/sc;bound();wantShade();drawMap();}}
+    else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=mapSize();if(pinch&&d>10) mapZoom(Math.log2(d/pinch),(a[0]+b[0])/2-m.l,(a[1]+b[1])/2-m.t);pinch=d;}
+  });
+  const up=e=>{
+    if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch=0; const g=drag; drag=null;
+    if(g&&g.live){const to={...S[g.k]};S[g.k]=g.from;if(e.type==='pointerup') movePoint(g.k,to);else drawMap();return;}
+    if(e.type==='pointerup'&&!pts.size&&!multi&&moved<=8){const m=mapSize();movePoint(S.tap,mapPoint(e.clientX-m.l,e.clientY-m.t));}
+  };
+  mapC.addEventListener('pointerup',up); mapC.addEventListener('pointercancel',up);
+  mapC.addEventListener('wheel',e=>{e.preventDefault();const m=mapSize();mapZoom(-e.deltaY*.002,e.clientX-m.l,e.clientY-m.t);},{passive:false});
+  mapC.addEventListener('keydown',e=>{
+    const s=40/(256*2**map.z), k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
+    if(k){map.u+=k[0];map.v+=k[1];bound();wantShade();drawMap();} else if(e.key==='+'||e.key==='=') mapZoom(.5); else if(e.key==='-') mapZoom(-.5); else if(e.key==='Enter') movePoint(S.tap,{lat:latOf(map.v),lon:lonOf(map.u)}); else return; e.preventDefault();
+  });
+}
+
+/* ====================== Bedienung ====================== */
+function syncControls(){
+  const m=MODELS[S.model], p=$('pitch'); p.min=m.lo; p.max=m.hi; $('alt').value=S.alt; $('yaw').value=Math.round(norm360(S.yaw))%360; p.value=Math.round(S.pitch);
+  $('altO').textContent=nf(Math.round(S.alt))+' m'; $('yawO').textContent=Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw); $('pitchO').textContent=nf(Math.round(S.pitch)||0)+'°';
+  $('hudText').textContent=nf(Math.round(S.alt))+' m   '+Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw)+'   '+nf(Math.round(S.pitch)||0)+'°'; $('aimBtn').setAttribute('aria-pressed',String(S.follow)); $('aimBtn').textContent=S.follow?'Motiv im Blick':'Zum Motiv';
+  $('model').value=S.model; $('tallBox').hidden=!m.tall; for(const [id,v] of [['fmtSeg',S.fmt],['zoomSeg',String(S.zoom)],['tallSeg',S.tall?'1':'0'],['tapSeg',S.tap]]) for(const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===v));
+  $('camNote').textContent='Feste Blende f/'+nf(m.f,1)+', Neigung '+nf(m.lo)+'° bis '+m.hi+'°.'+(S.model==='air2'?' Über 0° geht es nur, wenn der erweiterte Neigungsbereich eingeschaltet ist.':'')+(S.zoom>1?' Der Ausschnitt 2× entspricht 48 mm Kleinbild und kostet Auflösung.':'');
+  $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); $('layerBtn').textContent=S.osm?'Relief zeigen':'Karte zeigen'; $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
+}
+function apply(o){
+  if(!ready) return; computeFacts(); if(S.follow) aim();
+  if(o.day) computeDay(); if(o.mesh) buildMesh(); if(o.geo||o.day) wantVisible(); if(o.time||o.day){wantLight();wantShade();}
+  syncControls(); renderFacts(); renderTime(); drawMap(); requestDraw(); save();
+}
+function goMinute(m){S.t=dayStart()+m*60000;apply({time:true});}
+function setDay(d){const o=new Date(S.t);S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();apply({day:true});}
+function turn(dy,dp){const m=MODELS[S.model];S.follow=false;S.yaw=norm360(S.yaw+dy);S.pitch=clamp(S.pitch+dp,m.lo,m.hi);syncControls();renderTime();drawMap();requestDraw();save();}
+function showTab(t){S.tab=t;for(const k of ['Map','Cam','Light']){$('tab'+k).setAttribute('aria-selected',String(k===t));$('tab'+k).tabIndex=k===t?0:-1;$('p'+k).hidden=k!==t;}if(t==='Map'){wantShade();drawMap();}save();}
+const say=t=>{$('placeMsg').textContent=t;};
+function placeOpen(on){$('place').hidden=!on;$('placeBtn').setAttribute('aria-expanded',String(on));if(on&&!$('hits').childElementCount) listPlaces();}
+function hit(name,lat,lon){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{placeOpen(false);setPlace(lat,lon,name.split(',')[0]);});li.append(b);return li;}
+function listPlaces(){
+  let fav=[]; try{const j=JSON.parse(localStorage.getItem('gratlicht-favoriten')||'[]');if(Array.isArray(j)) fav=j.filter(f=>f&&typeof f.name==='string'&&Math.abs(f.lat)<=85&&Math.abs(f.lon)<=180&&(world||inRegion(f.lat,f.lon))).slice(0,20);}catch(e){}
+  $('hits').replaceChildren(...fav.map(f=>hit(f.name,f.lat,f.lon)),...PRESETS.map(p=>hit(p[0],p[1],p[2])));
+  say(world?(fav.length?'Deine Favoriten aus Gratlicht und ein paar Beispiele:':''):'Diese Fassung kennt das Gebiet zwischen Garmisch, Tegernsee und Brenner. Auf deiner eigenen Seite bei GitHub funktioniert Gratflug überall.');
+}
+let lastSearch=0;
+async function search(q){
+  const c=q.match(/^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/); if(c){const a=+c[1].replace(',','.'),b=+c[2].replace(',','.');if(Math.abs(a)<=85&&Math.abs(b)<=180){placeOpen(false);setPlace(a,b,'Eigener Startplatz');return;}}
+  const l=q.trim().toLowerCase(); if(!l){listPlaces();return;}
+  const near=[...PRESETS,...(await bundledPeaks()).filter(p=>inRegion(p[0],p[1])).map(p=>[p[3],p[0],p[1]])].filter(p=>p[0].toLowerCase().includes(l)).slice(0,8);
+  if(!world){$('hits').replaceChildren(...near.map(p=>hit(p[0],p[1],p[2])));say(near.length?'':'Nichts gefunden. Diese Fassung kennt Gipfel zwischen Garmisch, Tegernsee und Brenner, dazu gehen Koordinaten.');return;}
+  if(Date.now()-lastSearch<1100) return; lastSearch=Date.now(); say('Suche läuft …');
+  try{
+    const j=JSON.parse(new TextDecoder().decode(await fetchBuf('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=de&q='+encodeURIComponent(q),10000))), ok=(Array.isArray(j)?j:[]).map(r=>[String(r.display_name),parseFloat(r.lat),parseFloat(r.lon)]).filter(r=>Math.abs(r[1])<=85&&Math.abs(r[2])<=180);
+    $('hits').replaceChildren(...ok.map(r=>hit(r[0],r[1],r[2]))); say(ok.length?'Treffer aus OpenStreetMap:':'Nichts gefunden.');
+  }catch(e){$('hits').replaceChildren(...near.map(p=>hit(p[0],p[1],p[2])));say('Die Ortssuche ist gerade nicht erreichbar.');}
+}
+function setPlace(lat,lon,name){
+  if(world===false&&!inRegion(lat,lon)){say('Für diesen Ort sind in dieser Fassung keine Höhen dabei.');placeOpen(true);return;}
+  S.start={lat,lon}; S.drone={lat,lon}; S.motif=null; S.name=name; S.follow=true; openPlace(false);
+}
+async function openPlace(keep){             // Gelände holen, dann alles neu rechnen
+  const center=keep?S.drone:S.start, ok=await loadTerrain(center); if(ok===null) return;
+  if(!ok){busy(null);say(world?'Hier ließen sich keine Höhen laden. Versuch es noch einmal.':'Ohne Verbindung geht nur das Gebiet zwischen Garmisch, Tegernsee und Brenner.');placeOpen(true);if(!ORD.length) busy('Kein Gelände geladen. Wähle oben einen anderen Ort.',0);return;}
+  peaks=await loadPeaks(center); ready=true; if(!S.motif) S.motif=pickMotif(); busy('Vorschau wird gebaut …');
+  apply({mesh:true,geo:true,day:true}); fitMap(); const w=setInterval(()=>{if(meshOk||!gl){clearInterval(w);busy(null);}},40);
+}
+function readLink(){                        // #ort=47.2686,11.3933&t=1798533480&blick=142.8&name=Innsbruck, wie bei Gratlicht
+  if(!/^#ort=/.test(location.hash)) return null; const q=new URLSearchParams(location.hash.slice(1)), [lat,lon]=(q.get('ort')||'').split(',').map(Number), t=+q.get('t')*1000, y=+q.get('blick');
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} if(!(Math.abs(lat)<=85&&Math.abs(lon)<=180)) return null;
+  return {lat,lon,name:(q.get('name')||'').slice(0,60)||'Ort aus Gratlicht',t:t>0&&t<4e12?t:null,yaw:isFinite(y)?norm360(y):null};
+}
+function restore(){
+  const pt=p=>p&&Math.abs(p.lat)<=85&&Math.abs(p.lon)<=180&&typeof p.lat==='number'&&typeof p.lon==='number';
+  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!['Map','Cam','Light'].includes(S.tab)) S.tab='Map'; if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300);}}catch(e){}
+  if(!S.drone) S.drone={...S.start};
+  if(!isFinite(S.t)||!S.t){const d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes()).getTime();} else if(S.t<Date.now()-86400000){const o=new Date(S.t),d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();}
+}
+{
+  let first=true; try{first=!localStorage.getItem(KEY);}catch(e){}
+  restore(); const l=readLink(); if(l){S.start={lat:l.lat,lon:l.lon};S.drone={lat:l.lat,lon:l.lon};S.name=l.name;S.motif=null;if(l.t) S.t=l.t;if(l.yaw!==null) S.yaw=l.yaw;first=false;}
+  for(const k in MODELS) $('model').add(new Option(MODELS[k].name,k));
+  let webgl=true; try{webgl=initGL();}catch(e){webgl=false;gl=null;console.error(e);}
+  if(!webgl) $('frame').style.background='linear-gradient(#5b86c9,#cfdcec 60%,#7c8b78 60%)';
+  $('placeBtn').addEventListener('click',()=>placeOpen($('place').hidden));
+  $('searchForm').addEventListener('submit',e=>{e.preventDefault();search($('search').value);});
+  $('locBtn').addEventListener('click',()=>{if(!navigator.geolocation){say('Dein Browser gibt keinen Standort weiter.');return;}say('Standort wird bestimmt …');navigator.geolocation.getCurrentPosition(p=>{placeOpen(false);setPlace(p.coords.latitude,p.coords.longitude,'Mein Standort');},()=>say('Der Standort ließ sich nicht bestimmen. Erlaube den Zugriff in den Einstellungen des Browsers.'),{enableHighAccuracy:true,timeout:15000});});
+  $('aimBtn').addEventListener('click',()=>{S.follow=!S.follow;apply({});});
+  $('barIn').addEventListener('input',e=>goMinute(+e.target.value));
+  $('date').addEventListener('change',e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(y>1900&&y<2200) setDay(new Date(y,m-1,d));else renderTime();});
+  const step=n=>{const d=new Date(S.t);d.setDate(d.getDate()+n);setDay(d);}; $('dayB').addEventListener('click',()=>step(-1)); $('dayF').addEventListener('click',()=>step(1));
+  ['Map','Cam','Light'].forEach((k,i,a)=>{$('tab'+k).addEventListener('click',()=>showTab(k));$('tab'+k).addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=a[(i+d+3)%3];showTab(n);$('tab'+n).focus();}});});
+  const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(b.dataset.v);if(id!=='tapSeg') sizeStage();apply({});}});
+  seg('tapSeg',v=>S.tap=v); seg('fmtSeg',v=>S.fmt=v); seg('zoomSeg',v=>S.zoom=+v); seg('tallSeg',v=>S.tall=v==='1');
+  $('model').addEventListener('change',e=>{S.model=e.target.value;const m=MODELS[S.model];S.pitch=clamp(S.pitch,m.lo,m.hi);sizeStage();apply({});});
+  const setV=(k,v)=>{if(k==='alt'){S.alt=clamp(v,-100,300);apply({geo:true});}else if(k==='yaw') turn(angDiff(v,S.yaw),0);else turn(0,v-S.pitch);};
+  for(const k of ['alt','yaw','pitch']) $(k).addEventListener('input',e=>setV(k,+e.target.value));
+  document.querySelectorAll('.sl button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.s,Math.round(S[b.dataset.s])+ +b.dataset.d)));
+  $('zIn').addEventListener('click',()=>mapZoom(.7)); $('zOut').addEventListener('click',()=>mapZoom(-.7)); $('fitBtn').addEventListener('click',fitMap);
+  $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});}); $('layerBtn').addEventListener('click',()=>{S.osm=!S.osm;apply({});});
+  mapEvents();
+  const f=$('frame'); let last=null;        // Ziehen dreht und neigt die Kamera
+  f.addEventListener('pointerdown',e=>{if(e.target.closest('button')||last) return;last=[e.pointerId,e.clientX,e.clientY];f.setPointerCapture(e.pointerId);});
+  f.addEventListener('pointermove',e=>{if(!last||last[0]!==e.pointerId||!ready) return;const l=lens(),k=2*Math.atan(l.w)/D2R/f.clientWidth;turn(-(e.clientX-last[1])*k/Math.max(.35,Math.cos(S.pitch*D2R)),(e.clientY-last[2])*k);last=[e.pointerId,e.clientX,e.clientY];});
+  for(const n of ['pointerup','pointercancel']) f.addEventListener(n,()=>{last=null;});
+  f.addEventListener('keydown',e=>{const k={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key];if(k&&e.target===f&&ready){e.preventDefault();turn(...k);}});
+  const size=new ResizeObserver(()=>{sizeStage();drawBar();wantShade();drawMap();}); size.observe($('stage')); size.observe($('mapBox')); size.observe($('barBox'));
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{requestDraw();drawBar();drawMap();});
+  showTab(S.tab); syncControls(); sizeStage();
+  openPlace(false).then(()=>{if(first&&day&&day.best) goMinute((day.best.a+day.best.b)>>1);});
+  if(!/claude/i.test(location.hostname)&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}      // für den Start ohne Empfang
+}
+</script>
+</body>
+</html>
