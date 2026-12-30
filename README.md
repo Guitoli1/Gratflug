@@ -10,13 +10,14 @@ Planer für Drohnenfotos in den Bergen: Gratflug zeigt vor dem Start, was die Dr
 - **Karte** (Straßenkarte, Luftbild oder Relief) mit Start, Drohne, Motiv, Bildausschnitt am Boden, Sonnenrichtung und Schatten der Berge. Alle drei Punkte lassen sich antippen oder ziehen.
 - **Flugwerte:** Höhe über Grund, Entfernung und Sichtlinie zum Start, Abstand zum nächsten Boden mit Hinweis ab 120 m
 - **Akku und Rückflug:** wie lange Hin- und Rückweg beim vorhergesagten Wind dauern, bei wie viel Prozent du umkehren solltest und wie viel Zeit zum Fotografieren bleibt
-- **Merkliste:** geplante Bilder mit Ort, Höhe, Blick und Sonnenstand speichern. Für jedes zeigt Gratflug, an welchem der nächsten 7 Tage Licht, Wind, Wolken, Akku und (falls gewünscht) Nebelmeer dafür passen. Die Liste lässt sich als Datei sichern und auf ein anderes Gerät mitnehmen.
+- **Merkliste:** geplante Bilder mit Ort, Höhe, Blick und Sonnenstand speichern. Für jedes zeigt Gratflug, an welchem der nächsten 7 Tage Licht, Wind, Wolken, Akku und (falls gewünscht) Nebelmeer dafür passen. Bilder knapp über dem Nebel bekommen für jeden Tag die passende Flughöhe. Die Liste lässt sich als Datei sichern und auf ein anderes Gerät mitnehmen.
 - **Videoflug:** Kreis um ein nahes Motiv, Rückwärtsflug, Aufstieg oder Seitflug als bewegte Vorschau, mit Dauer, Akkuverbrauch, engster Stelle zu Gelände und Dächern und Sichtverbindung zum Start
 - **Drohnenfoto als Ausgangspunkt:** Ein JPG oder DNG der Drohne laden, und Gratflug stellt Ort, Höhe, Blick und Uhrzeit danach ein. Das Foto lässt sich über die Vorschau blenden. Es bleibt auf deinem Gerät.
 - **Flugzonen** in der Karte und als Liste für den Punkt der Drohne: Deutschland (dipul) und Schweiz (BAZL). Für Österreich und Italien bleibt es beim Link zur amtlichen Karte.
 - **Licht:** wann die Sonne das Motiv über den Bergen wirklich trifft, von welcher Seite sie kommt und welche halbe Stunde am schönsten ist. Liegt das Motiv im Winterschatten, steht dort der nächste Tag mit Sonne. Eine Jahresübersicht zeigt für jede Woche, von wann bis wann Sonne auf dem Motiv liegt.
 - **Wetter in Flughöhe:** Wind an der Drohne, Böen im Vergleich zur Windgrenze des Modells, Temperatur, Niederschlag und Wolken, mit einem Urteil für die gewählte Stunde. Der schmale Streifen unter der Zeitleiste zeigt den ganzen Tag, eine Liste die nächsten 7 Tage mit dem schönsten Licht.
-- **Nebelmeer:** vorhergesagte Obergrenze für die nächsten 7 Tage, ob dein Start darüber liegt, dazu der Nebel in Vorschau und Karte. Als Simulation lässt sich die Obergrenze auch frei einstellen.
+- **Nebelmeer:** vorhergesagte Obergrenze für die nächsten 7 Tage, ob dein Start darüber liegt, dazu der Nebel in Vorschau und Karte. Als Simulation lässt sich die Obergrenze auch frei einstellen. „Knapp über dem Nebel fliegen“ stellt die Flughöhe passend zur Obergrenze ein (Abstand 15 bis 100 m).
+- **Hang im Nebel:** Warnung, wenn unter der Nebeldecke ein Hang nah an die Drohne reicht, mit 30 m Zuschlag für Bäume, auch entlang des Videoflugs.
 - **Kamera:** Bildwinkel und Neigung von Mavic Air 2, Mini 3 Pro, Mini 4 Pro und Mini 5 Pro, dazu 4:3 und 16:9, 1× und 2×, bei den Minis auch Hochformat
 
 Favoriten aus Gratlicht erscheinen in der Ortsauswahl, wenn beide Seiten unter derselben Adresse (`guitoli1.github.io`) liegen und im selben Browser benutzt werden.
