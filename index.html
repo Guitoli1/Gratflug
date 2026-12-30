@@ -1452,7 +1452,8 @@ function renderShots(){
     }else if(s.r) li.append(el('p','fine','Für die nächsten Tage liegt keine Vorhersage vor.'));
     const a=el('div','act'), go=el('button','go','Bild zeigen'), del=el('button','','Löschen'); go.type=del.type='button'; go.addEventListener('click',()=>openShot(s,d?d.t:s.t)); del.addEventListener('click',()=>{lost={s,i:shots.indexOf(s)};shots.splice(lost.i,1);rateNote='';keepShots();renderShots();}); a.append(go,del); li.append(a); return li;});
   if(lost){const li=el('li'),a=el('div','act'),b=el('button','','Rückgängig');b.type='button';b.addEventListener('click',()=>{shots.splice(lost.i,0,lost.s);lost=null;keepShots();renderShots();});li.append(el('p','','„'+lost.s.name+'“ ist gelöscht.'));a.append(b);li.append(a);items.splice(lost.i,0,li);}
-  box.replaceChildren(...items); $('listMore').hidden=false; $('listSave').disabled=!shots.length;
+  box.replaceChildren(...items); $('listMore').hidden=/claude/i.test(location.hostname);      // dort sind Downloads gesperrt
+  $('listSave').disabled=!shots.length;
 }
 function enterList(){                       // beim Öffnen stehen die nächsten Treffer oben
   lost=null; rateNote=''; shots.sort((a,b)=>hitOf(a)-hitOf(b)); renderShots(); rateShots();
