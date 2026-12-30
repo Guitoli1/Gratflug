@@ -35,7 +35,7 @@ Den Ort einmal mit Empfang öffnen. Seite, Gelände, Luftbilder und Gipfelnamen 
 ## Genauigkeit und Grenzen
 
 - Luftbild und Karte liegen flach auf dem Gelände: **Häuser und Bäume haben keine Höhe, Leitungen fehlen.** Schnee ist nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels.
-- Scharfe amtliche Luftbilder gibt es für Baden-Württemberg, Bayern, Hessen, Rheinland-Pfalz, Österreich und die Schweiz. Überall sonst kommen Satellitenbilder mit etwa 10 m je Bildpunkt, in der Nähe sind sie unscharf. Die Aufnahmen stammen aus verschiedenen Jahren, meist aus dem Sommer.
+- Scharfe amtliche Luftbilder gibt es für Baden-Württemberg, Bayern, Rheinland-Pfalz, Österreich und die Schweiz. Überall sonst, auch in Hessen, kommen Satellitenbilder mit etwa 10 m je Bildpunkt, in der Nähe sind sie unscharf. Die Aufnahmen stammen aus verschiedenen Jahren, meist aus dem Sommer.
 - Das Höhenraster liegt in der Nähe je nach Quelle bei etwa 5 bis 50 m. Scharfe Grate sind abgerundet. Plane beim Abstand zum Boden immer Reserve ein.
 - Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Das Motiv ist dabei ein einzelner Punkt, nicht die ganze Bergflanke.
 - Wind in Flughöhe: Zwischenwert der Vorhersage für 10, 80, 120 und 180 m über Grund. Steht die Drohne frei über einem Grat, zählt der Wind der freien Luft in dieser Höhe. Als Böe gilt der Vorhersagewert, mindestens aber 20 % mehr als der Wind. Hangwind, Düsen und Leewirbel kennt das Modell nicht. Das Urteil ist eine Hilfe beim Planen, vor Ort entscheidest du.
@@ -44,7 +44,7 @@ Den Ort einmal mit Empfang öffnen. Seite, Gelände, Luftbilder und Gipfelnamen 
 
 ## Internet und Daten
 
-Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen (GitHub), Karte (tile.openstreetmap.org), Luftbilder (basemap.at, swisstopo, die Vermessungsverwaltungen von Baden-Württemberg, Bayern, Hessen und Rheinland-Pfalz, EOX), Wetter und Nebel (Open-Meteo) und auf Suche hin Ortsnamen (Nominatim). Diese Dienste sehen die übliche Verbindung, die angefragten Kacheln, die Koordinaten der Drohne für das Wetter und den Suchtext. Deine Planung bleibt im Browser. Der Link nach Gratlicht enthält Ort, Zeit und Blickrichtung.
+Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen (GitHub), Karte (tile.openstreetmap.org), Luftbilder (basemap.at, swisstopo, die Vermessungsverwaltungen von Baden-Württemberg, Bayern und Rheinland-Pfalz, EOX), Wetter und Nebel (Open-Meteo) und auf Suche hin Ortsnamen (Nominatim). Diese Dienste sehen die übliche Verbindung, die angefragten Kacheln, die Koordinaten der Drohne für das Wetter und den Suchtext. Deine Planung bleibt im Browser. Der Link nach Gratlicht enthält Ort, Zeit und Blickrichtung.
 
 ## Quellen und Lizenzen
 
@@ -52,7 +52,7 @@ Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen
 - **Höhendaten in der Ferne (Ordner `data`):** [© Mapterhorn](https://mapterhorn.com/attribution) aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen, Liste und Lizenzen dort; umgerechnet und gerundet
 - **Weltweite Geländekacheln:** [Tilezen/Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - **Karte und Ortssuche:** © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende
-- **Luftbilder:** [basemap.at](https://basemap.at/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)), © [swisstopo](https://www.swisstopo.admin.ch/), [Bayerische Vermessungsverwaltung](https://geodaten.bayern.de/) (CC BY 4.0), © [LGL-BW](https://www.lgl-bw.de/) (2026) [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), [HVBG Hessen](https://hvbg.hessen.de/) ([dl-de/zero-2-0](https://www.govdata.de/dl-de/zero-2-0)), © GeoBasis-DE / [LVermGeoRP](https://www.lvermgeo.rlp.de/) (2026), dl-de/by-2-0 [Daten bearbeitet]
+- **Luftbilder:** [basemap.at](https://basemap.at/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)), © [swisstopo](https://www.swisstopo.admin.ch/), [Bayerische Vermessungsverwaltung](https://geodaten.bayern.de/) (CC BY 4.0), © [LGL-BW](https://www.lgl-bw.de/) (2026) [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), © GeoBasis-DE / [LVermGeoRP](https://www.lvermgeo.rlp.de/) (2026), dl-de/by-2-0 [Daten bearbeitet]
 - **Satellitenbilder:** [EOxCloudless](https://cloudless.eox.at/) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), nur für nicht kommerzielle Nutzung
 - **Gipfelnamen:** © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), aufbereitet von [caelis-landmarks](https://github.com/Dazix/caelis-landmarks); `data/peaks.json` ist ein gefilterter Auszug daraus und steht ebenfalls unter der ODbL
 - **Wetter und Nebel:** [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), kostenlos für nicht kommerzielle Nutzung

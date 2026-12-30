@@ -255,7 +255,7 @@ footer p{margin:0 0 10px;max-width:70ch}
   <p class="fine">Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Uhrzeiten stehen in der Zeitzone deines Geräts.</p>
   <p class="fine" id="srcBundle">Höhendaten in dieser Fassung: AW3D30, Originaldaten bereitgestellt von JAXA, © JAXA; <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a> aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen; umgerechnet und gerundet.</p>
   <p class="fine">Weltweite Höhendaten: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen/Mapzen Terrain Tiles</a>. Gipfelnamen, Karte und Ortssuche: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Gipfel aufbereitet von <a href="https://github.com/Dazix/caelis-landmarks" target="_blank" rel="noopener">caelis-landmarks</a>. Kameradaten der Drohnen: Angaben von DJI.</p>
-  <p class="fine">Luftbilder: <a href="https://basemap.at/" target="_blank" rel="noopener">basemap.at</a> (CC BY 4.0), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>, <a href="https://geodaten.bayern.de/" target="_blank" rel="noopener">Bayerische Vermessungsverwaltung</a> (CC BY 4.0), © <a href="https://www.lgl-bw.de/" target="_blank" rel="noopener">LGL-BW</a> (2026) dl-de/by-2-0, <a href="https://hvbg.hessen.de/" target="_blank" rel="noopener">HVBG Hessen</a> (dl-de/zero-2-0), © GeoBasis-DE / <a href="https://www.lvermgeo.rlp.de/" target="_blank" rel="noopener">LVermGeoRP</a> (2026), dl-de/by-2-0 [Daten bearbeitet]. Überall sonst Satellitenbilder: <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0. Die Aufnahmen stammen aus verschiedenen Jahren und meist aus dem Sommer.</p>
+  <p class="fine">Luftbilder: <a href="https://basemap.at/" target="_blank" rel="noopener">basemap.at</a> (CC BY 4.0), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>, <a href="https://geodaten.bayern.de/" target="_blank" rel="noopener">Bayerische Vermessungsverwaltung</a> (CC BY 4.0), © <a href="https://www.lgl-bw.de/" target="_blank" rel="noopener">LGL-BW</a> (2026) dl-de/by-2-0, © GeoBasis-DE / <a href="https://www.lvermgeo.rlp.de/" target="_blank" rel="noopener">LVermGeoRP</a> (2026), dl-de/by-2-0 [Daten bearbeitet]. Überall sonst Satellitenbilder: <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0. Die Aufnahmen stammen aus verschiedenen Jahren und meist aus dem Sommer.</p>
 </details></footer>
 
 <script>
@@ -708,12 +708,12 @@ async function runLight(){
 
 /* ====================== Luftbild und Straßenkarte auf dem Gelände ====================== */
 // amtliche Luftbilder, wo es sie frei gibt; box: West, Süd, Ost, Nord. Österreich zuerst: außerhalb liefert es nichts, Bayern dagegen grobe Ersatzbilder
-const wmsTile=(base,layer,px=256)=>(z,x,y)=>{const w=40075016.685578488/2**z,o=20037508.342789244,f=v=>v.toFixed(3);return base+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+layer+'&STYLES=&CRS=EPSG:3857&BBOX='+[x*w-o,o-(y+1)*w,(x+1)*w-o,o-y*w].map(f).join(',')+'&WIDTH='+px+'&HEIGHT='+px+'&FORMAT=image/jpeg';};
+const wmsTile=(base,layer)=>(z,x,y)=>{const w=40075016.685578488/2**z,o=20037508.342789244,f=v=>v.toFixed(3);return base+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+layer+'&STYLES=&CRS=EPSG:3857&BBOX='+[x*w-o,o-(y+1)*w,(x+1)*w-o,o-y*w].map(f).join(',')+'&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg';};
+// Hessen fehlt: Beide amtlichen Dienste liefern das Bild nur bei direktem Aufruf, nicht an andere Webseiten
 const PHOTO=[
   {id:'at',box:[9.5,46.35,17.2,49.05],url:(z,x,y)=>'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/'+z+'/'+y+'/'+x+'.jpeg',by:[['© basemap.at','https://basemap.at/']]},
   {id:'ch',box:[5.9,45.8,10.5,47.82],url:(z,x,y)=>'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/'+z+'/'+x+'/'+y+'.jpeg',by:[['© swisstopo','https://www.swisstopo.admin.ch/']]},
   {id:'bw',box:[7.5,47.53,10.5,49.8],url:wmsTile('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C','IMAGES_DOP_20_RGB'),by:[['© LGL-BW (2026) dl-de/by-2-0','https://www.lgl-bw.de/']]},
-  {id:'he',box:[7.76,49.38,10.25,51.67],url:wmsTile('https://inspire-hessen.de/raster/dop20/ows','he_dop20',512),by:[['© HVBG Hessen','https://hvbg.hessen.de/']]},
   {id:'rp',box:[6.1,48.95,8.52,50.95],url:wmsTile('https://geo4.service24.rlp.de/wms/rp_dop20.fcgi','rp_dop20'),by:[['© GeoBasis-DE / LVermGeoRP (2026), dl-de/by-2-0','https://www.lvermgeo.rlp.de/'],[' [Daten bearbeitet]']]},
   {id:'by',box:[8.97,47.26,13.85,50.57],url:(z,x,y)=>'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/'+z+'/'+x+'/'+y,by:[['© Bayerische Vermessungsverwaltung','https://geodaten.bayern.de/']]}];
 const SPACE={id:'s2',url:(z,x,y)=>'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/'+z+'/'+y+'/'+x+'.jpg',by:[['EOxCloudless','https://cloudless.eox.at/'],[' by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)']]};
@@ -721,8 +721,7 @@ const ROAD={id:'osm',url:(z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+
 const skinTiles=new Map(), gone=new Set(); let spaceOk=false;
 const scratch=document.createElement('canvas'); scratch.width=scratch.height=256; const sx=scratch.getContext('2d',{willReadFrequently:true});
 async function skinPart(src,z,x,y){          // ein Kachelbild; leere weiße oder schwarze Ränder werden durchsichtig
-  const r=await fetch(src.url(z,x,y)); if(!r.ok) throw new Error('HTTP '+r.status); let b=await createImageBitmap(await r.blob());
-  if(b.width>256){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=256;g.imageSmoothingQuality='high';g.drawImage(b,0,0,256,256);b=c;}
+  const r=await fetch(src.url(z,x,y)); if(!r.ok) throw new Error('HTTP '+r.status); const b=await createImageBitmap(await r.blob());
   if(src.id==='osm'||src.id==='s2') return {img:b,full:true};
   sx.clearRect(0,0,256,256); sx.drawImage(b,0,0,256,256); const im=sx.getImageData(0,0,256,256), d=im.data, blank=i=>Math.min(d[i],d[i+1],d[i+2])>251||Math.max(d[i],d[i+1],d[i+2])<4; let hint=0;
   for(let q=0;q<256&&!hint;q+=15) for(let p=0;p<256;p+=15) if(blank((q*256+p)*4)){hint=1;break;}
