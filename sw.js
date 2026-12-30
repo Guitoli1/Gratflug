@@ -2,7 +2,7 @@
 const PAGE='gratflug-seite-2', MAPS='gratflug-gelaende', PHOTOS='gratflug-luftbild', MAX=900;
 const OWN=['./','manifest.json','data/meta.json','data/peaks.json','data/near.png','data/mid.png','data/far.png','data/fine_innsbruck.png','data/fine_seefeld.png','data/fine_achensee.png','data/fine_garmisch.png','data/fine_tegernsee.png','icons/icon-32.png','icons/icon-180.png','icons/icon-192.png'];
 const TERRAIN=u=>u.href.startsWith('https://s3.amazonaws.com/elevation-tiles-prod/')||u.href.startsWith('https://raw.githubusercontent.com/Dazix/caelis-landmarks/');
-const PHOTO=u=>['maps1.wien.gv.at','wmts.geo.admin.ch','wmtsod1.bayernwolke.de','owsproxy.lgl-bw.de','www.gds-srv.hessen.de','geo4.service24.rlp.de','tiles.maps.eox.at'].includes(u.hostname);
+const PHOTO=u=>['mapsneu.wien.gv.at','wmts.geo.admin.ch','wmtsod1.bayernwolke.de','owsproxy.lgl-bw.de','inspire-hessen.de','geo4.service24.rlp.de','tiles.maps.eox.at'].includes(u.hostname);
 const FONT=u=>u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com';
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(PAGE).then(c=>c.addAll(OWN)).then(()=>self.skipWaiting())));

@@ -708,12 +708,12 @@ async function runLight(){
 
 /* ====================== Luftbild und Straßenkarte auf dem Gelände ====================== */
 // amtliche Luftbilder, wo es sie frei gibt; box: West, Süd, Ost, Nord. Österreich zuerst: außerhalb liefert es nichts, Bayern dagegen grobe Ersatzbilder
-const wmsTile=(base,layer)=>(z,x,y)=>{const w=40075016.685578488/2**z,o=20037508.342789244,f=v=>v.toFixed(3);return base+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+layer+'&STYLES=&CRS=EPSG:3857&BBOX='+[x*w-o,o-(y+1)*w,(x+1)*w-o,o-y*w].map(f).join(',')+'&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg';};
+const wmsTile=(base,layer,px=256)=>(z,x,y)=>{const w=40075016.685578488/2**z,o=20037508.342789244,f=v=>v.toFixed(3);return base+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+layer+'&STYLES=&CRS=EPSG:3857&BBOX='+[x*w-o,o-(y+1)*w,(x+1)*w-o,o-y*w].map(f).join(',')+'&WIDTH='+px+'&HEIGHT='+px+'&FORMAT=image/jpeg';};
 const PHOTO=[
-  {id:'at',box:[9.5,46.35,17.2,49.05],url:(z,x,y)=>'https://maps1.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/'+z+'/'+y+'/'+x+'.jpeg',by:[['© basemap.at','https://basemap.at/']]},
+  {id:'at',box:[9.5,46.35,17.2,49.05],url:(z,x,y)=>'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/'+z+'/'+y+'/'+x+'.jpeg',by:[['© basemap.at','https://basemap.at/']]},
   {id:'ch',box:[5.9,45.8,10.5,47.82],url:(z,x,y)=>'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/'+z+'/'+x+'/'+y+'.jpeg',by:[['© swisstopo','https://www.swisstopo.admin.ch/']]},
   {id:'bw',box:[7.5,47.53,10.5,49.8],url:wmsTile('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C','IMAGES_DOP_20_RGB'),by:[['© LGL-BW (2026) dl-de/by-2-0','https://www.lgl-bw.de/']]},
-  {id:'he',box:[7.76,49.38,10.25,51.67],url:wmsTile('https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows','he_dop20_rgb'),by:[['© HVBG Hessen','https://hvbg.hessen.de/']]},
+  {id:'he',box:[7.76,49.38,10.25,51.67],url:wmsTile('https://inspire-hessen.de/raster/dop20/ows','he_dop20',512),by:[['© HVBG Hessen','https://hvbg.hessen.de/']]},
   {id:'rp',box:[6.1,48.95,8.52,50.95],url:wmsTile('https://geo4.service24.rlp.de/wms/rp_dop20.fcgi','rp_dop20'),by:[['© GeoBasis-DE / LVermGeoRP (2026), dl-de/by-2-0','https://www.lvermgeo.rlp.de/'],[' [Daten bearbeitet]']]},
   {id:'by',box:[8.97,47.26,13.85,50.57],url:(z,x,y)=>'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/'+z+'/'+x+'/'+y,by:[['© Bayerische Vermessungsverwaltung','https://geodaten.bayern.de/']]}];
 const SPACE={id:'s2',url:(z,x,y)=>'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/'+z+'/'+y+'/'+x+'.jpg',by:[['EOxCloudless','https://cloudless.eox.at/'],[' by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)']]};
@@ -721,7 +721,8 @@ const ROAD={id:'osm',url:(z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+
 const skinTiles=new Map(), gone=new Set(); let spaceOk=false;
 const scratch=document.createElement('canvas'); scratch.width=scratch.height=256; const sx=scratch.getContext('2d',{willReadFrequently:true});
 async function skinPart(src,z,x,y){          // ein Kachelbild; leere weiße oder schwarze Ränder werden durchsichtig
-  const r=await fetch(src.url(z,x,y)); if(!r.ok) throw new Error('HTTP '+r.status); const b=await createImageBitmap(await r.blob());
+  const r=await fetch(src.url(z,x,y)); if(!r.ok) throw new Error('HTTP '+r.status); let b=await createImageBitmap(await r.blob());
+  if(b.width>256){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=256;g.imageSmoothingQuality='high';g.drawImage(b,0,0,256,256);b=c;}
   if(src.id==='osm'||src.id==='s2') return {img:b,full:true};
   sx.clearRect(0,0,256,256); sx.drawImage(b,0,0,256,256); const im=sx.getImageData(0,0,256,256), d=im.data, blank=i=>Math.min(d[i],d[i+1],d[i+2])>251||Math.max(d[i],d[i+1],d[i+2])<4; let hint=0;
   for(let q=0;q<256&&!hint;q+=15) for(let p=0;p<256;p+=15) if(blank((q*256+p)*4)){hint=1;break;}
@@ -734,13 +735,13 @@ const roadTile=(z,x,y)=>keepTile('r'+z+'/'+x+'/'+y,async()=>({img:(await skinPar
 const photoIn=(z,x,y)=>{const n=2**z,w=lonOf(x/n),e=lonOf((x+1)/n),t=latOf(y/n),b=latOf((y+1)/n);return z<14?[]:PHOTO.filter(s=>e>s.box[0]&&w<s.box[2]&&t>s.box[1]&&b<s.box[3]);};
 function photoTile(z,x,y){                   // {img,by} oder null, wo es kein Bild gibt
   return keepTile('p'+z+'/'+x+'/'+y,async()=>{
-    const parts=[], by=[]; let bad=0;
+    const parts=[], by=[]; let bad=0, whole=false;
     for(const s of photoIn(z,x,y)){
       const root=s.id+(x>>(z-14))+'/'+(y>>(z-14)); if(gone.has(root)) continue; let p=null;
       try{p=await skinPart(s,z,x,y);}catch(e){bad++;} if(!p){if(z===14&&spaceOk) gone.add(root); continue;}
-      parts.push(p.img); by.push(s.id); if(p.full) break;
+      parts.push(p.img); by.push(s.id); whole=p.full; if(whole) break;
     }
-    if(z<=14&&(!parts.length||by.length&&parts[parts.length-1] instanceof HTMLCanvasElement)){try{parts.push((await skinPart(SPACE,z,x,y)).img);by.push('s2');spaceOk=true;}catch(e){bad++;}}
+    if(z<=14&&(!parts.length||by.length&&!whole)){try{parts.push((await skinPart(SPACE,z,x,y)).img);by.push('s2');spaceOk=true;}catch(e){bad++;}}
     if(!parts.length){if(bad&&!spaceOk) throw new Error('nicht erreichbar'); return null;}
     if(parts.length===1) return {img:parts[0],by};
     const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); for(const p of parts.reverse()) g.drawImage(p,0,0,256,256); return {img:c,by};
