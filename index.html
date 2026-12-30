@@ -726,7 +726,9 @@ async function skinPart(src,z,x,y){          // ein Kachelbild; leere weiße ode
   sx.clearRect(0,0,256,256); sx.drawImage(b,0,0,256,256); const im=sx.getImageData(0,0,256,256), d=im.data, blank=i=>Math.min(d[i],d[i+1],d[i+2])>251||Math.max(d[i],d[i+1],d[i+2])<4; let hint=0;
   for(let q=0;q<256&&!hint;q+=15) for(let p=0;p<256;p+=15) if(blank((q*256+p)*4)){hint=1;break;}
   if(!hint) return {img:b,full:true};
-  let n=0; for(let i=0;i<d.length;i+=4) if(blank(i)){d[i+3]=0;n++;} if(n>65000) return null; if(n<1300) return {img:b,full:true};      // nur ein paar weiße Dächer
+  let n=0,edge=[]; for(let i=0;i<d.length;i+=4) if(blank(i)){d[i+3]=0;n++;edge.push(i);} if(n>65000) return null; if(n<1300) return {img:b,full:true};      // nur ein paar weiße Dächer
+  // Die Kompression hellt bis zu acht Punkte neben der leeren Fläche auf (oder dunkelt sie ab): mit ausblenden, sonst bleibt an Landesgrenzen ein heller Saum
+  for(let k=0;k<8&&edge.length;k++){const next=[]; for(const i of edge){const p=i/4&255, w=d[i]>127; for(const j of [p?i-4:-1,p<255?i+4:-1,i-1024,i+1024]) if(j>=0&&j<d.length&&d[j+3]&&(w?Math.min(d[j],d[j+1],d[j+2])>150:Math.max(d[j],d[j+1],d[j+2])<40)){d[j+3]=0;next.push(j);}} edge=next;}
   const c=document.createElement('canvas'); c.width=c.height=256; c.getContext('2d').putImageData(im,0,0); return {img:c,full:false};
 }
 function keepTile(k,make){let p=skinTiles.get(k); if(p){skinTiles.delete(k);skinTiles.set(k,p);return p;} p=make(); p.catch(()=>skinTiles.delete(k)); if(skinTiles.size>170) skinTiles.delete(skinTiles.keys().next().value); skinTiles.set(k,p); return p;}
