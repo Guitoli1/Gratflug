@@ -1368,6 +1368,7 @@ function fogLevel(t,{cols,hours}={cols:wx.cols,hours:fogHours}){      // Obergre
 function fogAt(t,X){                        // wo die Drohne zur Schicht steht: over, in oder under. Hochnebel über dem Kopf ist kein Nebel am Boden
   const f=fogLevel(t,X); if(!f) return null; const c=X.cols[0], i=hourAt(c,t), v=k=>i<0?null:val(c,k,i), rh2=v('relative_humidity_2m'), vis=v('visibility'), code=v('weather_code'), rh=between(PRESS.map(p=>[v('geopotential_height_'+p+'hPa'),v('relative_humidity_'+p+'hPa')]),X.eye), dry=Math.max(c.elev,X.gs), d=dwAt(c.dw,t,dry), wet=d&&d.clear?false:d&&d.grey?true:i>=0&&soaked(c,i); let {base,top}=f;
   if(d&&d.lift!==null&&!wet&&f.low<.5) base=clamp((base+d.lift*(d.obs?3:1))/(d.obs?4:2),c.elev,Math.max(c.elev,top-60));      // Wolkenuntergrenze aus Temperatur und Taupunkt der Station
+  if(d&&d.grey&&Math.abs(d.st.h-dry)<120) top=Math.max(top,Math.ceil((dry+60)/10)*10);      // Station auf dieser Höhe meldet Nebel
   const clear=!wet&&(!!(d&&d.clear)||(vis===null?rh2!==null&&rh2<95:vis>3000||rh2!==null&&rh2<92&&vis>1500));
   if(!wet&&!clear&&!(f.low>.5)) base=Math.max(base,dry+80);      // ohne Zeichen für Nebel am Boden beginnt die Schicht darüber
   if(X.eye<top+15&&!wet&&(X.eye-dry<250&&clear||rh!==null&&rh<84)){      // hier ist die Luft klar: Talnebel endet dann unterhalb des Standorts, eine Wolkendecke hängt darüber
