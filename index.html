@@ -1387,8 +1387,8 @@ function hugFog(){                          // stellt die Flughöhe auf den gew�
   const gs=ground(S.start), gd=ground(S.drone), f=fogFrom(gs+5), m=x=>nf(Math.round(x/10)*10)+' m'; hug={text:'',ok:false};
   if(!f){hug.text=S.fog==='auto'&&!wx.cols?'':'Zu dieser Zeit ist kein Nebelmeer vorhergesagt. Tippe unten auf einen Tag mit Nebel oder probier es mit „Simulation“.';return;}
   const a=Math.round(f.top+S.gap-gs);
-  if(f.where==='under') hug.text='Hier hängen Wolken über deinem Start, am Boden ist kein Nebel. Durch die Wolken darfst du nicht steigen. Such dir einen Startplatz ab etwa '+m(f.top+30)+'.';
-  else if(a>300) hug.text='Der Nebel reicht bis '+m(f.top)+', das sind '+m(f.top-gs)+' über deinem Start. Von hier kommst du nicht darüber. Such dir einen Startplatz ab etwa '+m(f.top+30)+'.';
+  if(f.where==='under') hug.text='Hier hängen Wolken über deinem Start, am Boden ist kein Nebel. Durch die Wolken darfst du nicht steigen. Such dir einen Startplatz ab etwa '+m(Math.ceil((Math.round(f.top/50)*50+80)/50)*50)+'.';
+  else if(a>300) hug.text='Der Nebel reicht bis '+m(f.top)+', das sind '+m(f.top-gs)+' über deinem Start. Von hier kommst du nicht darüber. Such dir einen Startplatz ab etwa '+m(Math.ceil((Math.round(f.top/50)*50+80)/50)*50)+'.';
   else if(a<-100) hug.text='Der Nebel liegt '+m(gs-f.top)+' unter deinem Start. Such dir einen tieferen Startplatz, höchstens etwa '+m(f.top+100+S.gap)+' hoch.';
   else if(gs+a<gd+10) hug.text='An dieser Stelle liegt der Boden höher als der Nebel. Zieh die Drohne auf der Karte weiter talwärts.';
   else{S.alt=a; hug.ok=true; hug.text='Flughöhe '+overStart(a)+', das sind '+nf(gs+a)+' m über dem Meer. '+(S.fog==='sim'?'':'Die Obergrenze ist nur geschätzt: Stell die Höhe vor Ort nach dem Kamerabild nach.');}
