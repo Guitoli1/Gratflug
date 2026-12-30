@@ -888,7 +888,7 @@ function renderCredit(){
 
 /* ====================== Häuser in 3D: Grundrisse aus OpenStreetMap über OpenFreeMap ====================== */
 const TOWN={id:'osmhaus',by:[['OpenFreeMap','https://openfreemap.org/'],[' '],['© OpenMapTiles','https://www.openmaptiles.org/'],[' Data from '],['OpenStreetMap','https://www.openstreetmap.org/copyright']]};
-const TOWN_R=1800, TOWN_KEY='gratflug-haeuser', townTiles=new Map(); let house={id:0,n:0,count:0,at:null,near:[],busy:false}, townUrl=null, sunMap=null;
+const TOWN_R=1800, TOWN_KEY='gratflug-haeuser', townTiles=new Map(); let house={id:0,n:0,count:0,at:null,near:[],busy:false}, townUrl=null, townOld=false, townTimer=0, townTries=0, sunMap=null;
 function readTown(buf,X,Y){                 // Ebene „building“ einer Vektorkachel (Zoom 14): Grundrisse mit Höhe
   const d=new Uint8Array(buf), v=new DataView(buf), dec=new TextDecoder(), out=[]; let o=0;
   const num=()=>{let r=0,m=1,b;do{if(o>=d.length) throw new Error('Kachel');b=d[o++];r+=(b&127)*m;m*=128;}while(b>127);return r;}, zig=n=>n%2?-(n+1)/2:n/2;
@@ -908,12 +908,15 @@ function readTown(buf,X,Y){                 // Ebene „building“ einer Vektor
 }
 function townBase(){                        // Adresse der aktuellen Kacheln, sie ändert sich jede Woche
   return townUrl=townUrl||(async()=>{
-    try{const j=JSON.parse(new TextDecoder().decode(await fetchBuf('https://tiles.openfreemap.org/planet',12000))), u=j.tiles&&j.tiles[0]; if(!/^https:\/\/tiles\.openfreemap\.org\/[^?#]*\{z\}\/\{x\}\/\{y\}/.test(u)) throw new Error('Adresse'); try{localStorage.setItem(TOWN_KEY,u);}catch(e){} return u;}
-    catch(e){townUrl=null; let u=null; try{u=localStorage.getItem(TOWN_KEY);}catch(_){} if(u) return u; throw e;}})();
+    try{const j=JSON.parse(new TextDecoder().decode(await fetchBuf('https://tiles.openfreemap.org/planet',12000))), u=j.tiles&&j.tiles[0]; if(!/^https:\/\/tiles\.openfreemap\.org\/[^?#]*\{z\}\/\{x\}\/\{y\}/.test(u)) throw new Error('Adresse'); townOld=false; try{localStorage.setItem(TOWN_KEY,u);}catch(e){} return u;}
+    catch(e){townUrl=null; let u=null; try{u=localStorage.getItem(TOWN_KEY);}catch(_){} if(u){townOld=true;return u;} throw e;}})();
 }
 function townTile(x,y){
   const k=x+'/'+y; let p=townTiles.get(k); if(p) return p;
-  p=(async()=>{const r=await fetch((await townBase()).replace('{z}',14).replace('{x}',x).replace('{y}',y)); if(r.status===204||r.status===404) return []; if(!r.ok) throw new Error('HTTP '+r.status); return readTown(await r.arrayBuffer(),x,y);})();
+  p=(async()=>{for(let n=0;;n++) try{      // bis zu drei Versuche, denn eine fehlende Kachel heißt fehlende Häuser
+    const url=(await townBase()).replace('{z}',14).replace('{x}',x).replace('{y}',y), ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),15000);
+    try{const r=await fetch(url,{signal:ctl.signal}); if(r.status===204||r.status===404&&!townOld) return []; if(!r.ok) throw new Error('HTTP '+r.status); return readTown(await r.arrayBuffer(),x,y);}finally{clearTimeout(t);}
+  }catch(e){if(n>1||navigator.onLine===false) throw e; await new Promise(q=>setTimeout(q,n?2500:700));}})();
   p.catch(()=>townTiles.delete(k)); if(townTiles.size>30) townTiles.delete(townTiles.keys().next().value); townTiles.set(k,p); return p;
 }
 const PLASTER=[[236,229,214],[226,214,192],[240,236,228],[214,205,190],[229,219,205],[205,196,184]], TILES=[[142,82,62],[122,74,60],[104,84,76],[150,96,72],[96,92,92]];
@@ -926,14 +929,19 @@ function shapeOf(P){                        // P: [x,y] in Metern, erster Ring a
   let {ex,ey,u0,u1,v0,v1}=best; if(v1-v0>u1-u0){[ex,ey]=[-ey,ex];[u0,u1,v0,v1]=[v0,v1,-u1,-u0];} const w=v1-v0; if(w>17||w<3.5) return {h,gable:null};
   const rise=Math.min(w*.42,h*.48); return {h,gable:{nx:-ey,ny:ex,c:(v0+v1)/2,half:w/2,rise}};
 }
+function townAgain(){                       // fehlt etwas, nach und nach neu versuchen
+  clearTimeout(townTimer); townTimer=setTimeout(()=>{if(!document.hidden&&(house.part||house.fail)) loadHouses();},[15,45,120,300][Math.min(3,townTries++)]*1000);
+}
 async function loadHouses(){                // Häuser im Umkreis von 1,8 km holen und als Netz bauen
   const id=++house.id, D={...S.drone}, done=o=>{if(gl&&house.vao){gl.deleteVertexArray(house.vao);gl.deleteBuffer(house.vb);gl.deleteBuffer(house.ib);} house={id,n:0,count:0,at:null,near:[],busy:false,...o};sunMap&&(sunMap.key='');renderCredit();renderHouses();renderFacts();if(ready) planFlight();requestDraw();};
   if(!world||!S.houses){if(house.n||house.busy) done({}); else renderHouses(); return;}
-  if(house.at&&house.at.lat===D.lat&&house.at.lon===D.lon&&(house.count||!gl)&&!house.fail) return;
+  if(house.at&&house.at.lat===D.lat&&house.at.lon===D.lon&&(house.count||!gl)&&!house.fail&&!house.part) return;
+  if(!house.at||house.at.lat!==D.lat||house.at.lon!==D.lon) townTries=0;
   house.busy=true; house.fail=false; renderHouses(); const u0=E.mercU(D.lon), v0=E.mercV(D.lat), c0=CIRC*Math.cos(D.lat*D2R), k=TOWN_R/c0, n=16384, jobs=[]; let bad=0; const got=[];
   for(let y=Math.floor((v0-k)*n);y<=Math.floor((v0+k)*n);y++) for(let x=Math.floor((u0-k)*n);x<=Math.floor((u0+k)*n);x++){const du=clamp(u0,x/n,(x+1)/n)-u0,dv=clamp(v0,y/n,(y+1)/n)-v0; if(Math.hypot(du,dv)<=k) jobs.push([Math.hypot(du,dv),((x%n)+n)%n,y]);}
   jobs.sort((a,b)=>a[0]-b[0]); const all=jobs.length; await Promise.all(Array.from({length:4},async()=>{while(jobs.length&&id===house.id){const [o,x,y]=jobs.shift();try{got.push([o,await townTile(x,y)]);}catch(e){bad++;}}})); if(id!==house.id) return;
-  if(bad===all){done({fail:true,at:D});return;} got.sort((a,b)=>a[0]-b[0]);
+  if(bad===all){if(house.part&&house.at.lat===D.lat&&house.at.lon===D.lon){house.busy=false;renderHouses();} else done({fail:true,at:D}); townAgain();return;}
+  if(bad&&house.part&&bad>=house.part&&house.at.lat===D.lat&&house.at.lon===D.lon){house.busy=false;renderHouses();townAgain();return;} got.sort((a,b)=>a[0]-b[0]);
   let cap=60000, fv=new Float32Array(cap*8), iv=new Uint32Array(cap*2), bv=new Uint8Array(fv.buffer), sv=new Int8Array(fv.buffer), wv=new Uint16Array(fv.buffer), nv=0, ni=0, count=0, t=performance.now(); const near=[], tan0=Math.tan(D.lat*D2R)/(2*RE);
   const room=(a,b)=>{if(nv+a>cap){cap=Math.max(cap*2,nv+a);const q=new Float32Array(cap*8);q.set(fv);fv=q;bv=new Uint8Array(fv.buffer);sv=new Int8Array(fv.buffer);wv=new Uint16Array(fv.buffer);} if(ni+b>iv.length){const q=new Uint32Array(Math.max(iv.length*2,ni+b));q.set(iv);iv=q;}};
   outer: for(const [,list] of got) for(const p of list){
@@ -955,7 +963,7 @@ async function loadHouses(){                // Häuser im Umkreis von 1,8 km hol
     if(!G) flat(rings,0,0,1); else for(const sg of [1,-1]){const o=rings[0].filter(q=>side(q)*sg>-.021); if(o.length<3) continue; const st=G.rise/G.half,l=Math.hypot(1,st); flat([o],G.nx*sg*st/l,G.ny*sg*st/l,1/l);}
     count++; if(nv>900000) break outer;
   }
-  if(id!==house.id) return; const o={n:count,at:D,near};
+  if(id!==house.id) return; const o={n:count,at:D,near,part:bad}; if(bad) townAgain(); else{clearTimeout(townTimer);townTries=0;}
   if(gl&&!gl.isContextLost()&&count){
     o.vao=gl.createVertexArray();o.vb=gl.createBuffer();o.ib=gl.createBuffer();o.count=ni; gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER,o.vb); gl.bufferData(gl.ARRAY_BUFFER,fv.subarray(0,nv*8),gl.STATIC_DRAW);
     for(const [i,s,ty,nm,of] of [[0,3,gl.FLOAT,false,0],[1,2,gl.FLOAT,false,12],[2,2,gl.UNSIGNED_SHORT,true,20],[3,4,gl.BYTE,true,24],[4,4,gl.UNSIGNED_BYTE,true,28]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,ty,nm,32,of);} gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,iv.subarray(0,ni),gl.STATIC_DRAW); gl.bindVertexArray(null);
@@ -974,7 +982,7 @@ function castHouses(L){                     // Schattenkarte: die Häuser von de
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,sunMap.t); gl.activeTexture(gl.TEXTURE0); return sunMap;
 }
 function renderHouses(){
-  $('houseBtn').setAttribute('aria-pressed',String(!!S.houses)); $('houseNote').textContent=!S.houses?'':house.busy?'Häuser werden geladen …':house.fail?'Die Häuser sind gerade nicht erreichbar.':house.n?nf(house.n)+' Häuser im Umkreis von 1,8 km. Dachform und viele Höhen sind geschätzt.':'Hier sind keine Häuser eingetragen.';
+  $('houseBtn').setAttribute('aria-pressed',String(!!S.houses)); $('houseNote').textContent=!S.houses?'':house.busy?'Häuser werden geladen …':house.fail?'Die Häuser sind gerade nicht erreichbar. Gratflug versucht es weiter.':house.part?'Unvollständig: erst '+nf(house.n)+' Häuser geladen, ein Teil der Karte fehlt noch. Gratflug versucht es weiter.':house.n?nf(house.n)+' Häuser im Umkreis von 1,8 km. Dachform und viele Höhen sind geschätzt.':'Hier sind keine Häuser eingetragen.';
 }
 function roofGap(eye,X=0,Y=0,R=30){         // höchstes Dach im Umkreis: Abstand nach unten, null ohne Haus
   let g=null; for(const q of house.near){if(Math.hypot(q.x-X,q.y-Y)>q.r+R||g!==null&&eye-q.top>=g) continue; let d=1e9,inn=false;const r=q.ring.map(p=>[p[0]-X,p[1]-Y]);for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[j],b=r[i],dx=b[0]-a[0],dy=b[1]-a[1],f=clamp(-(a[0]*dx+a[1]*dy)/(dx*dx+dy*dy||1),0,1);d=Math.min(d,Math.hypot(a[0]+dx*f,a[1]+dy*f));if((a[1]>0)!==(b[1]>0)&&0<(b[0]-a[0])*(0-a[1])/(b[1]-a[1])+a[0]) inn=!inn;} if(inn||d<R) g=eye-q.top;} return g;
@@ -1084,7 +1092,7 @@ function renderFacts(){
   set('fGround',nf(Math.round(f.agl))+' m',f.stuck||f.agl<15||f.near>120); set('fStart',f.dStart<5?'darüber':distText(f.dStart),f.dStart>300); set('fSight',f.sight?'frei':'verdeckt',!f.sight); set('fMotif',S.motif?distText(f.dMotif):'–',!f.motifSeen);
   if(f.stuck) w.push('Auf dieser Höhe steckt die Drohne im Hang. Die Vorschau zeigt sie 2 m über dem Boden.');
   else if(f.agl<15) w.push('Nur '+nf(Math.round(f.agl))+' m über Grund. Bäume und Leitungen sind nicht eingerechnet.');
-  const gap=house.at&&house.at.lat===S.drone.lat&&house.at.lon===S.drone.lon?roofGap(eyeAlt()):null; if(gap!==null&&gap<12&&!f.stuck) w.push(gap<0?'Im Umkreis von 30 m ragt ein Haus bis über deine Flughöhe.':'Nur '+nf(Math.round(gap))+' m über dem höchsten Dach im Umkreis von 30 m. Die Haushöhen sind oft geschätzt.');
+  const gap=house.at&&house.at.lat===S.drone.lat&&house.at.lon===S.drone.lon?roofGap(eyeAlt()):null; if(S.houses&&house.part) w.push('Die Häuser sind unvollständig geladen. Die Warnung vor Dächern kann fehlen.'); if(gap!==null&&gap<12&&!f.stuck) w.push(gap<0?'Im Umkreis von 30 m ragt ein Haus bis über deine Flughöhe.':'Nur '+nf(Math.round(gap))+' m über dem höchsten Dach im Umkreis von 30 m. Die Haushöhen sind oft geschätzt.');
   if(f.hid) w.push(hiddenText(f.hid));
   if(f.near>120) w.push(nf(Math.round(f.near))+' m bis zum nächsten Boden. In der offenen Kategorie sind höchstens 120 m erlaubt.');
   if(!f.sight) w.push('Zwischen Start und Drohne liegt Gelände, du verlierst den Sichtkontakt.');
@@ -1853,7 +1861,7 @@ function restore(){
   $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('zoneBtn').addEventListener('click',()=>{S.zones=!S.zones;zone.at=null;renderZones();wantZones();drawMap();save();}); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});});
   $('layerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.layer=b.dataset.v;apply({});}}); $('houseBtn').addEventListener('click',()=>{S.houses=!S.houses;save();loadHouses();}); $('surfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.surf=b.dataset.v;apply({});loadSkin();}});
   $('fogSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.fog=b.dataset.v;apply({});}}); $('fogH').addEventListener('input',e=>{S.fogH=+e.target.value;apply({});}); $('hugBtn').addEventListener('click',()=>{S.hug=!S.hug;if(S.hug&&S.fog==='off') S.fog=world===false?'sim':'auto';apply({geo:true});}); $('gap').addEventListener('input',e=>{S.gap=+e.target.value;apply({geo:true});});
-  addEventListener('online',()=>{wx.fail=0;wantWx();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden) wantWx();});
+  addEventListener('online',()=>{wx.fail=0;wantWx();if(house.part||house.fail) loadHouses();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden){wantWx();if(house.part||house.fail) loadHouses();}});
   addEventListener('hashchange',()=>{if(takeLink()){placeOpen(false);sizeStage();openPlace(false);}});
   mapEvents();
   const f=$('frame'); let last=null;        // Ziehen dreht und neigt die Kamera

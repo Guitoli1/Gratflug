@@ -6,7 +6,7 @@ Planer für Drohnenfotos in den Bergen: Gratflug zeigt vor dem Start, was die Dr
 
 ## Was die App zeigt
 
-- **Vorschau** aus der Drohne mit echtem Gelände, Gipfelnamen, Sonnenbahn, Licht und Schatten. Ziehen dreht und neigt die Kamera. Als Oberfläche gibt es Luftbild, Straßenkarte oder nur das Gelände; Seen spiegeln den Himmel. Im Umkreis von 1,8 km stehen die Häuser aus OpenStreetMap in 3D auf dem Gelände und werfen Schatten.
+- **Vorschau** aus der Drohne mit echtem Gelände, Gipfelnamen, Sonnenbahn, Licht und Schatten. Ziehen dreht und neigt die Kamera. Als Oberfläche gibt es Luftbild, Straßenkarte oder nur das Gelände; Seen spiegeln den Himmel. Im Umkreis von 1,8 km stehen die Häuser aus OpenStreetMap in 3D auf dem Gelände und werfen Schatten. Fällt beim Laden ein Teil aus, steht „Unvollständig“ dabei, und Gratflug lädt von selbst nach.
 - **Karte** (Straßenkarte, Luftbild oder Relief) mit Start, Drohne, Motiv, Bildausschnitt am Boden, Sonnenrichtung und Schatten der Berge. Alle drei Punkte lassen sich antippen oder ziehen.
 - **Flugwerte:** Höhe über Grund, Entfernung und Sichtlinie zum Start, Abstand zum nächsten Boden mit Hinweis ab 120 m
 - **Akku und Rückflug:** wie lange Hin- und Rückweg beim vorhergesagten Wind dauern, bei wie viel Prozent du umkehren solltest und wie viel Zeit zum Fotografieren bleibt
