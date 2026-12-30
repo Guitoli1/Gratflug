@@ -1047,15 +1047,16 @@ function drawOverlay(C,eye,fog,inside){
   const text=(t,x,y,col,font)=>{ox.font=font||'600 14px "Barlow Semi Condensed",sans-serif'; ox.lineJoin='round'; ox.strokeStyle='rgba(5,10,22,.75)'; ox.lineWidth=3.5; ox.strokeText(t,x,y); ox.fillStyle=col; ox.fillText(t,x,y);};
   const free=(x,y,w,h)=>{if(x<4||x+w>W-4||y<4) return false; for(const r of taken) if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1]) return false; taken.push([x,y,w,h]); return true;};
   taken.push([0,H-54,W,54]); if(!$('credit').hidden) taken.push([0,0,$('credit').offsetWidth+12,$('credit').offsetHeight+12]);
+  const Fz=fogNow(), deck=Fz&&Fz.where==='under'?Fz.base+20:1e5;
   // Motiv und Start
   const mark=(p,h,col,label,clear)=>{const w=toward(S.drone,p); if(w.d<3) return; const q=proj(place3(w,h,eye)); if(!q||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20) return;
     ox.globalAlpha=clear?1:.55; ox.lineWidth=5; ox.strokeStyle='rgba(5,10,22,.7)'; ox.beginPath(); ox.arc(q[0],q[1],11,0,7); ox.stroke(); ox.lineWidth=2.5; ox.strokeStyle=col; ox.stroke(); ox.fillStyle=col; ox.beginPath(); ox.arc(q[0],q[1],2.5,0,7); ox.fill();
     ox.font='600 15px "Barlow Semi Condensed",sans-serif'; const tw=ox.measureText(label).width, x=clamp(q[0]-tw/2,6,W-tw-6); let y=q[1]-18; if(y<18) y=q[1]+30; taken.push([x-3,y-15,tw+6,20],[q[0]-13,q[1]-13,26,26]); text(label,x,y,col,ox.font); ox.globalAlpha=1;};
-  if(S.motif){const seen=facts.motifSeen!==false, under=ground(S.motif)<fog-20; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(under?' (im Nebel)':seen?'':' (verdeckt)'),seen&&!under);}
+  if(S.motif){const seen=facts.motifSeen!==false, under=ground(S.motif)<fog-20, up=ground(S.motif)>deck&&ground(S.motif)<Fz.top+100; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(under?' (im Nebel)':up?' (in Wolken)':seen?'':' (verdeckt)'),seen&&!under);}
   if(facts.dStart>25) mark(S.start,ground(S.start)+2,'#8db8ff','Start',facts.sight);
   // Gipfelnamen
   ox.textAlign='left'; let n=0; ox.font='600 14px "Barlow Semi Condensed",sans-serif';
-  for(const p of vis){if(n>=7) break; if(p.h<fog+20||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
+  for(const p of vis){if(n>=7) break; if(p.h<fog+20||p.h>deck&&p.h<Fz.top+100||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
     ox.strokeStyle='rgba(255,255,255,.8)'; ox.lineWidth=1; ox.beginPath(); ox.moveTo(q[0],q[1]-2); ox.lineTo(q[0],q[1]-10); ox.stroke(); text(p.name,x,y,'#fff');}
   for(const [q,p] of pts) if(q&&p.free&&p.m%60===0&&q[0]>0&&q[0]<W&&q[1]>14&&q[1]<H){ox.fillStyle='#ffc93c'; ox.beginPath(); ox.arc(q[0],q[1],3,0,7); ox.fill(); const t=String(p.m/60); if(free(q[0]+5,q[1]-16,16,16)) text(t,q[0]+6,q[1]-4,'#ffd970');}
 }
@@ -1243,11 +1244,12 @@ const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const WX_KEY='gratflug-wetter', PRESS=[1000,975,950,925,900,850,800,700], HEIGHTS=[10,80,120,180];
 const AIR=['temperature_2m','relative_humidity_2m','weather_code','cloud_cover_low','visibility',...PRESS.flatMap(p=>['relative_humidity_','temperature_','geopotential_height_'].map(k=>k+p+'hPa'))];
 const SITE=[...AIR,'dew_point_2m','precipitation','precipitation_probability','cloud_cover','wind_gusts_10m',...HEIGHTS.flatMap(h=>['wind_speed_'+h+'m','wind_direction_'+h+'m']),...PRESS.map(p=>'wind_speed_'+p+'hPa')];
-let wx={at:0,lat:0,lon:0,cols:null}, wxLimit='', wxJob=0, wxTimer=0, fogHours=new Map();
+let wx={at:0,lat:0,lon:0,cols:null}, wxLimit='', wxTries=0, wxAgain=0, wxJob=0, wxTimer=0, fogHours=new Map();
 const wxFar=()=>toward(wx,S.drone).d>2500;
 function wantWx(){                          // holt die Vorhersage für die Drohne, höchstens alle 45 Minuten für denselben Ort
-  if(!ready||world===null) return; if(wx.cols&&!wxFar()&&Date.now()-wx.at<2700000||wx.fail&&Date.now()-wx.fail<60000) return;
-  clearTimeout(wxTimer); wxTimer=setTimeout(()=>{const id=++wxJob;loadWx(id).catch(()=>{if(id===wxJob){if(wx.cols&&wxFar()) wx={at:0,lat:0,lon:0,cols:null};wx.fail=Date.now();wxChanged();}});},wx.cols?700:60);
+  if(!ready||world===null) return; if(wx.cols&&!wxFar()&&Date.now()-wx.at<2700000||wx.fail&&Date.now()<wx.next) return;
+  clearTimeout(wxTimer); wxTimer=setTimeout(()=>{const id=++wxJob;loadWx(id).then(()=>{if(id===wxJob){wxTries=0;wxLimit='';}},e=>{if(id===wxJob){if(wx.cols&&wxFar()) wx={at:0,lat:0,lon:0,cols:null};wxLimit=e.limit||'';wx.fail=Date.now();const s=e.wait||[15,30,60,120,300][Math.min(wxTries++,4)];wx.next=wx.fail+s*1000-500;clearTimeout(wxAgain);if(wxTries<12) wxAgain=setTimeout(()=>{if(!document.hidden) wantWx();},s*1000);wxChanged();}});      // nach einem Ausfall von selbst noch einmal fragen, mit wachsendem Abstand
+  },wx.cols?700:60);
 }
 function readWx(j,p,az){const h=j&&j.hourly; if(!h||!Array.isArray(h.time)||!h.time.length) throw new Error('Wetterformat'); return {az,elev:typeof j.elevation==='number'?j.elevation:0,h,t0:h.time[0]*1000,n:h.time.length};}
 async function loadWx(id){
@@ -1264,7 +1266,7 @@ function lowPoints(p){                      // Nebel füllt zuerst die tiefen La
 async function fetchWx(p,elev,pts){
   const get=async(list,vars,more)=>{
     const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+list.map(q=>q.lat.toFixed(3)).join(',')+'&longitude='+list.map(q=>q.lon.toFixed(3)).join(',')+more+'&hourly='+vars.join(',')+'&forecast_days=7&timeformat=unixtime&timezone=UTC',{signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
-    wxLimit=''; if(!r.ok){if(r.status===429){const t=await r.text().catch(()=>'');wxLimit=/minute/i.test(t)?'Zu viele Anfragen in kurzer Zeit, in einer Minute klappt es wieder.':/hour/i.test(t)?'Der Wetterdienst hat sein Stundenlimit für deinen Anschluss erreicht.':'Der Wetterdienst hat sein Tageslimit für deinen Anschluss erreicht. Morgen klappt es wieder.';} throw new Error('HTTP '+r.status);} const j=await r.json(); return Array.isArray(j)?j:[j];};
+    if(!r.ok){const e=new Error('HTTP '+r.status); if(r.status===429){const t=await r.text().catch(()=>'');[e.limit,e.wait]=/minute/i.test(t)?['Zu viele Anfragen in kurzer Zeit, in einer Minute klappt es wieder.',65]:/hour/i.test(t)?['Der Wetterdienst hat sein Stundenlimit für deinen Anschluss erreicht.',1800]:['Der Wetterdienst hat sein Tageslimit für deinen Anschluss erreicht. Morgen klappt es wieder.',7200];} throw e;} const j=await r.json(); return Array.isArray(j)?j:[j];};
   const [a,b]=await Promise.all([get([p],SITE,'&elevation='+Math.round(elev)),pts.length?get(pts,AIR,'').catch(()=>[]):[]]);
   return {at:Date.now(),lat:p.lat,lon:p.lon,cols:[readWx(a[0],p,null),...b.map((j,i)=>readWx(j,pts[i],pts[i].az))]};
 }
@@ -1284,15 +1286,16 @@ function windAt(c,i,agl,z,open=site.open){  // über einem Grat zählt der Wind 
   const low=between(HEIGHTS.map(h=>[h,val(c,'wind_speed_'+h+'m',i)]),agl), f=free(c,i,z); if(low===null) return f; return f===null?low:low+Math.max(0,f-low)*open;
 }
 const limitOf=(m=S.model)=>MODELS[m].wind*3.6;
-const spot=()=>({gs:ground(S.start),gd:ground(S.drone),agl:site.agl,eye:site.eye,open:site.open,dStart:facts.dStart,back:toward(S.drone,S.start).az});      // Lage der Drohne, wie das Wetterurteil sie braucht
+const spot=()=>({gs:ground(S.start),gd:ground(S.drone),agl:site.agl,eye:site.eye,open:site.open,dStart:facts.dStart,back:toward(S.drone,S.start).az,mz:S.motif?ground(S.motif):null});      // Lage der Drohne, wie das Wetterurteil sie braucht
 function weatherAt(t,X={cols:wx.cols,hours:fogHours,...spot(),alt:S.alt,model:S.model}){      // Wetter und Urteil für eine Stunde, null ohne Vorhersage
   const c=X.cols&&X.cols[0], i=c?hourAt(c,t):-1; if(i<0) return null; const g=k=>val(c,k,i), wind=windAt(c,i,X.agl,X.eye,X.open); if(wind===null) return null;
-  const near=HEIGHTS.reduce((a,b)=>Math.abs(b-X.agl)<Math.abs(a-X.agl)?b:a), g10=g('wind_gusts_10m'), w={wind,gust:Math.max(g10||0,wind*1.2),dir:g('wind_direction_'+near+'m')??g('wind_direction_10m'),temp:g('temperature_2m'),dew:g('dew_point_2m'),rain:g('precipitation')||0,prob:g('precipitation_probability'),cloud:g('cloud_cover'),code:g('weather_code')||0,vis:g('visibility'),rh:between(PRESS.map(p=>[g('geopotential_height_'+p+'hPa'),g('relative_humidity_'+p+'hPa')]),X.eye),fog:fogLevel(t,X),c,i,level:0,why:[]};
+  const near=HEIGHTS.reduce((a,b)=>Math.abs(b-X.agl)<Math.abs(a-X.agl)?b:a), g10=g('wind_gusts_10m'), w={wind,gust:Math.max(g10||0,wind*1.2),dir:g('wind_direction_'+near+'m')??g('wind_direction_10m'),temp:g('temperature_2m'),dew:g('dew_point_2m'),rain:g('precipitation')||0,prob:g('precipitation_probability'),cloud:g('cloud_cover'),code:g('weather_code')||0,vis:g('visibility'),rh:between(PRESS.map(p=>[g('geopotential_height_'+p+'hPa'),g('relative_humidity_'+p+'hPa')]),X.eye),fog:fogAt(t,X),c,i,level:0,why:[]};
   const lim=limitOf(X.model), say=(l,s,k)=>{w.level=Math.max(w.level,l);w.why.push([l,s,k]);}, m=MODELS[X.model].name, gs=X.gs;
   if(w.code>=95) say(2,'Gewitter vorhergesagt.','Gewitter');
   if(w.gust>lim) say(2,'Böen bis '+nf(w.gust)+' km/h, mehr als die '+nf(Math.floor(lim))+' km/h, die DJI für die '+m+' angibt.','Böen'); else if(w.gust>lim*.65) say(1,'Böen bis '+nf(w.gust)+' km/h, die Grenze der '+m+' liegt bei '+nf(Math.floor(lim))+'.','Böen');
   if(w.rain>=.1) say(2,w.code>=71&&w.code<=77||w.code===85||w.code===86?'Schneefall.':'Regen, '+nf(w.rain,1)+' mm in der Stunde.','Nässe'); else if(w.prob!==null&&w.prob>=40) say(1,'Niederschlag möglich, '+nf(w.prob)+' %.','Nässe');
-  if(w.fog&&X.eye<w.fog.top+30) say(w.fog.p>=.55?2:1,'Die Drohne wäre im Nebel.','Nebel'); else if(w.fog&&gs<w.fog.top-20) say(w.fog.p>=.55?2:1,'Dein Start liegt im Nebel, du siehst die Drohne nicht.','Nebel');
+  const F=w.fog, sure=F&&F.p>=.55?2:1; if(F&&F.where==='in') say(sure,'Die Drohne wäre im Nebel.','Nebel'); else if(F&&F.where==='over'&&X.eye<F.top+30) say(1,'Die Drohne wäre knapp über dem Nebel.','Nebel'); else if(F&&F.where==='over'&&gs<F.top-20) say(sure,gs>F.base-20?'Dein Start liegt im Nebel, du siehst die Drohne nicht.':'Zwischen Start und Drohne liegt die Wolkendecke, du siehst die Drohne nicht.','Nebel');
+  else if(F&&F.where==='under'){if(X.mz!==null&&X.mz!==undefined&&X.mz>F.base+20&&X.mz<F.top+100) say(sure,'Das Motiv steckt in den Wolken.','Wolken'); if(F.base-X.eye<120) say(1,'Die Wolken hängen nur etwa '+nf(Math.max(30,Math.round((F.base-X.eye)/10)*10))+' m über der Drohne.','Wolken');}
   else if(w.rh!==null&&w.rh>=96&&!w.fog) say(1,'Sehr feuchte Luft in Flughöhe, vielleicht Wolken.','Wolken'); else if(w.vis!==null&&w.vis<2500) say(1,'Schlechte Sicht, etwa '+distText(w.vis)+'.','Sicht');
   if(w.temp!==null){if(w.temp<-10) say(2,'Kälter als −10 °C, dafür ist die Drohne nicht gemacht.','Kälte'); else if(w.temp<0) say(w.temp<-4?1:0,'Kälte kostet Flugzeit, Akku vorher anwärmen.','Kälte'); if(w.temp<1&&w.dew!==null&&w.temp-w.dew<1&&w.level<2) say(1,'Feucht und kalt, Propeller können vereisen.','Eis');}
   const T=w.trip=trip(X,w); if(T.stuck) say(2,'Gegen diesen Wind kommt die Drohne nicht sicher zurück.','Rückweg'); else if(T.stay<120) say(2,'Der Akku reicht nicht für Hinweg, Fotos und Rückweg mit Reserve.','Akku');
@@ -1318,17 +1321,25 @@ function fogColumn(c,i){
   while(k+1<L.length&&L[k+1].rh>=88) k++; const a=k<0?{z:c.elev+2,rh:Math.max(rh2,95),t:t2}:L[k], b=L[k+1]; if(!b) return null;
   const top=a.z+(b.z-a.z)*clamp((a.rh-85)/(a.rh-b.rh),.1,.9); if(top>2700) return null;
   const over=L.slice(k+1).filter(l=>l.z<top+1700), dry=1-smooth(over.reduce((m,l)=>m+l.rh,0)/over.length,50,82), calm=smooth((b.t-a.t)/(b.z-a.z)*1000,-6,-1);
-  return {top,q:dry*calm*(wet?1:smooth(low===null?0:low,30,75)),az:c.az};
+  // Untergrenze: am Boden bei Nebel, sonst Mittel aus Feuchteprofil und Wolkenuntergrenze nach Temperatur und Taupunkt (125 m je Grad)
+  let base=c.elev-20; if(!wet){const f=L.findIndex(l=>l.rh>=90), hi=L[f], lo=f>0?L[f-1]:rh2!==null?{z:c.elev+2,rh:rh2}:null, prof=lo&&lo.rh<90?lo.z+(hi.z-lo.z)*clamp((91-lo.rh)/Math.max(1,hi.rh-lo.rh),0,1):hi.z; let lift=prof; if(rh2!==null&&t2!==null){const g=Math.log(Math.max(5,rh2)/100)+17.62*t2/(243.12+t2);lift=c.elev+125*Math.max(0,t2-243.12*g/(17.62-g));} base=clamp((prof+lift)/2,c.elev,top-60);}
+  return {top,base,q:dry*calm*(wet?1:smooth(low===null?0:low,30,75)),az:c.az};
 }
 function fogHour(t,cols){
   const l=[]; for(const c of cols){const i=hourAt(c,t); if(i<0) continue; const f=fogColumn(c,i); if(f&&f.q>.2) l.push(f);} if(!l.length) return null;
-  l.sort((a,b)=>b.q-a.q); const same=l.filter(f=>Math.abs(f.top-l[0].top)<400), w=same.reduce((m,f)=>m+f.q,0); return {top:same.reduce((m,f)=>m+f.top*f.q,0)/w,p:same.length>1?(same[0].q+same[1].q)/2:same[0].q*.75};
+  l.sort((a,b)=>b.q-a.q); const same=l.filter(f=>Math.abs(f.top-l[0].top)<400), w=same.reduce((m,f)=>m+f.q,0); return {top:same.reduce((m,f)=>m+f.top*f.q,0)/w,base:same.reduce((m,f)=>m+f.base*f.q,0)/w,p:same.length>1?(same[0].q+same[1].q)/2:same[0].q*.75};
 }
 function fogLevel(t,{cols,hours}={cols:wx.cols,hours:fogHours}){      // Obergrenze und Chance, null ohne Nebelmeer
   if(!cols) return null; const x=t/3600000, i=Math.floor(x), w=x-i, g=j=>{if(!hours.has(j)) hours.set(j,fogHour(j*3600000,cols));return hours.get(j);}, a=g(i), b=w>0?g(i+1):null, p=(a?a.p*(1-w):0)+(b?b.p*w:0);
-  return p<.35?null:{top:Math.round((a&&b?a.top+(b.top-a.top)*w:(a||b).top)/10)*10,p};
+  const at=k=>a&&b?a[k]+(b[k]-a[k])*w:(a||b)[k]; return p<.35?null:{top:Math.round(at('top')/10)*10,base:Math.round(at('base')/10)*10,p};
 }
-const fogShown=()=>{if(S.fog==='sim') return S.fogH; if(S.fog!=='auto') return 0; const f=fogLevel(S.t); return f?f.top:0;};      // Nebel in Vorschau und Karte, 0 für keinen
+function fogAt(t,X){                        // wo die Drohne zur Schicht steht: over, in oder under. Hochnebel über dem Kopf ist kein Nebel am Boden
+  const f=fogLevel(t,X); if(!f) return null; const c=X.cols[0], i=hourAt(c,t), v=k=>i<0?null:val(c,k,i), rh2=v('relative_humidity_2m'), vis=v('visibility'), code=v('weather_code'), rh=between(PRESS.map(p=>[v('geopotential_height_'+p+'hPa'),v('relative_humidity_'+p+'hPa')]),X.eye); let base=f.base;
+  if(X.eye<f.top+15&&code!==45&&code!==48&&(X.agl<250&&rh2!==null&&rh2<92&&(vis===null||vis>4000)||rh!==null&&rh<84)) base=Math.max(base,X.eye+60);      // hier ist die Luft klar, dann liegt die Schicht höher
+  if(base>f.top-40&&X.eye<f.top) return null; return {...f,base,where:X.eye>=f.top+15?'over':X.eye>base-30?'in':'under'};
+}
+const fogNow=()=>S.fog==='sim'?{top:S.fogH,base:-1e4,p:1,where:eyeAlt()>=S.fogH+15?'over':'in'}:S.fog==='auto'?fogAt(S.t,{cols:wx.cols,hours:fogHours,agl:Math.max(2,facts.agl),eye:eyeAlt()}):null;      // was Vorschau und Karte zeigen
+const fogShown=()=>{const f=fogNow();return f&&f.where!=='under'?f.top:0;};
 const wxHere=t=>{const c=wx.cols&&wx.cols[0];return !!c&&hourAt(c,t)>=0;};
 function wxChanged(){computeSite();renderWx();renderTrip();planWeek();renderDay();renderTime();wantVisible();drawMap();requestDraw();}
 
@@ -1337,11 +1348,11 @@ const SKYTEXT=c=>c>=95?'Gewitter':c>=85?'Schneeschauer':c>=80?'Regenschauer':c>=
 const el=(t,c,x)=>{const e=document.createElement(t);if(c) e.className=c;if(x!==undefined) e.textContent=x;return e;};
 let wxDrawn='';
 function renderWx(force){
-  const key=[Math.round(S.t/3600000),wx.at,wx.fail,S.model,Math.round(site.agl),Math.round(site.eye),site.open.toFixed(2),Math.round(facts.dStart/20),world,S.fog,S.fogH,Math.round(ground(S.start))].join('|'); if(!force&&key===wxDrawn) return; wxDrawn=key;
+  const key=[Math.round(S.t/3600000),wx.at,wx.fail,S.model,Math.round(site.agl),Math.round(site.eye),site.open.toFixed(2),Math.round(facts.dStart/20),world,S.fog,S.fogH,Math.round(ground(S.start)),S.motif?Math.round(ground(S.motif)):0].join('|'); if(!force&&key===wxDrawn) return; wxDrawn=key;
   const w=weatherAt(S.t), v=$('verdict'), d=new Date(Math.round(S.t/3600000)*3600000), when=d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+', '+d.getHours()+' Uhr';
   v.className=w?LEVEL[w.level][0]:'none'; $('vHead').textContent=w?when:'Wetter'; $('wxBox').hidden=!w;
   $('vText').textContent=w?LEVEL[w.level][1]:wx.cols?'Keine Vorhersage':world===false?'Nur mit Netz':wx.fail?'Nicht erreichbar':'Wird geladen …';
-  const why=w?w.why.map(q=>q[1]):[wx.cols?'Die Vorhersage reicht 7 Tage. Wähle oben einen näheren Tag.':world===false?'Die Vorhersage erscheint auf deiner eigenen Seite bei GitHub. Den Nebel kannst du hier trotzdem ausprobieren.':wx.fail?(wxLimit||'Der Wetterdienst antwortet gerade nicht.'):'']; $('vWhy').replaceChildren(...(why.length?why:['Wind, Temperatur und Niederschlag sprechen nicht dagegen.']).filter(Boolean).map(t=>el('li','',t)));
+  const why=w?w.why.map(q=>q[1]):[wx.cols?'Die Vorhersage reicht 7 Tage. Wähle oben einen näheren Tag.':world===false?'Die Vorhersage erscheint auf deiner eigenen Seite bei GitHub. Den Nebel kannst du hier trotzdem ausprobieren.':wx.fail?(wxLimit||'Der Wetterdienst antwortet gerade nicht. Gratflug fragt gleich noch einmal an.'):'']; $('vWhy').replaceChildren(...(why.length?why:['Wind, Temperatur und Niederschlag sprechen nicht dagegen.']).filter(Boolean).map(t=>el('li','',t)));
   if(w){
     const set=(id,a,b)=>{$(id).querySelector('dd').textContent=a;$(id).querySelector('span').textContent=b;};
     set('wWind',nf(w.wind)+' km/h',w.dir===null?'':'aus '+compass(w.dir)); set('wGust',nf(w.gust)+' km/h','Grenze '+nf(Math.floor(limitOf()))); set('wTemp',w.temp===null?'–':nf(Math.round(w.temp)||0)+' °C',SKYTEXT(w.code)); set('wRain',w.rain<.1?'trocken':nf(w.rain,1)+' mm',w.cloud===null?'':'Wolken '+nf(w.cloud)+' %');
@@ -1352,9 +1363,10 @@ function renderWx(force){
   renderFog();
 }
 function renderFog(){
-  const f=fogLevel(S.t), sim=S.fog==='sim', top=sim?S.fogH:f?Math.round(f.top/50)*50:0, gs=ground(S.start), eye=eyeAlt(), d=Math.round((gs-top)/10)*10; let t;
+  const sim=S.fog==='sim', f=sim?null:fogAt(S.t,{cols:wx.cols,hours:fogHours,agl:Math.max(2,facts.agl),eye:eyeAlt()}), top=sim?S.fogH:f?Math.round(f.top/50)*50:0, gs=ground(S.start), eye=eyeAlt(), d=Math.round((gs-top)/10)*10; let t;
   $('fogSim').hidden=!sim; $('fogH').value=S.fogH; $('fogHO').textContent=nf(S.fogH)+' m'; for(const b of $('fogSeg').children){b.setAttribute('aria-pressed',String(b.dataset.v===S.fog));if(b.dataset.v==='auto') b.disabled=world===false&&!wx.cols;}
-  if(top){
+  if(f&&f.where==='under'){const lo=Math.round(f.base/50)*50; t='Kein Nebel am Boden. '+(f.p>=.5?'Tiefe Wolken':'Vielleicht tiefe Wolken')+' von etwa '+nf(lo)+' bis '+nf(top)+' m, du fliegst darunter. Von oben wäre das ein Nebelmeer, dafür brauchst du einen Startplatz ab etwa '+nf(Math.ceil((top+80)/50)*50)+' m. Auf der Karte ist weiß, was in den Wolken steckt.';}
+  else if(top){
     t=(sim?'Angenommen, der Nebel reicht bis '+nf(top)+' m: ':(f.p>=.7?'Nebelmeer wahrscheinlich':f.p>=.5?'Nebelmeer möglich':'Nebelmeer eher unsicher')+', Obergrenze etwa '+nf(top)+' m. ');
     t+=d>=30?'Dein Start liegt '+nf(d)+' m darüber. '+(eye>top+30?'Freier Blick von oben.':''):d>-40?'Dein Start liegt am oberen Rand, da wird es schnell grau.':'Dein Start liegt '+nf(-d)+' m tiefer, also im Nebel. Durch den Nebel verlierst du die Drohne aus den Augen. Such dir einen Startplatz ab etwa '+nf(Math.ceil((top+80)/50)*50)+' m, auf der Karte ist der Nebel weiß.';
   }else t=!wx.cols?(world===false?'Vorhersage nur auf deiner eigenen Seite. Mit „Simulation“ siehst du, wie das Bild bei Nebel aussähe.':wx.fail?'Die Vorhersage ist gerade nicht erreichbar.':'Vorhersage wird geladen …'):wxHere(S.t)?'Zu dieser Zeit ist kein Nebelmeer vorhergesagt.':'So weit reicht die Vorhersage nicht.';
@@ -1374,19 +1386,19 @@ async function planWeek(){                  // die nächsten Tage: schönstes Li
     for(const [m,up] of sunEdges(t0,S.drone)){const s=t0+(m+(up?10:-10))*60000, f=s>Date.now()-1800000?fogLevel(s):null; if(f&&f.p>=.45) fogs.push({s,up,f,e:t0+m*60000});}
   }
   if(id!==weekId) return; $('week').replaceChildren(...rows); const gs=ground(S.start);
-  $('fogList').replaceChildren(...fogs.slice(0,6).map(q=>{const top=Math.round(q.f.top/50)*50,r=el('button'),mid=el('span','',(q.up?'früh ':'abends ')+hm(q.e)),over=gs>top+20; r.type='button'; mid.append(el('i','','bis '+nf(top)+' m, '+(over?'Start '+nf(Math.round((gs-top)/10)*10)+' m darüber':'Start im Nebel'))); r.append(el('b','',fmt(q.e)),mid,el('em',over?(q.f.p>=.7?'ok':'mid'):'no',over?(q.f.p>=.7?'gut':'möglich'):'zu tief')); r.addEventListener('click',()=>go(q.s,()=>{S.fog='auto';})); const li=el('li'); li.append(r); return li;}));
+  $('fogList').replaceChildren(...fogs.slice(0,6).map(q=>{const top=Math.round(q.f.top/50)*50,r=el('button'),mid=el('span','',(q.up?'früh ':'abends ')+hm(q.e)),over=gs>top+20; r.type='button'; mid.append(el('i','','bis '+nf(top)+' m, '+(over?'Start '+nf(Math.round((gs-top)/10)*10)+' m darüber':gs<q.f.base-20?'Start unter den Wolken':'Start im Nebel'))); r.append(el('b','',fmt(q.e)),mid,el('em',over?(q.f.p>=.7?'ok':'mid'):'no',over?(q.f.p>=.7?'gut':'möglich'):'zu tief')); r.addEventListener('click',()=>go(q.s,()=>{S.fog='auto';})); const li=el('li'); li.append(r); return li;}));
   $('fogNone').hidden=fogs.length>0;
 }
 
 /* ====================== Merkliste: geplante Bilder und die passenden Tage ====================== */
-const LIST_KEY='gratflug-bilder', LIST_MAX=40; let shots=[], lost=null, rateId=0, rateNote='';
+const LIST_KEY='gratflug-bilder', LIST_MAX=40; let shots=[], lost=null, rateId=0, rateNote='', rateAgain=0;
 const shotWx=[], skyAt=(hz,az)=>{const a=norm360(az),i=Math.floor(a);return hz[i%360]+(hz[(i+1)%360]-hz[i%360])*(a-i);};
 function cleanShot(o){                      // nur bekannte Felder in sinnvollen Grenzen, auch für geladene Dateien
   const num=(x,a,b)=>{if(typeof x!=='number'||!isFinite(x)) throw 0;return clamp(x,a,b);}, str=(x,n)=>typeof x==='string'?x.slice(0,n):'', pt=p=>({lat:num(p.lat,-85,85),lon:num(p.lon,-180,180)});
   try{const A=o.at; return {id:str(o.id,24)||String(Math.random()),name:str(o.name,60),place:str(o.place,60),start:pt(o.start),drone:pt(o.drone),motif:o.motif?{...pt(o.motif),name:str(o.motif.name,60)}:null,
     alt:num(o.alt,-100,300),yaw:num(o.yaw,0,360),pitch:num(o.pitch,-90,60),follow:!!o.follow,model:MODELS[o.model]?o.model:'air2',fmt:o.fmt==='video'?'video':'photo',tall:!!o.tall,zoom:o.zoom===2?2:1,t:num(o.t,0,4e12),
     sun:{az:num(o.sun.az,0,360),alt:num(o.sun.alt,-90,90),up:!!o.sun.up},lit:!!o.lit,fog:!!o.fog,hz:Array.isArray(o.hz)&&o.hz.length===360?o.hz.map(x=>num(x,-10,90)):null,
-    at:{gs:num(A.gs,-500,9000),gd:num(A.gd,-500,9000),agl:num(A.agl,0,2000),eye:num(A.eye,-500,9500),open:num(A.open,0,1),dStart:num(A.dStart,0,1e6),back:num(A.back,0,360)},
+    at:{gs:num(A.gs,-500,9000),gd:num(A.gd,-500,9000),agl:num(A.agl,0,2000),eye:num(A.eye,-500,9500),open:num(A.open,0,1),dStart:num(A.dStart,0,1e6),back:num(A.back,0,360),mz:typeof A.mz==='number'?num(A.mz,-500,9000):null},
     pts:Array.isArray(o.pts)?o.pts.slice(0,4).map(p=>({...pt(p),az:num(p.az,0,360)})):[],img:typeof o.img==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,60000}$/.test(o.img)?o.img:'',r:null};}catch(e){return null;}
 }
 const keepShots=()=>{try{localStorage.setItem(LIST_KEY,JSON.stringify(shots.map(({r,pick,...s})=>s)));return true;}catch(e){return false;}};
@@ -1423,13 +1435,13 @@ function rateDays(s,cols){                  // die nächsten 7 Tage: Wetter, Akk
 }
 const hitOf=s=>{const g=s.r&&s.r.days.find(d=>d.l===0);return g?g.t:Infinity;};
 async function rateShots(){                 // holt Vorhersagen für alle gemerkten Orte, höchstens alle 45 Minuten
-  const id=++rateId; if(!shots.length||world===false){renderShots();return;} let bad=0;
+  const id=++rateId; clearTimeout(rateAgain); if(!shots.length||world===false){renderShots();return;} let bad=0, why=null;
   for(const s of shots.slice()){
     if(s.r&&Date.now()-s.r.at<2700000) continue;
-    try{let o=[wx,...shotWx].find(q=>q.cols&&Date.now()-q.at<2700000&&toward(q,s.drone).d<2500); if(!o){if(bad>1) continue; if(shotWx.length>6) await new Promise(q=>setTimeout(q,1500)); o=await fetchWx(s.drone,s.at.gd,s.pts); shotWx.push(o); if(shotWx.length>LIST_MAX) shotWx.shift();} s.r={at:o.at,days:rateDays(s,o.cols)};}catch(e){bad++;}
+    try{let o=[wx,...shotWx].find(q=>q.cols&&Date.now()-q.at<2700000&&toward(q,s.drone).d<2500); if(!o){if(bad>1) continue; if(shotWx.length>6) await new Promise(q=>setTimeout(q,1500)); o=await fetchWx(s.drone,s.at.gd,s.pts); shotWx.push(o); if(shotWx.length>LIST_MAX) shotWx.shift();} s.r={at:o.at,days:rateDays(s,o.cols)};}catch(e){bad++;why=e;}
     if(id!==rateId) return; renderShots();
   }
-  if(bad) rateNote=wxLimit||'Die Vorhersage ist gerade nicht für alle Bilder erreichbar.'; renderShots();
+  if(bad){rateNote=why.limit||'Die Vorhersage ist gerade nicht erreichbar, Gratflug fragt gleich noch einmal an.'; if(!(why.wait>100)) rateAgain=setTimeout(()=>{if(!document.hidden&&(!$('pList').hidden||!$('tabs').offsetParent)) rateShots();},(why.wait||30)*1000);} else if(/Vorhersage|Wetterdienst|Anfragen/.test(rateNote)) rateNote=''; renderShots();
 }
 function openShot(s,t){
   for(const k of ['alt','yaw','pitch','follow','model','fmt','tall','zoom']) S[k]=s[k]; S.start={...s.start}; S.drone={...s.drone}; S.motif=s.motif?{...s.motif}:null; S.name=s.place||s.name; S.t=Math.round(t/60000)*60000; if(S.fog==='sim'||s.fog) S.fog='auto';
@@ -1614,8 +1626,8 @@ function drawMap(){
     const cred=view+[...photoBy]+zs.map(s=>s.id); if($('osmNote').dataset.v!==cred){$('osmNote').dataset.v=cred; $('osmNote').hidden=view==='relief'&&!zs.length; creditOf(osm?new Set(['osm']):view==='img'?photoBy:new Set(),$('osmNote')); for(const s of zs){const a=el('a','',s.by[0]);a.href=s.by[1];a.target='_blank';a.rel='noopener';if($('osmNote').childNodes.length) $('osmNote').append(', ');$('osmNote').append(a);}}
     const sun=sunAt(S.t,S.drone), P2=p=>[E.mercU(p.lon)*sc-left,E.mercV(p.lat)*sc-top];
     if(S.shade){if(sun.alt<-0.8){mc.fillStyle='rgba(14,24,66,.46)';mc.fillRect(0,0,w,h);} else if(map.shade){const g=map.shade.g; mc.imageSmoothingEnabled=true; mc.drawImage(map.shade.c,g.u0*sc-left,g.v0*sc-top,g.nx*g.du*sc,g.ny*g.du*sc);}}
-    const fog=fogShown(); if(fog&&ORD.length){                    // alles unterhalb der Obergrenze liegt im Nebel
-      const c=5, nx=Math.ceil(w/c), ny=Math.ceil(h/c), key=[map.u,map.v,map.z,w,h,fog,terrainKey,terrainAt&&terrainAt.lat].join(); if(!map.fog||map.fog.key!==key){const q=document.createElement('canvas');q.width=nx;q.height=ny;const x=q.getContext('2d'),im=x.createImageData(nx,ny);for(let j=0,i=0;j<ny;j++) for(let k=0;k<nx;k++,i++){const g=groundUV((left+(k+.5)*c)/sc,(top+(j+.5)*c)/sc);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=255;im.data[i*4+3]=g===g?smooth(fog-g,-15,25)*205:0;}x.putImageData(im,0,0);map.fog={key,c:q};}
+    const Fz=fogNow(), fog=Fz?Fz.top:0, fogLo=Fz&&Fz.where==='under'?Fz.base:-1e4; if(fog&&ORD.length){                    // alles unterhalb der Obergrenze liegt im Nebel
+      const c=5, nx=Math.ceil(w/c), ny=Math.ceil(h/c), key=[map.u,map.v,map.z,w,h,fog,fogLo,terrainKey,terrainAt&&terrainAt.lat].join(); if(!map.fog||map.fog.key!==key){const q=document.createElement('canvas');q.width=nx;q.height=ny;const x=q.getContext('2d'),im=x.createImageData(nx,ny);for(let j=0,i=0;j<ny;j++) for(let k=0;k<nx;k++,i++){const g=groundUV((left+(k+.5)*c)/sc,(top+(j+.5)*c)/sc);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=255;im.data[i*4+3]=g===g?smooth(fog-g,-15,25)*smooth(g-fogLo,-25,15)*205:0;}x.putImageData(im,0,0);map.fog={key,c:q};}
       mc.imageSmoothingEnabled=true; mc.drawImage(map.fog.c,0,0,nx*c,ny*c);
     }
     const D=P2(S.drone), A=P2(S.start);
