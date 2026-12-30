@@ -20,7 +20,7 @@ Planer für Drohnenfotos in den Bergen: Gratflug zeigt vor dem Start, was die Dr
 - **Hang im Nebel:** Warnung, wenn unter der Nebeldecke ein Hang nah an die Drohne reicht, mit 30 m Zuschlag für Bäume, auch entlang des Videoflugs.
 - **Kamera:** Bildwinkel und Neigung von Mavic Air 2, Mini 3 Pro, Mini 4 Pro und Mini 5 Pro, dazu 4:3 und 16:9, 1× und 2×, bei den Minis auch Hochformat
 
-Favoriten aus Gratlicht erscheinen in der Ortsauswahl, wenn beide Seiten unter derselben Adresse (`guitoli1.github.io`) liegen und im selben Browser benutzt werden.
+Der Knopf „Gratlicht“ in der Kopfzeile öffnet dieselbe Stelle mit Zeit und Blickrichtung in Gratlicht. Favoriten aus Gratlicht erscheinen in der Ortsauswahl, wenn beide Seiten unter derselben Adresse (`guitoli1.github.io`) liegen und im selben Browser benutzt werden.
 
 ## Mit GitHub Pages veröffentlichen
 
