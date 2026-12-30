@@ -70,8 +70,11 @@ main{display:block}
 #frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none;color:#fff;font:600 15px/1.2 var(--num)}
 #hudText{white-space:pre;background:rgba(5,8,15,.66);border-radius:6px;padding:6px 9px;font-variant-numeric:tabular-nums}
-#aimBtn{pointer-events:auto;background:rgba(5,8,15,.66);color:#fff;font-size:15px;padding:0 12px;flex:none}
-#aimBtn[aria-pressed=true]{background:var(--pad);color:var(--padInk)}
+#hud div{display:flex;gap:6px;flex:none}
+#hud button{pointer-events:auto;background:rgba(5,8,15,.66);color:#fff;font-size:15px;padding:0 12px;flex:none}
+@media(max-width:350px){#hud{gap:4px}#hudText{font-size:13px;padding:6px}#hud #aimBtn{padding:0 7px}}
+#hud .ic{width:44px;padding:0;display:grid;place-items:center}#hud .ic svg{width:22px;height:22px}
+#hud #aimBtn[aria-pressed=true]{background:var(--pad);color:var(--padInk)}
 #credit{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);background:rgba(5,8,15,.6);color:#fff;border-radius:6px;font-size:13px;line-height:1.35}
 #credit summary{list-style:none;cursor:pointer;padding:5px 9px}#credit summary::-webkit-details-marker{display:none}#credit p{padding:0 9px 7px}#credit a{color:#cfe0ff}
 #busy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0f1e38;color:#fff;padding:20px;text-align:center}
@@ -83,7 +86,7 @@ main{display:block}
     <div id="frame" tabindex="0" role="img" aria-label="Vorschau aus der Drohne. Ziehen oder Pfeiltasten drehen und neigen die Kamera.">
       <canvas id="gl"></canvas><canvas id="ov"></canvas>
     </div>
-    <div id="hud"><span id="hudText"></span><button id="aimBtn" type="button" aria-pressed="true">Motiv im Blick</button></div>
+    <div id="hud"><span id="hudText"></span><div><button id="markBtn" class="ic" type="button" aria-label="Dieses Bild merken" title="Dieses Bild merken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button><button id="aimBtn" type="button" aria-pressed="true">Motiv im Blick</button></div></div>
     <details id="credit" hidden><summary>© Quellen</summary><p></p></details>
     <div id="busy"><span id="busyText">Gelände wird geladen …</span><progress id="busyBar" max="1"></progress></div>
   </section>
@@ -110,7 +113,7 @@ main{display:block}
 
 <style>
 #tabs{display:flex;background:var(--blue);color:var(--onBlue)}
-#tabs button{flex:1;padding:0 4px;background:transparent;border-radius:0;min-height:48px;font-weight:600;font-size:17px;border-bottom:4px solid transparent;border-top:4px solid transparent}
+#tabs button{flex:1 1 auto;padding:0 2px;background:transparent;border-radius:0;min-height:48px;font:600 18px/1 var(--num);border-bottom:4px solid transparent;border-top:4px solid transparent}
 #tabs button[aria-selected=true]{border-bottom-color:var(--pad)}
 #tabs :focus-visible{outline-color:var(--pad);outline-offset:-4px}
 .panel{padding:16px}
@@ -124,21 +127,22 @@ main{display:block}
 .mb button{width:44px;padding:0;background:var(--bg);font-size:20px;box-shadow:0 1px 4px rgba(5,12,28,.35)}
 #mapTools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #mapTools button{flex:1 1 auto}
-#mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+#houseBtn[aria-pressed=true],#mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
 #osmNote{position:absolute;left:0;bottom:0;max-width:100%;line-height:1.3;background:rgba(255,255,255,.85);color:#0c1b33;font-size:13px;padding:1px 6px}
 #osmNote a{color:#0c1b33}
-#facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:16px 0 0}
-#facts div{border-top:3px solid var(--line);padding-top:6px}
-#facts div.bad{border-color:var(--pad)}
-#facts dt{font-size:14px;color:var(--soft);line-height:1.2}
-#facts dd{margin:3px 0 0;font:600 23px/1.1 var(--num);font-variant-numeric:tabular-nums}
+#facts,#trip dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:16px 0 0}
+#facts div,#trip dl div{border-top:3px solid var(--line);padding-top:6px}
+#facts div.bad,#trip div.bad{border-color:var(--pad)}
+#facts dt,#trip dt{font-size:14px;color:var(--soft);line-height:1.2}
+#facts dd,#trip dd{margin:3px 0 0;font:600 23px/1.1 var(--num);font-variant-numeric:tabular-nums}
 #warn{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 #warn li{background:var(--pad);color:var(--padInk);border-radius:8px;padding:9px 12px;font-weight:500;line-height:1.35}
 #rules{margin-top:14px}
-@media(max-width:420px){#facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#trip{margin-top:28px}#trip dl{margin:0 0 10px}
+@media(max-width:420px){#facts,#trip dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="right">
-  <div id="tabs" role="tablist" aria-label="Bereiche"><button id="tabMap" type="button" role="tab" aria-controls="pMap" aria-selected="true">Karte</button><button id="tabCam" type="button" role="tab" aria-controls="pCam" aria-selected="false">Kamera</button><button id="tabLight" type="button" role="tab" aria-controls="pLight" aria-selected="false">Licht</button><button id="tabWx" type="button" role="tab" aria-controls="pWx" aria-selected="false">Wetter</button></div>
+  <div id="tabs" role="tablist" aria-label="Bereiche"><button id="tabMap" type="button" role="tab" aria-controls="pMap" aria-selected="true">Karte</button><button id="tabCam" type="button" role="tab" aria-controls="pCam" aria-selected="false">Kamera</button><button id="tabLight" type="button" role="tab" aria-controls="pLight" aria-selected="false">Licht</button><button id="tabWx" type="button" role="tab" aria-controls="pWx" aria-selected="false">Wetter</button><button id="tabList" type="button" role="tab" aria-controls="pList" aria-selected="false">Merkliste</button></div>
 
   <section id="pMap" class="panel" role="tabpanel" aria-labelledby="tabMap">
     <div class="seg" id="tapSeg" role="group" aria-label="Tippen auf die Karte setzt"><button type="button" data-v="drone">Drohne</button><button type="button" data-v="motif">Motiv</button><button type="button" data-v="start">Start</button></div>
@@ -150,6 +154,7 @@ main{display:block}
     <div class="seg" id="layerSeg" role="group" aria-label="Ansicht der Karte" style="margin-top:10px" hidden><button type="button" data-v="osm">Karte</button><button type="button" data-v="img">Luftbild</button><button type="button" data-v="relief">Relief</button></div>
     <dl id="facts"><div id="fGround"><dt>Über Grund</dt><dd>–</dd></div><div id="fStart"><dt>Zum Start</dt><dd>–</dd></div><div id="fSight"><dt>Sichtlinie</dt><dd>–</dd></div><div id="fMotif"><dt>Zum Motiv</dt><dd>–</dd></div></dl>
     <ul id="warn"></ul>
+    <div id="trip"><h3>Akku und Rückflug</h3><dl><div id="tTurn"><dt>Umkehren bei</dt><dd>–</dd></div><div id="tStay"><dt>Zeit für Fotos</dt><dd>–</dd></div><div id="tOut"><dt>Hinweg</dt><dd>–</dd></div><div id="tBack"><dt>Rückweg</dt><dd>–</dd></div></dl><p id="tripText" class="fine"></p></div>
     <p id="rules" class="fine">Ob du hier fliegen darfst, prüft Gratflug nicht. Das zeigen die amtlichen Karten für <a href="https://maptool-dipul.dfs.de/" target="_blank" rel="noopener">Deutschland</a>, <a href="https://map.dronespace.at/" target="_blank" rel="noopener">Österreich</a>, die <a href="https://map.aviation.admin.ch/" target="_blank" rel="noopener">Schweiz</a> und <a href="https://www.d-flight.it/" target="_blank" rel="noopener">Italien</a>.</p>
   </section>
 
@@ -169,7 +174,7 @@ main{display:block}
 .lab{display:block;font-weight:500;margin-bottom:4px}
 </style>
   <section id="pCam" class="panel" role="tabpanel" aria-labelledby="tabCam" hidden>
-    <div id="surfBox" style="margin-bottom:20px" hidden><span class="lab">Oberfläche in der Vorschau</span><div class="seg" id="surfSeg" role="group" aria-label="Oberfläche in der Vorschau"><button type="button" data-v="img">Luftbild</button><button type="button" data-v="map">Karte</button><button type="button" data-v="land">Gelände</button></div></div>
+    <div id="surfBox" style="margin-bottom:20px" hidden><span class="lab">Oberfläche in der Vorschau</span><div class="seg" id="surfSeg" role="group" aria-label="Oberfläche in der Vorschau"><button type="button" data-v="img">Luftbild</button><button type="button" data-v="map">Karte</button><button type="button" data-v="land">Gelände</button></div><div class="act"><button id="houseBtn" type="button" aria-pressed="true">Häuser in 3D</button></div><p id="houseNote" class="fine" style="margin-top:6px" role="status"></p></div>
     <div class="sl"><label for="alt">Höhe über Start <output id="altO"></output></label><div><button type="button" data-s="alt" data-d="-5" aria-label="5 Meter tiefer">−</button><input id="alt" type="range" min="-100" max="300" step="1"><button type="button" data-s="alt" data-d="5" aria-label="5 Meter höher">+</button></div></div>
     <div class="sl"><label for="yaw">Blickrichtung <output id="yawO"></output></label><div><button type="button" data-s="yaw" data-d="-5" aria-label="5 Grad nach links">−</button><input id="yaw" type="range" min="0" max="359" step="1"><button type="button" data-s="yaw" data-d="5" aria-label="5 Grad nach rechts">+</button></div></div>
     <div class="sl"><label for="pitch">Neigung <output id="pitchO"></output></label><div><button type="button" data-s="pitch" data-d="-5" aria-label="5 Grad nach unten">−</button><input id="pitch" type="range" min="-90" max="24" step="1"><button type="button" data-s="pitch" data-d="5" aria-label="5 Grad nach oben">+</button></div></div>
@@ -247,17 +252,49 @@ footer p{margin:0 0 10px;max-width:70ch}
       <h3>Schönstes Licht, 7 Tage</h3><ul id="week" class="list"></ul></div>
     <p id="wxStand" class="fine" style="margin-top:16px" hidden> Wetter: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Unter der Zeitleiste zeigt der schmale Streifen, wann das Wetter passt (blau), Vorsicht verlangt (violett) oder dagegen spricht (rot). Hangwind, Düsen in engen Tälern und Nebel in kleinen Mulden kennt das Wettermodell nicht. Die Nebelobergrenze kann um 200 m und mehr danebenliegen.</p>
   </section>
+
+<style>
+.wide{width:100%}
+#listText{margin-top:12px}
+#shots{list-style:none;margin:0;padding:0}
+#shots>li{padding:18px 0;border-top:1px solid var(--line)}
+#shots>li:first-child{border-top:0}
+.sh{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 14px;align-items:start}
+.sh img,.sh .noimg{width:112px;height:84px;object-fit:cover;border-radius:8px;background:var(--field);display:block}
+.sh input{border:0;border-bottom:1.5px dashed var(--line);border-radius:0;background:transparent;padding:0;min-height:36px;width:100%;font:600 21px/1.1 var(--num);text-overflow:ellipsis}
+.sh p{font-size:14px;color:var(--soft);line-height:1.35;margin-top:5px}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0 10px}
+.days button{padding:6px 0;min-height:64px;border-radius:7px;display:grid;justify-items:center;align-content:center;gap:2px;font-weight:500;font-variant-numeric:tabular-nums}
+.days b{font:600 16px/1.1 var(--num)}.days span{font-size:13px;line-height:1.1}.days i{font:600 15px/1 var(--num)}
+.days .ok{background:#94c3ff;color:#0c1b33}.days .mid{background:#cdbcf0;color:#0c1b33}.days .no{background:#a8152d;color:#fff}
+.days button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.act{display:flex;gap:8px;margin-top:12px}.act .go{flex:1}
+#listMore summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+#listMore{margin-top:8px;border-top:1px solid var(--line)}
+</style>
+  <section id="pList" class="panel" role="tabpanel" aria-labelledby="tabList" hidden>
+    <button id="keepBtn" class="go wide" type="button">Dieses Bild merken</button>
+    <p id="listText" class="fine" role="status"></p>
+    <ul id="shots"></ul>
+    <details id="listMore"><summary>Merkliste sichern oder übertragen</summary>
+      <p class="fine">Die Liste liegt nur in diesem Browser. Wird Gratflug länger nicht geöffnet, kann er sie löschen. Mit der Datei holst du sie zurück oder nimmst sie auf ein anderes Gerät mit.</p>
+      <div class="act"><button id="listSave" type="button">Als Datei sichern</button><button id="listLoad" type="button">Datei laden</button></div><input id="listFile" type="file" accept=".json,application/json" hidden></details>
+  </section>
 </div>
 </main>
 
 <footer><details><summary>Genauigkeit und Quellen</summary>
-  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten. Luftbild oder Karte liegen flach darauf: Häuser und Bäume haben keine Höhe, Leitungen fehlen. Der Schnee ist nur nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein.</p>
+  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten, Luftbild oder Karte liegen darauf. Die Häuser stammen aus OpenStreetMap: Der Grundriss stimmt meist, Dachform und viele Höhen sind geschätzt. Bäume haben keine Höhe, Leitungen und Kräne fehlen. Der Schnee ist nur nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein.</p>
   <p class="fine">Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Uhrzeiten stehen in der Zeitzone deines Geräts.</p>
   <p class="fine" id="srcBundle">Höhendaten in dieser Fassung: AW3D30, Originaldaten bereitgestellt von JAXA, © JAXA; <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a> aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen; umgerechnet und gerundet.</p>
-  <p class="fine">Weltweite Höhendaten: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen/Mapzen Terrain Tiles</a>. Gipfelnamen, Karte und Ortssuche: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Gipfel aufbereitet von <a href="https://github.com/Dazix/caelis-landmarks" target="_blank" rel="noopener">caelis-landmarks</a>. Kameradaten der Drohnen: Angaben von DJI.</p>
+  <p class="fine">Weltweite Höhendaten: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen/Mapzen Terrain Tiles</a>. Gipfelnamen, Karte und Ortssuche: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Gipfel aufbereitet von <a href="https://github.com/Dazix/caelis-landmarks" target="_blank" rel="noopener">caelis-landmarks</a>. Häuser: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Kamera-, Wind- und Akkudaten der Drohnen: Angaben von DJI.</p>
   <p class="fine">Luftbilder: <a href="https://basemap.at/" target="_blank" rel="noopener">basemap.at</a> (CC BY 4.0), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>, <a href="https://geodaten.bayern.de/" target="_blank" rel="noopener">Bayerische Vermessungsverwaltung</a> (CC BY 4.0), © <a href="https://www.lgl-bw.de/" target="_blank" rel="noopener">LGL-BW</a> (2026) dl-de/by-2-0, © GeoBasis-DE / <a href="https://www.lvermgeo.rlp.de/" target="_blank" rel="noopener">LVermGeoRP</a> (2026), dl-de/by-2-0 [Daten bearbeitet]. Überall sonst Satellitenbilder: <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0. Die Aufnahmen stammen aus verschiedenen Jahren und meist aus dem Sommer.</p>
 </details></footer>
 
+<script>
+/* earcut 2.2.4, ISC License, Copyright (c) 2016, Mapbox. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
+!function(e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define([],e):("undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:this).earcut=e()}(function(){return function r(x,i,u){function f(n,e){if(!i[n]){if(!x[n]){var t="function"==typeof require&&require;if(!e&&t)return t(n,!0);if(o)return o(n,!0);throw(e=new Error("Cannot find module '"+n+"'")).code="MODULE_NOT_FOUND",e}t=i[n]={exports:{}},x[n][0].call(t.exports,function(e){return f(x[n][1][e]||e)},t,t.exports,r,x,i,u)}return i[n].exports}for(var o="function"==typeof require&&require,e=0;e<u.length;e++)f(u[e]);return f}({1:[function(e,n,t){"use strict";function r(e,n,t){t=t||2;var r,x,i,u,f,o=n&&n.length,v=o?n[0]*t:e.length,p=s(e,0,v,t,!0),y=[];if(p&&p.next!==p.prev){if(o&&(p=function(e,n,t,r){var x,i,u,f,o=[];for(x=0,i=n.length;x<i;x++)f=n[x]*r,u=x<i-1?n[x+1]*r:e.length,(f=s(e,f,u,r,!1))===f.next&&(f.steiner=!0),o.push(function(e){var n=e,t=e;for(;(n.x<t.x||n.x===t.x&&n.y<t.y)&&(t=n),n=n.next,n!==e;);return t}(f));for(o.sort(c),x=0;x<o.length;x++)t=function(e,n){var t=function(e,n){var t,r=n,x=e.x,i=e.y,u=-1/0;do{if(i<=r.y&&i>=r.next.y&&r.next.y!==r.y){var f=r.x+(i-r.y)*(r.next.x-r.x)/(r.next.y-r.y);if(f<=x&&u<f&&(u=f,t=r.x<r.next.x?r:r.next,f===x))return t}}while(r=r.next,r!==n);if(!t)return null;var o,v=t,p=t.x,y=t.y,a=1/0;r=t;for(;x>=r.x&&r.x>=p&&x!==r.x&&D(i<y?x:u,i,p,y,i<y?u:x,i,r.x,r.y)&&(o=Math.abs(i-r.y)/(x-r.x),_(r,e)&&(o<a||o===a&&(r.x>t.x||r.x===t.x&&function(e,n){return E(e.prev,e,n.prev)<0&&E(n.next,e,e.next)<0}(t,r)))&&(t=r,a=o)),r=r.next,r!==v;);return t}(e,n);if(!t)return n;n=j(t,e);return q(n,n.next),q(t,t.next)}(o[x],t);return t}(e,n,p,t)),e.length>80*t){for(var a=r=e[0],l=x=e[1],h=t;h<v;h+=t)(i=e[h])<a&&(a=i),(u=e[h+1])<l&&(l=u),r<i&&(r=i),x<u&&(x=u);f=0!==(f=Math.max(r-a,x-l))?32767/f:0}O(p,y,t,a,l,f,0)}return y}function s(e,n,t,r,x){var i,u;if(x===0<d(e,n,t,r))for(i=n;i<t;i+=r)u=f(i,e[i],e[i+1],u);else for(i=t-r;n<=i;i-=r)u=f(i,e[i],e[i+1],u);return u&&N(u,u.next)&&(C(u),u=u.next),u}function q(e,n){if(!e)return e;n=n||e;var t,r=e;do{if(t=!1,r.steiner||!N(r,r.next)&&0!==E(r.prev,r,r.next))r=r.next;else{if(C(r),(r=n=r.prev)===r.next)break;t=!0}}while(t||r!==n);return n}function O(e,n,t,r,x,i,u){if(e){if(!u&&i){for(var f=e,o=r,v=x,p=i,y=f;0===y.z&&(y.z=k(y.x,y.y,o,v,p)),y.prevZ=y.prev,y.nextZ=y.next,(y=y.next)!==f;);y.prevZ.nextZ=null,y.prevZ=null;var a,l,h,s,c,d,Z,g,w=y,M=1;do{for(l=w,c=w=null,d=0;l;){for(d++,h=l,a=Z=0;a<M&&(Z++,h=h.nextZ);a++);for(g=M;0<Z||0<g&&h;)0!==Z&&(0===g||!h||l.z<=h.z)?(l=(s=l).nextZ,Z--):(h=(s=h).nextZ,g--),c?c.nextZ=s:w=s,s.prevZ=c,c=s;l=h}}while(c.nextZ=null,M*=2,1<d)}for(var b,m,z=e;e.prev!==e.next;)if(b=e.prev,m=e.next,i?function(e,n,t,r){var x=e.prev,i=e,u=e.next;if(0<=E(x,i,u))return;var f=x.x,o=i.x,v=u.x,p=x.y,y=i.y,a=u.y,l=f<o?f<v?f:v:o<v?o:v,h=p<y?p<a?p:a:y<a?y:a,s=o<f?v<f?f:v:v<o?o:v,c=y<p?a<p?p:a:a<y?y:a,d=k(l,h,n,t,r),Z=k(s,c,n,t,r),g=e.prevZ,w=e.nextZ;for(;g&&g.z>=d&&w&&w.z<=Z;){if(g.x>=l&&g.x<=s&&g.y>=h&&g.y<=c&&g!==x&&g!==u&&D(f,p,o,y,v,a,g.x,g.y)&&0<=E(g.prev,g,g.next))return;if(g=g.prevZ,w.x>=l&&w.x<=s&&w.y>=h&&w.y<=c&&w!==x&&w!==u&&D(f,p,o,y,v,a,w.x,w.y)&&0<=E(w.prev,w,w.next))return;w=w.nextZ}for(;g&&g.z>=d;){if(g.x>=l&&g.x<=s&&g.y>=h&&g.y<=c&&g!==x&&g!==u&&D(f,p,o,y,v,a,g.x,g.y)&&0<=E(g.prev,g,g.next))return;g=g.prevZ}for(;w&&w.z<=Z;){if(w.x>=l&&w.x<=s&&w.y>=h&&w.y<=c&&w!==x&&w!==u&&D(f,p,o,y,v,a,w.x,w.y)&&0<=E(w.prev,w,w.next))return;w=w.nextZ}return 1}(e,r,x,i):function(e){var n=e.prev,t=e,e=e.next;if(0<=E(n,t,e))return;var r=n.x,x=t.x,i=e.x,u=n.y,f=t.y,o=e.y,v=r<x?r<i?r:i:x<i?x:i,p=u<f?u<o?u:o:f<o?f:o,y=x<r?i<r?r:i:i<x?x:i,a=f<u?o<u?u:o:o<f?f:o,l=e.next;for(;l!==n;){if(l.x>=v&&l.x<=y&&l.y>=p&&l.y<=a&&D(r,u,x,f,i,o,l.x,l.y)&&0<=E(l.prev,l,l.next))return;l=l.next}return 1}(e))n.push(b.i/t|0),n.push(e.i/t|0),n.push(m.i/t|0),C(e),e=m.next,z=m.next;else if((e=m)===z){u?1===u?O(e=function(e,n,t){var r=e;do{var x=r.prev,i=r.next.next}while(!N(x,i)&&U(x,r,r.next,i)&&_(x,i)&&_(i,x)&&(n.push(x.i/t|0),n.push(r.i/t|0),n.push(i.i/t|0),C(r),C(r.next),r=e=i),r=r.next,r!==e);return q(r)}(q(e),n,t),n,t,r,x,i,2):2===u&&function(e,n,t,r,x,i){var u=e;do{for(var f,o=u.next.next;o!==u.prev;){if(u.i!==o.i&&function(e,n){return e.next.i!==n.i&&e.prev.i!==n.i&&!function(e,n){var t=e;do{if(t.i!==e.i&&t.next.i!==e.i&&t.i!==n.i&&t.next.i!==n.i&&U(t,t.next,e,n))return 1}while(t=t.next,t!==e);return}(e,n)&&(_(e,n)&&_(n,e)&&function(e,n){var t=e,r=!1,x=(e.x+n.x)/2,i=(e.y+n.y)/2;for(;t.y>i!=t.next.y>i&&t.next.y!==t.y&&x<(t.next.x-t.x)*(i-t.y)/(t.next.y-t.y)+t.x&&(r=!r),t=t.next,t!==e;);return r}(e,n)&&(E(e.prev,e,n.prev)||E(e,n.prev,n))||N(e,n)&&0<E(e.prev,e,e.next)&&0<E(n.prev,n,n.next))}(u,o))return f=j(u,o),u=q(u,u.next),f=q(f,f.next),O(u,n,t,r,x,i,0),O(f,n,t,r,x,i,0);o=o.next}}while(u=u.next,u!==e)}(e,n,t,r,x,i):O(q(e),n,t,r,x,i,1);break}}}function c(e,n){return e.x-n.x}function k(e,n,t,r,x){return(e=1431655765&((e=858993459&((e=252645135&((e=16711935&((e=(e-t)*x|0)|e<<8))|e<<4))|e<<2))|e<<1))|(n=1431655765&((n=858993459&((n=252645135&((n=16711935&((n=(n-r)*x|0)|n<<8))|n<<4))|n<<2))|n<<1))<<1}function D(e,n,t,r,x,i,u,f){return(e-u)*(i-f)<=(x-u)*(n-f)&&(t-u)*(n-f)<=(e-u)*(r-f)&&(x-u)*(r-f)<=(t-u)*(i-f)}function E(e,n,t){return(n.y-e.y)*(t.x-n.x)-(n.x-e.x)*(t.y-n.y)}function N(e,n){return e.x===n.x&&e.y===n.y}function U(e,n,t,r){var x=v(E(e,n,t)),i=v(E(e,n,r)),u=v(E(t,r,e)),f=v(E(t,r,n));return x!==i&&u!==f||(0===x&&o(e,t,n)||(0===i&&o(e,r,n)||(0===u&&o(t,e,r)||!(0!==f||!o(t,n,r)))))}function o(e,n,t){return n.x<=Math.max(e.x,t.x)&&n.x>=Math.min(e.x,t.x)&&n.y<=Math.max(e.y,t.y)&&n.y>=Math.min(e.y,t.y)}function v(e){return 0<e?1:e<0?-1:0}function _(e,n){return E(e.prev,e,e.next)<0?0<=E(e,n,e.next)&&0<=E(e,e.prev,n):E(e,n,e.prev)<0||E(e,e.next,n)<0}function j(e,n){var t=new u(e.i,e.x,e.y),r=new u(n.i,n.x,n.y),x=e.next,i=n.prev;return(e.next=n).prev=e,(t.next=x).prev=t,(r.next=t).prev=r,(i.next=r).prev=i,r}function f(e,n,t,r){e=new u(e,n,t);return r?(e.next=r.next,(e.prev=r).next.prev=e,r.next=e):(e.prev=e).next=e,e}function C(e){e.next.prev=e.prev,e.prev.next=e.next,e.prevZ&&(e.prevZ.nextZ=e.nextZ),e.nextZ&&(e.nextZ.prevZ=e.prevZ)}function u(e,n,t){this.i=e,this.x=n,this.y=t,this.prev=null,this.next=null,this.z=0,this.prevZ=null,this.nextZ=null,this.steiner=!1}function d(e,n,t,r){for(var x=0,i=n,u=t-r;i<t;i+=r)x+=(e[u]-e[i])*(e[i+1]+e[u+1]),u=i;return x}n.exports=r,(n.exports.default=r).deviation=function(e,n,t,r){var x=n&&n.length,i=x?n[0]*t:e.length,u=Math.abs(d(e,0,i,t));if(x)for(var f=0,o=n.length;f<o;f++){var v=n[f]*t,p=f<o-1?n[f+1]*t:e.length;u-=Math.abs(d(e,v,p,t))}for(var y=0,f=0;f<r.length;f+=3){var a=r[f]*t,l=r[f+1]*t,h=r[f+2]*t;y+=Math.abs((e[a]-e[h])*(e[1+l]-e[1+a])-(e[a]-e[l])*(e[1+h]-e[1+a]))}return 0===u&&0===y?0:Math.abs((y-u)/u)},r.flatten=function(e){for(var n=e[0][0].length,t={vertices:[],holes:[],dimensions:n},r=0,x=0;x<e.length;x++){for(var i=0;i<e[x].length;i++)for(var u=0;u<n;u++)t.vertices.push(e[x][i][u]);0<x&&(r+=e[x-1].length,t.holes.push(r))}return t}},{}]},{},[1])(1)});
+</script>
 <script>
 'use strict';
 /* ====================== Gelände: Höhen und Sonnenlicht (aus Gratlicht) ====================== */
@@ -417,14 +454,15 @@ const pause=()=>new Promise(r=>setTimeout(r));
 const TILE_URL='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/', PEAK_URL='https://raw.githubusercontent.com/Dazix/caelis-landmarks/v1/tiles/';
 const REGION={latMin:47,latMax:48,lonMin:11,lonMax:12}, inRegion=(a,b)=>a>=REGION.latMin&&a<=REGION.latMax&&b>=REGION.lonMin&&b<=REGION.lonMax;
 const PRESETS=[['Garmisch',47.4835,11.0790,'Alpspitze'],['Tegernsee',47.7120,11.7570],['Seefeld in Tirol',47.3297,11.1870],['Pertisau am Achensee',47.4389,11.7010],['Patscherkofel',47.2089,11.4619]];
-// Angaben von DJI: Bildwinkel über die Diagonale, Blende, Neigung in Grad, größter Wind in m/s, Hochformat mit gedrehter Kamera
+// Angaben von DJI: Bildwinkel über die Diagonale, Blende, Neigung in Grad, größter Wind in m/s, Hochformat mit gedrehter Kamera,
+// Schwebezeit in Minuten (Mini 5 Pro geschätzt), Steigen und Sinken im Normalmodus und Höchsttempo in m/s
 const MODELS={
-  air2:{name:'Mavic Air 2',fov:84,f:2.8,lo:-90,hi:24,wind:10.5,tall:false},
-  mini3:{name:'Mini 3 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true},
-  mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true},
-  mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,wind:12,tall:true}};
+  air2:{name:'Mavic Air 2',fov:84,f:2.8,lo:-90,hi:24,wind:10.5,tall:false,hover:33,up:4,down:3,fast:19},
+  mini3:{name:'Mini 3 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true,hover:30,up:3,down:3,fast:16},
+  mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true,hover:30,up:5,down:5,fast:16},
+  mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,wind:12,tall:true,hover:31,up:5,down:5,fast:18}};
 const KEY='gratflug-v1';
-let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',shade:true,tab:'Map',fog:'auto',fogH:1200}, TABS=['Map','Cam','Light','Wx'];
+let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',houses:true,shade:true,tab:'Map',fog:'auto',fogH:1200}, TABS=['Map','Cam','Light','Wx','List'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const E=createEngine();
 let ORD=[], world=null, ready=false;       // ORD: Höhenstufen, feinste zuerst; world: Geländekacheln aus dem Netz erreichbar
@@ -580,28 +618,46 @@ vec3 tone(vec3 c){c=1.-exp(-c*uExp);return pow(c,vec3(1./2.2));}
 const VS=`#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aG;
-uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; layout(location=2) in vec2 aM; out vec3 vP; out vec2 vG,vL,vM; out float vZ;
-void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vG=aG;vM=aM;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
+uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; layout(location=2) in vec2 aM; out vec3 vP,vW; out vec2 vG,vL,vM; out float vZ;
+void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vW=aP;vG=aG;vM=aM;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
  int r=gl_VertexID%${NR},a=gl_VertexID/${NR};vL=vec2((float(r)*.5+.5)/${LR}.,(float(a)*.5+.5)/${LA}.);
  float w=dot(p,uF);gl_Position=vec4(dot(p,uR)/uT.x,dot(p,uU)/uT.y,(w*150001.-300000.)/149999.,w);}`;
-const FS=COMMON+`precision highp sampler2DArray;
-in vec3 vP; in vec2 vG,vL,vM; in float vZ; out vec4 o; uniform sampler2D uLight; uniform sampler2DArray uTex; uniform vec3 uS[${SKN}]; uniform float uOn[${SKN}],uMode; uniform vec2 uOff; uniform float uSnow,uTree,uVis,uEye,uFog;
+// für Gelände und Häuser gemeinsam: Zufallsmuster, Luftbild, Schatten der Häuser, Dunst und Nebel
+const SHARED=`precision highp sampler2DArray; precision highp sampler2DShadow;
+in vec3 vP,vW; in vec2 vL,vM; in float vZ; out vec4 o; uniform sampler2D uLight; uniform sampler2DArray uTex; uniform sampler2DShadow uShade; uniform vec4 uA,uB,uC; uniform float uCast; uniform vec3 uS[${SKN}]; uniform float uOn[${SKN}],uMode; uniform vec2 uOff; uniform float uSnow,uTree,uVis,uEye,uFog;
+float sunny(vec3 p){                               // 1 in der Sonne, 0 im Schatten eines Hauses
+ if(uCast<.5) return 1.;vec4 q=vec4(p,1.);vec3 s=vec3(dot(q,uA),dot(q,uB),dot(q,uC))*.5+.5;s.z-=.00008;vec2 e=min(s.xy,1.-s.xy);float k=smoothstep(0.,.05,min(e.x,e.y));if(k<=0.||s.z>1.) return 1.;
+ float t=.6/2048.,r=0.;r+=texture(uShade,s+vec3(-t,-t,0.));r+=texture(uShade,s+vec3(t,-t,0.));r+=texture(uShade,s+vec3(-t,t,0.));r+=texture(uShade,s+vec3(t,t,0.));return mix(1.,r*.25,k);}
 uint hs(uvec2 q){q=1103515245U*((q>>1U)^q.yx);uint n=1103515245U*(q.x^(q.y>>3U));return n^(n>>16U);}
 float rnd(ivec2 i){return float(hs(uvec2(i+ivec2(1048576)))&65535U)/65535.;}
 float ns(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+ivec2(1,0)),f.x),mix(rnd(i+ivec2(0,1)),rnd(i+ivec2(1,1)),f.x),f.y);}
 float wave(vec2 p){return .5*ns(p/820.)+.3*ns(p/300.)+.2*ns(p/110.);}
-vec4 skin(){                                      // feinste vorhandene Bildstufe, Lücken füllt die nächstgröbere
+vec4 skin(int low){                               // feinste vorhandene Bildstufe, Lücken füllt die nächstgröbere bis zur Stufe low
  vec2 gx=dFdx(vM),gy=dFdy(vM);vec4 A=vec4(0.);
- for(int i=${SKN-1};i>=0;i--){if(uOn[i]<.5) continue;vec2 t=vM*uS[i].z+uS[i].xy;float e=min(min(t.x,1.-t.x),min(t.y,1.-t.y));if(e<=0.) continue;
+ for(int i=${SKN-1};i>=low;i--){if(uOn[i]<.5) continue;vec2 t=vM*uS[i].z+uS[i].xy;float e=min(min(t.x,1.-t.x),min(t.y,1.-t.y));if(e<=0.) continue;
   A+=(1.-A.a)*smoothstep(0.,.05,e)*textureGrad(uTex,vec3(t,float(i)),gx*uS[i].z,gy*uS[i].z);if(A.a>.99) break;}
  return A;}
+vec3 air(vec3 lit,float d,vec3 dir,float z){      // Dunst mit der Entfernung und Blick von oben auf die Nebeldecke
+ vec3 hz=sky(normalize(vec3(dir.xy,max(dir.z,.01))));
+ float fog=1.-exp(-d/uVis*(1.5-.5*smoothstep(500.,1500.,z)));
+ vec3 C=mix(lit,hz,fog);
+ if(uIn>.5) C=mix(C,uAmb*1.05+uSunCol*.1,1.-exp(-d/90.));
+ else if(uFog>0.&&z<uFog+90.){
+  float D=uEye-uFog,K=${CURV.toExponential(6)}*dot(dir.xy,dir.xy),q2=dir.z*dir.z-4.*K*D,t=d;if(dir.z<0.&&q2>0.) t=min(d,2.*D/(sqrt(q2)-dir.z));
+  vec2 w=dir.xy*t+uOff;float far=exp(-t/14000.),n0=mix(.5,wave(w),far),cov=smoothstep(-25.,45.,uFog+(n0-.5)*130.-z);
+  if(cov>0.){float sl=(mix(.5,wave(w+normalize(uSun.xy+1e-4)*70.),far)-n0);
+   vec3 F=vec3(.84,.87,.92)*(uAmb*(1.3+(n0-.5)*1.1)+uSunCol*(.17+.55*max(uSun.z,0.))*clamp(1.-sl*8.,.2,2.2));
+   C=mix(C,mix(F,hz,1.-exp(-t/uVis)),cov);}}
+ return C;}
+`;
+const FS=COMMON+SHARED+`in vec2 vG;
 void main(){
  float d=length(vP);vec3 dir=vP/d;vec2 q=vP.xy+uOff;float px=d*.0016/max(.06,abs(dir.z)+.12);
  vec3 n=normalize(vec3(-vG,1.));float slope=1.-n.z;
  float f1=1.-smoothstep(3.,14.,px),f2=1.-smoothstep(12.,60.,px),f3=1.-smoothstep(90.,500.,px);
  float a=ns(q/9.),b=ns(q/42.),c=ns(q/260.),e=ns(q/900.);
  a=mix(.5,a,f1);b=mix(.5,b,f2);c=mix(.5,c,f3);
- vec4 K=uMode>.5?skin():vec4(0.);
+ vec4 K=uMode>.5?skin(0):vec4(0.);
  n=normalize(n+vec3((a-.5)*.5*f1,(b-.5)*.35*f2,0.)*(1.-.85*K.a));
  float line=uTree+(e-.5)*260.+(c-.5)*160.;
  float wood=smoothstep(.42,.56,c*.55+e*.3+smoothstep(.03,.22,slope)*.42)*(1.-smoothstep(line-60.,line+60.,vZ))*(1.-smoothstep(.36,.5,slope));
@@ -623,22 +679,31 @@ void main(){
    col=mix(col,mix(t*.4,vec3(.8,.85,.93),s2),K.a);fill+=1.3*K.a*(1.-s2);
   }else{col=mix(col,t*.42,K.a);fill+=.9*K.a;}
  }
- vec2 lp=vec2(.6/${LR}.,.6/${LA}.);float L=.25*(texture(uLight,vL+lp).r+texture(uLight,vL-lp).r+texture(uLight,vL+vec2(lp.x,-lp.y)).r+texture(uLight,vL+vec2(-lp.x,lp.y)).r);
+ vec2 lp=vec2(.6/${LR}.,.6/${LA}.);float L=.25*(texture(uLight,vL+lp).r+texture(uLight,vL-lp).r+texture(uLight,vL+vec2(lp.x,-lp.y)).r+texture(uLight,vL+vec2(-lp.x,lp.y)).r)*sunny(vW+vec3(0.,0.,.4));
  vec3 lit=col*(uSunCol*max(dot(n,uSun),0.)*L+uAmb*(.45+.55*n.z)*fill);
  if(water>.01){                                    // Seen spiegeln den Himmel
   vec2 rp=vec2(ns(q/2.3)-.5,ns(q/2.9+40.)-.5)*.05*(1.-smoothstep(1.,6.,px));vec3 wn=normalize(vec3(rp,1.)),rd=reflect(dir,wn);rd.z=abs(rd.z);
   lit=mix(lit,sky(rd),water*(.03+.9*pow(1.-clamp(-dot(dir,wn),0.,1.),5.)));}
- vec3 hz=sky(normalize(vec3(dir.xy,max(dir.z,.01))));
- float fog=1.-exp(-d/uVis*(1.5-.5*smoothstep(500.,1500.,vZ)));
- vec3 C=mix(lit,hz,fog);
- if(uIn>.5) C=mix(C,uAmb*1.05+uSunCol*.1,1.-exp(-d/90.));
- else if(uFog>0.&&vZ<uFog+90.){                    // Blick von oben auf die Nebeldecke
-  float D=uEye-uFog,K=${CURV.toExponential(6)}*dot(dir.xy,dir.xy),q2=dir.z*dir.z-4.*K*D,t=d;if(dir.z<0.&&q2>0.) t=min(d,2.*D/(sqrt(q2)-dir.z));
-  vec2 w=dir.xy*t+uOff;float far=exp(-t/14000.),n0=mix(.5,wave(w),far),cov=smoothstep(-25.,45.,uFog+(n0-.5)*130.-vZ);
-  if(cov>0.){float sl=(mix(.5,wave(w+normalize(uSun.xy+1e-4)*70.),far)-n0);
-   vec3 F=vec3(.84,.87,.92)*(uAmb*(1.3+(n0-.5)*1.1)+uSunCol*(.17+.55*max(uSun.z,0.))*clamp(1.-sl*8.,.2,2.2));
-   C=mix(C,mix(F,hz,1.-exp(-t/uVis)),cov);}}
- o=vec4(tone(C),1.);}`;
+ o=vec4(tone(air(lit,d,dir,vZ)),1.);}`;
+// Häuser: Wände in Putzfarben, Dächer mit dem Luftbild
+const VS3=`#version 300 es
+precision highp float; precision highp int;
+layout(location=0) in vec3 aP; layout(location=1) in vec2 aM; layout(location=2) in vec2 aL; layout(location=3) in vec4 aN; layout(location=4) in vec4 aC;
+uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vP,vW,vN; out vec2 vL,vM; out vec4 vC; out float vZ,vK;
+void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vW=aP;vM=aM;vL=aL;vN=aN.xyz;vK=aN.w;vC=aC;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
+ float w=dot(p,uF);gl_Position=vec4(dot(p,uR)/uT.x,dot(p,uU)/uT.y,(w*150001.-300000.)/149999.,w);}`;
+const FS3=COMMON+SHARED+`in vec3 vN; in vec4 vC; in float vK;
+void main(){
+ float d=length(vP);vec3 dir=vP/d,n=normalize(vN),col=pow(vC.rgb,vec3(2.2));vec4 K=skin(6);      // Dächer nur aus scharfen Bildern, sonst Ziegelfarben
+ if(vK>.5){if(uMode>.5&&uMode<1.5&&K.a>.01) col=mix(col,pow(K.rgb/K.a,vec3(2.2))*.5,K.a);else if(uMode>1.5) col=vec3(.5,.48,.46);
+  col=mix(col,vec3(.8,.85,.93),.85*smoothstep(uSnow-60.,uSnow+260.,vZ));}
+ float L=texture(uLight,vL).r*sunny(vW+n*1.7);
+ vec3 lit=col*(uSunCol*max(dot(n,uSun),0.)*L+uAmb*(1.02+.75*n.z))*mix(.6,1.,vC.a);
+ o=vec4(tone(air(lit,d,dir,vZ)),1.);}`;
+const VS4=`#version 300 es
+precision highp float; layout(location=0) in vec3 aP; uniform vec4 uA,uB,uC; void main(){vec4 q=vec4(aP,1.);gl_Position=vec4(dot(q,uA),dot(q,uB),dot(q,uC),1.);}`;
+const FS4=`#version 300 es
+precision mediump float; void main(){}`;
 const VS2=`#version 300 es
 precision highp float; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vD;
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=uF+uR*p.x*uT.x+uU*p.y*uT.y;gl_Position=vec4(p,.99999,1.);}`;
@@ -646,8 +711,8 @@ const FS2=COMMON+`in vec3 vD; out vec4 o; void main(){vec3 d=normalize(vD);vec3 
 function initGL(){
   gl=glC.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}); if(!gl) return false;
   const prog=(v,f)=>{const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);} gl.linkProgram(p);
-    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn','uTex','uS','uOn','uMode']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
-  P={land:prog(VS,FS),sky:prog(VS2,FS2),vao:gl.createVertexArray(),empty:gl.createVertexArray(),pos:gl.createBuffer(),tex:gl.createTexture()};
+    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn','uTex','uS','uOn','uMode','uShade','uA','uB','uC','uCast']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
+  P={land:prog(VS,FS),sky:prog(VS2,FS2),house:prog(VS3,FS3),cast:prog(VS4,FS4),vao:gl.createVertexArray(),empty:gl.createVertexArray(),pos:gl.createBuffer(),tex:gl.createTexture()};
   gl.bindVertexArray(P.vao); gl.bindBuffer(gl.ARRAY_BUFFER,P.pos);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,28,20);
   const idx=new Uint32Array(NA*(NR-1)*6); let k=0;
@@ -656,8 +721,8 @@ function initGL(){
   gl.bindTexture(gl.TEXTURE_2D,P.tex); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.enable(gl.DEPTH_TEST); return true;
 }
-glC.addEventListener('webglcontextlost',e=>{e.preventDefault();meshOk=false;skin.id++;skin.tex=null;skin.layers.fill(null);});
-glC.addEventListener('webglcontextrestored',()=>{try{if(initGL()) buildMesh();}catch(e){}});
+glC.addEventListener('webglcontextlost',e=>{e.preventDefault();meshOk=false;house={id:house.id+1,n:0,count:0,at:null,near:[],busy:false};sunMap=null;skin.id++;skin.tex=null;skin.layers.fill(null);});
+glC.addEventListener('webglcontextrestored',()=>{try{if(initGL()){buildMesh();loadHouses();}}catch(e){}});
 
 let meshId=0, meshAt=null;
 async function buildMesh(){                 // neu, sobald die Drohne woanders steht
@@ -780,12 +845,106 @@ async function loadSkin(){
 }
 function skinUniforms(u){
   const on=new Float32Array(SKN), s=new Float32Array(SKN*3), m=surfMode(); if(m!=='land'&&skin.tex&&meshAt) skin.layers.forEach((L,i)=>{if(!L) return; const n=2**L.z; on[i]=1; s.set([(E.mercU(meshAt.lon)*n-L.x0)/4,(E.mercV(meshAt.lat)*n-L.y0)/4,n/4],i*3);});
-  gl.uniform1fv(u.uOn,on); gl.uniform3fv(u.uS,s); gl.uniform1f(u.uMode,m==='img'?1:m==='map'?2:0); gl.uniform1i(u.uLight,0); gl.uniform1i(u.uTex,1); if(skin.tex){skinReady(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY,skin.tex); gl.activeTexture(gl.TEXTURE0);}
+  gl.uniform1fv(u.uOn,on); gl.uniform3fv(u.uS,s); gl.uniform1f(u.uMode,m==='img'?1:m==='map'?2:0); gl.uniform1i(u.uLight,0); gl.uniform1i(u.uTex,1); gl.uniform1i(u.uShade,2); if(skin.tex){skinReady(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY,skin.tex); gl.activeTexture(gl.TEXTURE0);}
 }
-const creditOf=(ids,to)=>{const out=[]; [...PHOTO,SPACE,ROAD].filter(s=>ids.has(s.id)).forEach((s,i)=>{if(i) out.push(', '); for(const [t,h] of s.by){if(!h){out.push(t);continue;} const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';out.push(a);}}); to.replaceChildren(...out);};
+const creditOf=(ids,to)=>{const out=[]; [...PHOTO,SPACE,ROAD,TOWN].filter(s=>ids.has(s.id)).forEach((s,i)=>{if(i) out.push(', '); for(const [t,h] of s.by){if(!h){out.push(t);continue;} const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';out.push(a);}}); to.replaceChildren(...out);};
 function renderCredit(){
-  const m=surfMode(), c=$('credit'); c.hidden=m==='land'; if(m==='land') return;
-  c.firstElementChild.textContent=skin.busy?(m==='img'?'Luftbild lädt …':'Karte lädt …'):skin.fail?(m==='img'?'Luftbild nicht erreichbar':'Karte nicht erreichbar'):'© Quellen'; creditOf(skin.by,c.lastElementChild);
+  const m=surfMode(), c=$('credit'), ids=new Set(m==='land'?[]:skin.by); if(house.n) ids.add('osmhaus'); c.hidden=m==='land'&&!house.n; if(c.hidden) return;
+  c.firstElementChild.textContent=skin.busy?(m==='img'?'Luftbild lädt …':'Karte lädt …'):skin.fail?(m==='img'?'Luftbild nicht erreichbar':'Karte nicht erreichbar'):'© Quellen'; creditOf(ids,c.lastElementChild);
+}
+
+/* ====================== Häuser in 3D: Grundrisse aus OpenStreetMap über OpenFreeMap ====================== */
+const TOWN={id:'osmhaus',by:[['OpenFreeMap','https://openfreemap.org/'],[' '],['© OpenMapTiles','https://www.openmaptiles.org/'],[' Data from '],['OpenStreetMap','https://www.openstreetmap.org/copyright']]};
+const TOWN_R=1800, TOWN_KEY='gratflug-haeuser', townTiles=new Map(); let house={id:0,n:0,count:0,at:null,near:[],busy:false}, townUrl=null, sunMap=null;
+function readTown(buf,X,Y){                 // Ebene „building“ einer Vektorkachel (Zoom 14): Grundrisse mit Höhe
+  const d=new Uint8Array(buf), v=new DataView(buf), dec=new TextDecoder(), out=[]; let o=0;
+  const num=()=>{let r=0,m=1,b;do{if(o>=d.length) throw new Error('Kachel');b=d[o++];r+=(b&127)*m;m*=128;}while(b>127);return r;}, zig=n=>n%2?-(n+1)/2:n/2;
+  const each=(end,f)=>{while(o<end){const k=num(),t=k&7,n=Math.floor(k/8); if(t===0) f(n,num());else if(t===2){const l=num(),s=o;f(n,s,s+l);o=s+l;}else if(t===5){f(n,o);o+=4;}else if(t===1){f(n,o);o+=8;}else throw new Error('Kachel');}};
+  each(d.length,(k,a,b)=>{
+    if(k!==3||b===undefined) return; let name='',ext=4096; const feats=[],keys=[],vals=[];
+    o=a; each(b,(n,p,q)=>{if(n===1) name=dec.decode(d.subarray(p,q));else if(n===2) feats.push([p,q]);else if(n===3) keys.push(dec.decode(d.subarray(p,q)));else if(n===5) ext=p;
+      else if(n===4){let x=null;o=p;each(q,(i,r,e)=>{x=i===1?dec.decode(d.subarray(r,e)):i===2?v.getFloat32(r,true):i===3?v.getFloat64(r,true):i===6?zig(r):i===7?!!r:r;});vals.push(x);}});
+    if(name!=='building') return; const S0=1/(ext*16384), U=X/16384, V=Y/16384;
+    for(const [p,q] of feats){
+      const tag={}, g=[]; let type=0; o=p; each(q,(n,r,e)=>{if(n===3) type=r;else if(n===2){o=r;while(o<e){const k=num();tag[keys[k]]=vals[num()];}}else if(n===4){o=r;while(o<e) g.push(num());}}); if(type!==3||tag.hide_3d) continue;
+      const rings=[]; let x=0,y=0,cur=null; for(let i=0;i<g.length;){const c=g[i++],op=c&7; for(let n=c>>3;n>0;n--){if(op===7) break; x+=zig(g[i++]);y+=zig(g[i++]); if(op===1) rings.push(cur=[]); if(cur) cur.push([x,y]);}}
+      let poly=null; for(const r of rings){let A=0;for(let i=0,j=r.length-1;i<r.length;j=i++) A+=r[j][0]*r[i][1]-r[i][0]*r[j][1]; if(r.length<3||!A) continue; const ring=r.map(t=>[U+t[0]*S0,V+t[1]*S0]); if(A>0) out.push(poly={rings:[ring],h:+tag.render_height||5,min:+tag.render_min_height||0,col:/^#[0-9a-f]{6}$/i.test(tag.colour||'')?tag.colour:''});else if(poly) poly.rings.push(ring);}
+    }
+  });
+  return out;
+}
+function townBase(){                        // Adresse der aktuellen Kacheln, sie ändert sich jede Woche
+  return townUrl=townUrl||(async()=>{
+    try{const j=JSON.parse(new TextDecoder().decode(await fetchBuf('https://tiles.openfreemap.org/planet',12000))), u=j.tiles&&j.tiles[0]; if(!/^https:\/\/tiles\.openfreemap\.org\/[^?#]*\{z\}\/\{x\}\/\{y\}/.test(u)) throw new Error('Adresse'); try{localStorage.setItem(TOWN_KEY,u);}catch(e){} return u;}
+    catch(e){townUrl=null; let u=null; try{u=localStorage.getItem(TOWN_KEY);}catch(_){} if(u) return u; throw e;}})();
+}
+function townTile(x,y){
+  const k=x+'/'+y; let p=townTiles.get(k); if(p) return p;
+  p=(async()=>{const r=await fetch((await townBase()).replace('{z}',14).replace('{x}',x).replace('{y}',y)); if(r.status===204||r.status===404) return []; if(!r.ok) throw new Error('HTTP '+r.status); return readTown(await r.arrayBuffer(),x,y);})();
+  p.catch(()=>townTiles.delete(k)); if(townTiles.size>30) townTiles.delete(townTiles.keys().next().value); townTiles.set(k,p); return p;
+}
+const PLASTER=[[236,229,214],[226,214,192],[240,236,228],[214,205,190],[229,219,205],[205,196,184]], TILES=[[142,82,62],[122,74,60],[104,84,76],[150,96,72],[96,92,92]];
+// Form eines Hauses: Satteldach über der längeren Achse, wenn der Grundriss schmal genug ist, sonst flach
+function shapeOf(P){                        // P: [x,y] in Metern, erster Ring außen; liefert Dachform und geschätzte Höhe
+  const r=P.rings[0]; let A=0; for(let i=0,j=r.length-1;i<r.length;j=i++) A+=r[j][0]*r[i][1]-r[i][0]*r[j][1]; A=Math.abs(A/2);
+  let best=null; for(let i=0;i<Math.min(r.length,16);i++){const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]); if(l<2) continue; const ex=(b[0]-a[0])/l,ey=(b[1]-a[1])/l; let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9; for(const q of r){const u=q[0]*ex+q[1]*ey,w=q[1]*ex-q[0]*ey;if(u<u0)u0=u;if(u>u1)u1=u;if(w<v0)v0=w;if(w>v1)v1=w;} const S=(u1-u0)*(v1-v0); if(!best||S<best.S) best={S,ex,ey,u0,u1,v0,v1};}
+  const guess=P.h<=5&&!P.min, wob=.9+.2*P.rnd; let h=P.h; if(guess) h=(A<45?2.8:A<90?6.5:A<260?9.5:A<700?11:8)*wob;       // 5 m steht in den Daten auch dort, wo niemand eine Höhe eingetragen hat
+  if(!best||P.rings.length>1||P.min||A<45||h<5||A/best.S<.62) return {h,gable:null};
+  let {ex,ey,u0,u1,v0,v1}=best; if(v1-v0>u1-u0){[ex,ey]=[-ey,ex];[u0,u1,v0,v1]=[v0,v1,-u1,-u0];} const w=v1-v0; if(w>17||w<3.5) return {h,gable:null};
+  const rise=Math.min(w*.42,h*.48); return {h,gable:{nx:-ey,ny:ex,c:(v0+v1)/2,half:w/2,rise}};
+}
+async function loadHouses(){                // Häuser im Umkreis von 1,8 km holen und als Netz bauen
+  const id=++house.id, D={...S.drone}, done=o=>{if(gl&&house.vao){gl.deleteVertexArray(house.vao);gl.deleteBuffer(house.vb);gl.deleteBuffer(house.ib);} house={id,n:0,count:0,at:null,near:[],busy:false,...o};sunMap&&(sunMap.key='');renderCredit();renderHouses();renderFacts();requestDraw();};
+  if(!world||!S.houses){if(house.n||house.busy) done({}); else renderHouses(); return;}
+  if(house.at&&house.at.lat===D.lat&&house.at.lon===D.lon&&(house.count||!gl)&&!house.fail) return;
+  house.busy=true; house.fail=false; renderHouses(); const u0=E.mercU(D.lon), v0=E.mercV(D.lat), c0=CIRC*Math.cos(D.lat*D2R), k=TOWN_R/c0, n=16384, jobs=[]; let bad=0; const got=[];
+  for(let y=Math.floor((v0-k)*n);y<=Math.floor((v0+k)*n);y++) for(let x=Math.floor((u0-k)*n);x<=Math.floor((u0+k)*n);x++){const du=clamp(u0,x/n,(x+1)/n)-u0,dv=clamp(v0,y/n,(y+1)/n)-v0; if(Math.hypot(du,dv)<=k) jobs.push([Math.hypot(du,dv),((x%n)+n)%n,y]);}
+  jobs.sort((a,b)=>a[0]-b[0]); const all=jobs.length; await Promise.all(Array.from({length:4},async()=>{while(jobs.length&&id===house.id){const [o,x,y]=jobs.shift();try{got.push([o,await townTile(x,y)]);}catch(e){bad++;}}})); if(id!==house.id) return;
+  if(bad===all){done({fail:true,at:D});return;} got.sort((a,b)=>a[0]-b[0]);
+  let cap=60000, fv=new Float32Array(cap*8), iv=new Uint32Array(cap*2), bv=new Uint8Array(fv.buffer), sv=new Int8Array(fv.buffer), wv=new Uint16Array(fv.buffer), nv=0, ni=0, count=0, t=performance.now(); const near=[], tan0=Math.tan(D.lat*D2R)/(2*RE);
+  const room=(a,b)=>{if(nv+a>cap){cap=Math.max(cap*2,nv+a);const q=new Float32Array(cap*8);q.set(fv);fv=q;bv=new Uint8Array(fv.buffer);sv=new Int8Array(fv.buffer);wv=new Uint16Array(fv.buffer);} if(ni+b>iv.length){const q=new Uint32Array(Math.max(iv.length*2,ni+b));q.set(iv);iv=q;}};
+  outer: for(const [,list] of got) for(const p of list){
+    if(performance.now()-t>12){await pause(); if(id!==house.id) return; t=performance.now();}
+    let a=1e9,b=-1e9,c=1e9,e=-1e9; for(const q of p.rings[0]){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>e)e=q[1];}
+    const cu=(a+b)/2, cv=(c+e)/2, sx=CIRC/Math.cosh(Math.PI*(1-2*cv)), sy=CIRC/Math.cosh(Math.PI*(1-(v0+cv))), cx=(cu-u0)*sx, cy=(v0-cv)*sy, far=Math.hypot(cx,cy); if(far>TOWN_R) continue;
+    const s2=CIRC/Math.cosh(Math.PI*(1-2*cv)), lift=cx*cx*tan0, XY=q=>[cx+(q[0]-cu)*sx,cy+lift-(q[1]-cv)*s2], P={h:Math.min(p.h,400),min:p.min,rnd:Math.abs(Math.sin(cu*9e6+cv*7e6)*43758.5)%1,rings:p.rings.map(r=>r.map(XY))};
+    if(far>1000&&(b-a)*sx*(e-c)*s2<40) continue;
+    const {h,gable:G}=shapeOf(P); let low=1e9,sum=0; for(const q of p.rings[0]){const g=groundUV(q[0],q[1]),z=g===g?g:0;sum+=z;if(z<low)low=z;} const base=sum/p.rings[0].length, bend=far*far*CURV, bot=(p.min?base+p.min:low-1.5)-bend, top=base+h-bend, eave=G?top-G.rise:top;
+    if(far<90) near.push({ring:P.rings[0],top:base+h});
+    // Farbe, Licht am Standort
+    const w=PLASTER[Math.floor(P.rnd*PLASTER.length)], rf=G?TILES[Math.floor(P.rnd*997)%TILES.length]:[150,146,140], tint=p.col?[1,3,5].map(i=>parseInt(p.col.slice(i,i+2),16)):w; let lo=0,hi=NR-1; while(hi-lo>1){const m=(lo+hi)>>1;if(RINGS[m]<=far) lo=m;else hi=m;}
+    const lr=Math.round((((lo+(far-RINGS[lo])/(RINGS[hi]-RINGS[lo]))*.5+.5)/LR)*65535), la=Math.round(((norm360(Math.atan2(cx,cy)/D2R)/360*NA*.5+.5)/LA)*65535);
+    const put=(x,y,z,nx,ny,nz,kind,rgb,ao)=>{const f=nv*8,g=nv*32;fv[f]=x;fv[f+1]=y;fv[f+2]=z;fv[f+3]=(x-cx)/sx+cu-u0;fv[f+4]=cv-(y-cy-lift)/s2-v0;wv[f*2+10]=lr;wv[f*2+11]=la;sv[g+24]=nx*127;sv[g+25]=ny*127;sv[g+26]=nz*127;sv[g+27]=kind*127;bv[g+28]=rgb[0];bv[g+29]=rgb[1];bv[g+30]=rgb[2];bv[g+31]=ao*255;return nv++;};
+    const side=q=>G?(q[0]*G.nx+q[1]*G.ny-G.c)/G.half:0, roofZ=q=>G?eave+G.rise*(1-Math.min(1,Math.abs(side(q)))):top;
+    const rings=P.rings.map((r,ri)=>{let A=0;for(let i=0,j=r.length-1;i<r.length;j=i++) A+=r[j][0]*r[i][1]-r[i][0]*r[j][1]; const q=(A>0)===(ri===0)?r:r.slice().reverse(); if(!G) return q; const o=[]; q.forEach((p1,i)=>{const p2=q[(i+1)%q.length],s1=side(p1),s3=side(p2);o.push(p1);if(s1*s3<0&&Math.abs(s1)>.02&&Math.abs(s3)>.02){const f=s1/(s1-s3);o.push([p1[0]+(p2[0]-p1[0])*f,p1[1]+(p2[1]-p1[1])*f]);}});return o;});
+    for(const r of rings){room(r.length*4,r.length*6); for(let i=0;i<r.length;i++){const p1=r[i],p2=r[(i+1)%r.length],dx=p2[0]-p1[0],dy=p2[1]-p1[1],l=Math.hypot(dx,dy); if(l<.05) continue; const nx=dy/l,ny=-dx/l,q=put(p1[0],p1[1],bot,nx,ny,0,0,tint,0); put(p2[0],p2[1],bot,nx,ny,0,0,tint,0);put(p2[0],p2[1],roofZ(p2),nx,ny,0,0,tint,1);put(p1[0],p1[1],roofZ(p1),nx,ny,0,0,tint,1); iv[ni++]=q;iv[ni++]=q+1;iv[ni++]=q+2;iv[ni++]=q;iv[ni++]=q+2;iv[ni++]=q+3;}}
+    const flat=(R,nx,ny,nz)=>{const pts=[],holes=[];R.forEach((r,i)=>{if(i) holes.push(pts.length/2);for(const q of r) pts.push(q[0]-cx,q[1]-cy);}); const tri=earcut(pts,holes); room(pts.length/2,tri.length); const q=nv; for(const r of R) for(const m of r) put(m[0],m[1],roofZ(m),nx,ny,nz,1,p.col?tint:rf,1); for(const m of tri) iv[ni++]=q+m;};
+    if(!G) flat(rings,0,0,1); else for(const sg of [1,-1]){const o=rings[0].filter(q=>side(q)*sg>-.021); if(o.length<3) continue; const st=G.rise/G.half,l=Math.hypot(1,st); flat([o],G.nx*sg*st/l,G.ny*sg*st/l,1/l);}
+    count++; if(nv>900000) break outer;
+  }
+  if(id!==house.id) return; const o={n:count,at:D,near};
+  if(gl&&!gl.isContextLost()&&count){
+    o.vao=gl.createVertexArray();o.vb=gl.createBuffer();o.ib=gl.createBuffer();o.count=ni; gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER,o.vb); gl.bufferData(gl.ARRAY_BUFFER,fv.subarray(0,nv*8),gl.STATIC_DRAW);
+    for(const [i,s,ty,nm,of] of [[0,3,gl.FLOAT,false,0],[1,2,gl.FLOAT,false,12],[2,2,gl.UNSIGNED_SHORT,true,20],[3,4,gl.BYTE,true,24],[4,4,gl.UNSIGNED_BYTE,true,28]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,ty,nm,32,of);} gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,iv.subarray(0,ni),gl.STATIC_DRAW); gl.bindVertexArray(null);
+  }
+  done(o);
+}
+const housesShown=()=>!!(S.houses&&house.count&&meshAt&&house.at.lat===meshAt.lat&&house.at.lon===meshAt.lon);
+function castHouses(L){                     // Schattenkarte: die Häuser von der Sonne aus gesehen, 1 m je Punkt
+  if(L[2]<.012) return null; const R=1050, key=[house.id,L[0].toFixed(3),L[1].toFixed(3)].join();
+  if(!sunMap){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
+    const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);sunMap={t,f,key:'',rows:null};gl.activeTexture(gl.TEXTURE0);}
+  if(sunMap.key!==key){
+    const h=Math.hypot(L[0],L[1])||1e-6, r=[-L[1]/h,L[0]/h,0], u=[-L[2]*r[1],L[2]*r[0],h], z=ground(house.at), row=(v,s)=>[v[0]*s,v[1]*s,v[2]*s,-v[2]*s*z]; sunMap.rows=[row(r,1/R),row(u,1/R),row(L,-1/4000)]; sunMap.key=key;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,sunMap.f); gl.viewport(0,0,2048,2048); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(P.cast.p); sunMap.rows.forEach((q,i)=>gl.uniform4fv(P.cast.u[['uA','uB','uC'][i]],q)); gl.bindVertexArray(house.vao); gl.drawElements(gl.TRIANGLES,house.count,gl.UNSIGNED_INT,0); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,glC.width,glC.height);
+  }
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,sunMap.t); gl.activeTexture(gl.TEXTURE0); return sunMap;
+}
+function renderHouses(){
+  $('houseBtn').setAttribute('aria-pressed',String(!!S.houses)); $('houseNote').textContent=!S.houses?'':house.busy?'Häuser werden geladen …':house.fail?'Die Häuser sind gerade nicht erreichbar.':house.n?nf(house.n)+' Häuser im Umkreis von 1,8 km. Dachform und viele Höhen sind geschätzt.':'Hier sind keine Häuser eingetragen.';
+}
+function roofGap(eye){                      // höchstes Dach im Umkreis von 30 m: Abstand nach unten, null ohne Haus
+  let g=null; for(const q of house.near){let d=1e9,inn=false;const r=q.ring;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[j],b=r[i],dx=b[0]-a[0],dy=b[1]-a[1],f=clamp(-(a[0]*dx+a[1]*dy)/(dx*dx+dy*dy||1),0,1);d=Math.min(d,Math.hypot(a[0]+dx*f,a[1]+dy*f));if((a[1]>0)!==(b[1]>0)&&0<(b[0]-a[0])*(0-a[1])/(b[1]-a[1])+a[0]) inn=!inn;} if((inn||d<30)&&(g===null||eye-q.top<g)) g=eye-q.top;} return g;
 }
 
 const SKY=[ // Sonnenhöhe, Zenit, Horizont, Sonnenlicht, Himmelslicht, Glut
@@ -822,9 +981,15 @@ function draw(){
     const common=u=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,k.exp);gl.uniform1f(u.uGlow,k.glow);gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);};
     gl.useProgram(P.sky.p); common(P.sky.u); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     if(meshOk){
-      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); skinUniforms(u); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
+      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); if(housesShown()) castHouses(dir); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); skinUniforms(u); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
       gl.uniform2f(u.uOff,(E.mercU(meshAt.lon)*c0)%65536,(-E.mercV(meshAt.lat)*c0)%65536);
-      gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.bindVertexArray(P.vao); gl.drawElements(gl.TRIANGLES,P.count,gl.UNSIGNED_INT,0); gl.bindVertexArray(null);
+      const town=housesShown(), M=town&&castHouses(dir), sunny=q=>{gl.uniform1f(q.uCast,M?1:0); if(M) M.rows.forEach((r,i)=>gl.uniform4fv(q[['uA','uB','uC'][i]],r));};
+      gl.bindTexture(gl.TEXTURE_2D,P.tex); sunny(u); gl.bindVertexArray(P.vao); gl.drawElements(gl.TRIANGLES,P.count,gl.UNSIGNED_INT,0);
+      if(town){
+        const h=P.house.u; gl.useProgram(P.house.p); common(h); gl.uniform1f(h.uFog,fog); gl.uniform1f(h.uEye,eye); skinUniforms(h); gl.uniform1f(h.uSnow,snowLine()); gl.uniform1f(h.uVis,52000); gl.uniform2f(h.uOff,(E.mercU(meshAt.lon)*c0)%65536,(-E.mercV(meshAt.lat)*c0)%65536); sunny(h);
+        gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.bindVertexArray(house.vao); gl.drawElements(gl.TRIANGLES,house.count,gl.UNSIGNED_INT,0);
+      }
+      gl.bindVertexArray(null);
     }
   }
   drawOverlay(C,eye,fog,inside);
@@ -884,11 +1049,18 @@ function renderFacts(){
   set('fGround',nf(Math.round(f.agl))+' m',f.stuck||f.agl<15||f.near>120); set('fStart',f.dStart<5?'darüber':distText(f.dStart),f.dStart>300); set('fSight',f.sight?'frei':'verdeckt',!f.sight); set('fMotif',S.motif?distText(f.dMotif):'–',!f.motifSeen);
   if(f.stuck) w.push('Auf dieser Höhe steckt die Drohne im Hang. Die Vorschau zeigt sie 2 m über dem Boden.');
   else if(f.agl<15) w.push('Nur '+nf(Math.round(f.agl))+' m über Grund. Bäume und Leitungen sind nicht eingerechnet.');
+  const gap=house.at&&house.at.lat===S.drone.lat&&house.at.lon===S.drone.lon?roofGap(eyeAlt()):null; if(gap!==null&&gap<12&&!f.stuck) w.push(gap<0?'Im Umkreis von 30 m ragt ein Haus bis über deine Flughöhe.':'Nur '+nf(Math.round(gap))+' m über dem höchsten Dach im Umkreis von 30 m. Die Haushöhen sind oft geschätzt.');
   if(f.near>120) w.push(nf(Math.round(f.near))+' m bis zum nächsten Boden. In der offenen Kategorie sind höchstens 120 m erlaubt.');
   if(!f.sight) w.push('Zwischen Start und Drohne liegt Gelände, du verlierst den Sichtkontakt.');
   else if(f.dStart>300) w.push('Auf '+distText(f.dStart)+' ist eine so kleine Drohne mit bloßem Auge kaum noch zu sehen.');
   if(!f.motifSeen) w.push('Das Motiv liegt hinter einem Berg.');
   $('warn').replaceChildren(...w.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+}
+function renderTrip(){                      // Akku und Rückflug zur gewählten Stunde
+  const w=weatherAt(S.t), T=w?w.trip:trip({...spot(),alt:S.alt,model:S.model},null), set=(id,t,bad)=>{const e=$(id); e.querySelector('dd').textContent=t; e.classList.toggle('bad',!!bad);}, ms=s=>{s=Math.round(s/5)*5;return Math.floor(s/60)+':'+pad(s%60)+' min';}, no=T.stuck||T.stay<120;
+  set('tTurn',T.stuck?'–':nf(Math.ceil(T.turn))+' %',no); set('tStay',T.stuck||T.stay<60?'keine':nf(Math.floor(T.stay/60))+' min',no||T.stay<360); set('tOut',T.stuck?'–':ms(T.out.t)); set('tBack',T.stuck?'zu windig':ms(T.back.t),T.stuck);
+  const h=Math.round(T.head*3.6), wind=!w?(wx.cols?'Für diesen Tag gibt es noch keine Windvorhersage, gerechnet ist ohne Wind. ':'Ohne Wind gerechnet. '):facts.dStart<15?'':h>=5?'Rückweg mit '+nf(h)+' km/h Gegenwind. ':h<=-5?'Rückweg mit Rückenwind. ':'Auf dem Rückweg kaum Gegenwind. ';
+  $('tripText').textContent=(T.stuck?'Bei diesem Wind kommt die Drohne nicht sicher zurück. ':T.stay<120?'Der Akku reicht hierfür nicht. Starte näher am Fotopunkt. ':wind)+'Die Schätzung lässt '+RESERVE+' % zum Landen übrig und rechnet mit '+nf(CRUISE*3.6)+' km/h, vollem Akku und Abschlägen für Alltag, Kälte und Höhe. Im Flug zählt die Anzeige der DJI-App.';
 }
 function aim(){                             // Kamera aufs Motiv, soweit der Gimbal reicht
   if(!S.motif) return; const w=toward(S.drone,S.motif); if(w.d<2){S.pitch=-90;return;}
@@ -985,16 +1157,18 @@ async function loadWx(id){
   let kept=null; try{kept=JSON.parse(localStorage.getItem(WX_KEY)); if(!kept||!Array.isArray(kept.cols)||toward(kept,p).d>2500) kept=null;}catch(e){kept=null;}
   if(kept&&Date.now()-kept.at<2700000){use(kept);return;}
   if(!world){if(kept){use(kept);return;} throw new Error('kein Netz');}
-  // Nebel füllt zuerst die tiefen Lagen: dazu die vier tiefsten Stellen im Umkreis
+  try{const o=await fetchWx(p,ground(p),lowPoints(p)); if(id!==wxJob) return; use(o); try{localStorage.setItem(WX_KEY,JSON.stringify(o));}catch(e){}}catch(e){if(id!==wxJob) return; if(kept) use(kept); else throw e;}
+}
+function lowPoints(p){                      // Nebel füllt zuerst die tiefen Lagen: dazu die vier tiefsten Stellen im Umkreis
   const c=[], pts=[]; for(let az=0;az<360;az+=30) for(const km of [20,35]){const q={lat:clamp(p.lat+km/111.2*Math.cos(az*D2R),-85,85),lon:norm360(p.lon+km/111.2*Math.sin(az*D2R)/Math.max(.1,Math.cos(p.lat*D2R))+180)-180}, h=E.heightAt(q.lat,q.lon).h; if(h===h) c.push({...q,az,h});}
-  c.sort((a,b)=>a.h-b.h); for(const q of c) if(pts.length<4&&!pts.some(o=>Math.abs(angDiff(o.az,q.az))<60)) pts.push(q);
+  c.sort((a,b)=>a.h-b.h); for(const q of c) if(pts.length<4&&!pts.some(o=>Math.abs(angDiff(o.az,q.az))<60)) pts.push(q); return pts;
+}
+async function fetchWx(p,elev,pts){
   const get=async(list,vars,more)=>{
     const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+list.map(q=>q.lat.toFixed(3)).join(',')+'&longitude='+list.map(q=>q.lon.toFixed(3)).join(',')+more+'&hourly='+vars.join(',')+'&forecast_days=7&timeformat=unixtime&timezone=UTC',{signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
     wxLimit=r.status===429; if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); return Array.isArray(j)?j:[j];};
-  try{
-    const [a,b]=await Promise.all([get([p],SITE,'&elevation='+Math.round(ground(p))),pts.length?get(pts,AIR,'').catch(()=>[]):[]]); if(id!==wxJob) return;
-    const o={at:Date.now(),lat:p.lat,lon:p.lon,cols:[readWx(a[0],p,null),...b.map((j,i)=>readWx(j,pts[i],pts[i].az))]}; use(o); try{localStorage.setItem(WX_KEY,JSON.stringify(o));}catch(e){}
-  }catch(e){if(id!==wxJob) return; if(kept) use(kept); else throw e;}
+  const [a,b]=await Promise.all([get([p],SITE,'&elevation='+Math.round(elev)),pts.length?get(pts,AIR,'').catch(()=>[]):[]]);
+  return {at:Date.now(),lat:p.lat,lon:p.lon,cols:[readWx(a[0],p,null),...b.map((j,i)=>readWx(j,pts[i],pts[i].az))]};
 }
 const hourAt=(c,t)=>{const i=Math.round((t-c.t0)/3600000);return i>=0&&i<c.n?i:-1;};
 const val=(c,k,i)=>{const x=c.h[k]&&c.h[k][i];return typeof x==='number'?x:null;};
@@ -1008,22 +1182,35 @@ function computeSite(){
   site={agl:Math.max(2,facts.agl),eye:eyeAlt(),open:n?smooth(eyeAlt()-sum/n,120,450):0};
 }
 const free=(c,i,z)=>between(PRESS.map(p=>[val(c,'geopotential_height_'+p+'hPa',i),val(c,'wind_speed_'+p+'hPa',i)]),z);
-function windAt(c,i,agl,z){                 // über einem Grat zählt der Wind der freien Luft, im Tal der über Grund
-  const low=between(HEIGHTS.map(h=>[h,val(c,'wind_speed_'+h+'m',i)]),agl), f=free(c,i,z); if(low===null) return f; return f===null?low:low+Math.max(0,f-low)*site.open;
+function windAt(c,i,agl,z,open=site.open){  // über einem Grat zählt der Wind der freien Luft, im Tal der über Grund
+  const low=between(HEIGHTS.map(h=>[h,val(c,'wind_speed_'+h+'m',i)]),agl), f=free(c,i,z); if(low===null) return f; return f===null?low:low+Math.max(0,f-low)*open;
 }
-const limitOf=()=>MODELS[S.model].wind*3.6;
-function weatherAt(t){                      // Wetter und Urteil für eine Stunde, null ohne Vorhersage
-  const c=wx.cols&&wx.cols[0], i=c?hourAt(c,t):-1; if(i<0) return null; const g=k=>val(c,k,i), wind=windAt(c,i,site.agl,site.eye); if(wind===null) return null;
-  const near=HEIGHTS.reduce((a,b)=>Math.abs(b-site.agl)<Math.abs(a-site.agl)?b:a), g10=g('wind_gusts_10m'), w={wind,gust:Math.max(g10||0,wind*1.2),dir:g('wind_direction_'+near+'m')??g('wind_direction_10m'),temp:g('temperature_2m'),dew:g('dew_point_2m'),rain:g('precipitation')||0,prob:g('precipitation_probability'),cloud:g('cloud_cover'),code:g('weather_code')||0,vis:g('visibility'),rh:between(PRESS.map(p=>[g('geopotential_height_'+p+'hPa'),g('relative_humidity_'+p+'hPa')]),site.eye),fog:fogLevel(t),c,i,level:0,why:[]};
-  const lim=limitOf(), say=(l,s,k)=>{w.level=Math.max(w.level,l);w.why.push([l,s,k]);}, m=MODELS[S.model].name, gs=ground(S.start);
+const limitOf=(m=S.model)=>MODELS[m].wind*3.6;
+const spot=()=>({gs:ground(S.start),gd:ground(S.drone),agl:site.agl,eye:site.eye,open:site.open,dStart:facts.dStart,back:toward(S.drone,S.start).az});      // Lage der Drohne, wie das Wetterurteil sie braucht
+function weatherAt(t,X={cols:wx.cols,hours:fogHours,...spot(),alt:S.alt,model:S.model}){      // Wetter und Urteil für eine Stunde, null ohne Vorhersage
+  const c=X.cols&&X.cols[0], i=c?hourAt(c,t):-1; if(i<0) return null; const g=k=>val(c,k,i), wind=windAt(c,i,X.agl,X.eye,X.open); if(wind===null) return null;
+  const near=HEIGHTS.reduce((a,b)=>Math.abs(b-X.agl)<Math.abs(a-X.agl)?b:a), g10=g('wind_gusts_10m'), w={wind,gust:Math.max(g10||0,wind*1.2),dir:g('wind_direction_'+near+'m')??g('wind_direction_10m'),temp:g('temperature_2m'),dew:g('dew_point_2m'),rain:g('precipitation')||0,prob:g('precipitation_probability'),cloud:g('cloud_cover'),code:g('weather_code')||0,vis:g('visibility'),rh:between(PRESS.map(p=>[g('geopotential_height_'+p+'hPa'),g('relative_humidity_'+p+'hPa')]),X.eye),fog:fogLevel(t,X),c,i,level:0,why:[]};
+  const lim=limitOf(X.model), say=(l,s,k)=>{w.level=Math.max(w.level,l);w.why.push([l,s,k]);}, m=MODELS[X.model].name, gs=X.gs;
   if(w.code>=95) say(2,'Gewitter vorhergesagt.','Gewitter');
   if(w.gust>lim) say(2,'Böen bis '+nf(w.gust)+' km/h, mehr als die '+nf(Math.floor(lim))+' km/h, die DJI für die '+m+' angibt.','Böen'); else if(w.gust>lim*.65) say(1,'Böen bis '+nf(w.gust)+' km/h, die Grenze der '+m+' liegt bei '+nf(Math.floor(lim))+'.','Böen');
   if(w.rain>=.1) say(2,w.code>=71&&w.code<=77||w.code===85||w.code===86?'Schneefall.':'Regen, '+nf(w.rain,1)+' mm in der Stunde.','Nässe'); else if(w.prob!==null&&w.prob>=40) say(1,'Niederschlag möglich, '+nf(w.prob)+' %.','Nässe');
-  if(w.fog&&site.eye<w.fog.top+30) say(w.fog.p>=.55?2:1,'Die Drohne wäre im Nebel.','Nebel'); else if(w.fog&&gs<w.fog.top-20) say(w.fog.p>=.55?2:1,'Dein Start liegt im Nebel, du siehst die Drohne nicht.','Nebel');
+  if(w.fog&&X.eye<w.fog.top+30) say(w.fog.p>=.55?2:1,'Die Drohne wäre im Nebel.','Nebel'); else if(w.fog&&gs<w.fog.top-20) say(w.fog.p>=.55?2:1,'Dein Start liegt im Nebel, du siehst die Drohne nicht.','Nebel');
   else if(w.rh!==null&&w.rh>=96&&!w.fog) say(1,'Sehr feuchte Luft in Flughöhe, vielleicht Wolken.','Wolken'); else if(w.vis!==null&&w.vis<2500) say(1,'Schlechte Sicht, etwa '+distText(w.vis)+'.','Sicht');
   if(w.temp!==null){if(w.temp<-10) say(2,'Kälter als −10 °C, dafür ist die Drohne nicht gemacht.','Kälte'); else if(w.temp<0) say(w.temp<-4?1:0,'Kälte kostet Flugzeit, Akku vorher anwärmen.','Kälte'); if(w.temp<1&&w.dew!==null&&w.temp-w.dew<1&&w.level<2) say(1,'Feucht und kalt, Propeller können vereisen.','Eis');}
-  if(facts.dStart>150&&w.dir!==null){const head=wind*Math.cos(angDiff(w.dir,toward(S.drone,S.start).az)*D2R); if(head>15) say(head>28?1:0,'Auf dem Rückweg '+nf(head)+' km/h Gegenwind, früh umkehren.','Gegenwind');}
+  const T=w.trip=trip(X,w); if(T.stuck) say(2,'Gegen diesen Wind kommt die Drohne nicht sicher zurück.','Rückweg'); else if(T.stay<120) say(2,'Der Akku reicht nicht für Hinweg, Fotos und Rückweg mit Reserve.','Akku');
+  else{if(T.stay<360) say(1,'Der Akku lässt nur etwa '+nf(Math.max(1,Math.floor(T.stay/60)))+' Min. zum Fotografieren.','Akku'); if(X.dStart>150&&T.head*3.6>15) say(T.head*3.6>28?1:0,'Auf dem Rückweg '+nf(T.head*3.6)+' km/h Gegenwind, früh umkehren.','Gegenwind');}
   w.why.sort((a,b)=>b[0]-a[0]); return w;
+}
+// Akku: Schwebezeit nach DJI, davon im Alltag 85 %, bei Kälte und in dünner Luft weniger. Verbrauch nach Tempo aus den DJI-Flugzeiten der Mini 3 Pro (34 min bei 6 m/s, 18 km bei 12 m/s)
+const RESERVE=25, CRUISE=10, power=v=>1-.0318*v+.000336*v**3;
+function trip(X,w){                         // Hin- und Rückweg in Sekunden und Prozent, w ist das Wetter der Stunde oder null
+  const m=MODELS[X.model], cold=1-clamp(15-(w&&w.temp!==null?w.temp:15),0,30)*.007, rate=100/(m.hover*60*.85*cold)*Math.exp(Math.max(0,X.eye)/17800);
+  const leg=(v,az)=>{                       // gegen den Wind bleibt am Boden weniger Tempo übrig
+    if(X.dStart<15) return {t:0,p:0,head:0}; const a=w&&w.dir!==null?angDiff(w.dir,az)*D2R:0, head=v*Math.cos(a), cross=v*Math.sin(a), top=.85*m.fast, g=Math.min(CRUISE,Math.sqrt(Math.max(0,top*top-cross*cross))-head);
+    return g<1.5?{t:0,p:0,head,stuck:true}:{t:X.dStart/g,p:X.dStart/g*rate*power(Math.hypot(g+head,cross)),head};};
+  const h=Math.abs(X.alt), up={t:h/m.up,p:h/m.up*rate*1.35}, down={t:h/m.down,p:h/m.down*rate}, [first,last]=X.alt>=0?[up,down]:[down,up];
+  const out=leg(w?w.wind/3.6:0,norm360(X.back+180)), back=leg(w?(w.wind+w.gust)/7.2:0,X.back), turn=back.p+last.p+RESERVE;
+  return {out:{t:out.t+first.t,p:out.p+first.p},back:{t:back.t+last.t,p:back.p+last.p},head:back.head,turn,stay:(100-turn-out.p-first.p)/rate,stuck:!!(out.stuck||back.stuck)};
 }
 // Luftsäule: unten feucht, darüber trocken und nicht kälter, dazwischen tiefe Wolken oder Nebel
 function fogColumn(c,i){
@@ -1035,17 +1222,17 @@ function fogColumn(c,i){
   const over=L.slice(k+1).filter(l=>l.z<top+1700), dry=1-smooth(over.reduce((m,l)=>m+l.rh,0)/over.length,50,82), calm=smooth((b.t-a.t)/(b.z-a.z)*1000,-6,-1);
   return {top,q:dry*calm*(wet?1:smooth(low===null?0:low,30,75)),az:c.az};
 }
-function fogHour(t){
-  const l=[]; for(const c of wx.cols){const i=hourAt(c,t); if(i<0) continue; const f=fogColumn(c,i); if(f&&f.q>.2) l.push(f);} if(!l.length) return null;
+function fogHour(t,cols){
+  const l=[]; for(const c of cols){const i=hourAt(c,t); if(i<0) continue; const f=fogColumn(c,i); if(f&&f.q>.2) l.push(f);} if(!l.length) return null;
   l.sort((a,b)=>b.q-a.q); const same=l.filter(f=>Math.abs(f.top-l[0].top)<400), w=same.reduce((m,f)=>m+f.q,0); return {top:same.reduce((m,f)=>m+f.top*f.q,0)/w,p:same.length>1?(same[0].q+same[1].q)/2:same[0].q*.75};
 }
-function fogLevel(t){                       // Obergrenze und Chance, null ohne Nebelmeer
-  if(!wx.cols) return null; const x=t/3600000, i=Math.floor(x), w=x-i, g=j=>{if(!fogHours.has(j)) fogHours.set(j,fogHour(j*3600000));return fogHours.get(j);}, a=g(i), b=w>0?g(i+1):null, p=(a?a.p*(1-w):0)+(b?b.p*w:0);
+function fogLevel(t,{cols,hours}={cols:wx.cols,hours:fogHours}){      // Obergrenze und Chance, null ohne Nebelmeer
+  if(!cols) return null; const x=t/3600000, i=Math.floor(x), w=x-i, g=j=>{if(!hours.has(j)) hours.set(j,fogHour(j*3600000,cols));return hours.get(j);}, a=g(i), b=w>0?g(i+1):null, p=(a?a.p*(1-w):0)+(b?b.p*w:0);
   return p<.35?null:{top:Math.round((a&&b?a.top+(b.top-a.top)*w:(a||b).top)/10)*10,p};
 }
 const fogShown=()=>{if(S.fog==='sim') return S.fogH; if(S.fog!=='auto') return 0; const f=fogLevel(S.t); return f?f.top:0;};      // Nebel in Vorschau und Karte, 0 für keinen
 const wxHere=t=>{const c=wx.cols&&wx.cols[0];return !!c&&hourAt(c,t)>=0;};
-function wxChanged(){computeSite();renderWx();planWeek();renderDay();renderTime();wantVisible();drawMap();requestDraw();}
+function wxChanged(){computeSite();renderWx();renderTrip();planWeek();renderDay();renderTime();wantVisible();drawMap();requestDraw();}
 
 const LEVEL=[['ok','Wetter passt'],['mid','Mit Vorsicht'],['no','Besser nicht fliegen']];
 const SKYTEXT=c=>c>=95?'Gewitter':c>=85?'Schneeschauer':c>=80?'Regenschauer':c>=71?'Schnee':c>=61?'Regen':c>=51?'Nieselregen':c>=45?'Nebel':c===3?'bedeckt':c===2?'wechselnd bewölkt':c===1?'meist klar':'klar';
@@ -1091,6 +1278,95 @@ async function planWeek(){                  // die nächsten Tage: schönstes Li
   if(id!==weekId) return; $('week').replaceChildren(...rows); const gs=ground(S.start);
   $('fogList').replaceChildren(...fogs.slice(0,6).map(q=>{const top=Math.round(q.f.top/50)*50,r=el('button'),mid=el('span','',(q.up?'früh ':'abends ')+hm(q.e)),over=gs>top+20; r.type='button'; mid.append(el('i','','bis '+nf(top)+' m, '+(over?'Start '+nf(Math.round((gs-top)/10)*10)+' m darüber':'Start im Nebel'))); r.append(el('b','',fmt(q.e)),mid,el('em',over?(q.f.p>=.7?'ok':'mid'):'no',over?(q.f.p>=.7?'gut':'möglich'):'zu tief')); r.addEventListener('click',()=>go(q.s,()=>{S.fog='auto';})); const li=el('li'); li.append(r); return li;}));
   $('fogNone').hidden=fogs.length>0;
+}
+
+/* ====================== Merkliste: geplante Bilder und die passenden Tage ====================== */
+const LIST_KEY='gratflug-bilder', LIST_MAX=40; let shots=[], lost=null, rateId=0, rateNote='';
+const shotWx=[], skyAt=(hz,az)=>{const a=norm360(az),i=Math.floor(a);return hz[i%360]+(hz[(i+1)%360]-hz[i%360])*(a-i);};
+function cleanShot(o){                      // nur bekannte Felder in sinnvollen Grenzen, auch für geladene Dateien
+  const num=(x,a,b)=>{if(typeof x!=='number'||!isFinite(x)) throw 0;return clamp(x,a,b);}, str=(x,n)=>typeof x==='string'?x.slice(0,n):'', pt=p=>({lat:num(p.lat,-85,85),lon:num(p.lon,-180,180)});
+  try{const A=o.at; return {id:str(o.id,24)||String(Math.random()),name:str(o.name,60),place:str(o.place,60),start:pt(o.start),drone:pt(o.drone),motif:o.motif?{...pt(o.motif),name:str(o.motif.name,60)}:null,
+    alt:num(o.alt,-100,300),yaw:num(o.yaw,0,360),pitch:num(o.pitch,-90,60),follow:!!o.follow,model:MODELS[o.model]?o.model:'air2',fmt:o.fmt==='video'?'video':'photo',tall:!!o.tall,zoom:o.zoom===2?2:1,t:num(o.t,0,4e12),
+    sun:{az:num(o.sun.az,0,360),alt:num(o.sun.alt,-90,90),up:!!o.sun.up},lit:!!o.lit,fog:!!o.fog,hz:Array.isArray(o.hz)&&o.hz.length===360?o.hz.map(x=>num(x,-10,90)):null,
+    at:{gs:num(A.gs,-500,9000),gd:num(A.gd,-500,9000),agl:num(A.agl,0,2000),eye:num(A.eye,-500,9500),open:num(A.open,0,1),dStart:num(A.dStart,0,1e6),back:num(A.back,0,360)},
+    pts:Array.isArray(o.pts)?o.pts.slice(0,4).map(p=>({...pt(p),az:num(p.az,0,360)})):[],img:typeof o.img==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,60000}$/.test(o.img)?o.img:'',r:null};}catch(e){return null;}
+}
+const keepShots=()=>{try{localStorage.setItem(LIST_KEY,JSON.stringify(shots.map(({r,pick,...s})=>s)));return true;}catch(e){return false;}};
+function markShot(){                        // das Bild, wie es jetzt in der Vorschau steht
+  if(!ready) return; const p=target(), s=sunAt(S.t,p), has=setProbe(), hz=[], same=shots.find(q=>q.t===S.t&&q.alt===S.alt&&q.model===S.model&&Math.abs(q.yaw-norm360(S.yaw))<.5&&Math.abs(q.pitch-S.pitch)<.5&&toward(q.drone,S.drone).d<2&&toward(q.start,S.start).d<2);
+  if(!same){
+    if(shots.length>=LIST_MAX){rateNote='Mehr als '+LIST_MAX+' Bilder passen nicht in die Liste. Lösche zuerst eines.';toList();return;}
+    if(has) for(let az=0;az<360;az++){let lo=-3,hi=70;for(let i=0;i<9;i++){const m=(lo+hi)/2;if(E.light('motif',az,m,0,1)[0]>127) hi=m;else lo=m;}hz.push(Math.round((lo+hi)*50)/100);}      // Berghorizont am Motiv, damit das Licht auch ohne Gelände stimmt
+    let img=''; if(gl&&meshOk&&!gl.isContextLost()){draw();const c=document.createElement('canvas'),g=c.getContext('2d'),k=Math.max(224/glC.width,168/glC.height);c.width=224;c.height=168;g.imageSmoothingQuality='high';g.drawImage(glC,(224-glC.width*k)/2,(168-glC.height*k)/2,glC.width*k,glC.height*k);img=c.toDataURL('image/jpeg',.72);}
+    const fog=fogShown(), lit=s.alt>-.8&&(!has||s.alt>skyAt(hz,s.az));
+    shots.unshift(cleanShot({id:Date.now().toString(36),name:S.motif&&S.motif.name||S.name,place:S.name,start:S.start,drone:S.drone,motif:S.motif,alt:S.alt,yaw:norm360(S.yaw),pitch:S.pitch,follow:S.follow,model:S.model,fmt:S.fmt,tall:S.tall,zoom:S.zoom,t:S.t,sun:{az:s.az,alt:s.alt,up:sunAt(S.t+240000,p).alt>s.alt},lit,fog:fog>0&&eyeAlt()>fog+15,hz:has?hz:null,at:spot(),pts:world?lowPoints(S.drone):[],img}));
+    lost=null; rateNote=keepShots()?'':'Dein Browser speichert hier nichts dauerhaft. Sichere die Liste als Datei.'; if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  }else{shots.splice(shots.indexOf(same),1);shots.unshift(same);rateNote='Dieses Bild steht schon in der Liste.';}
+  toList(); rateShots();
+}
+function toList(){                          // Merkliste zeigen und so weit rollen, dass sie unter dem Bild beginnt
+  showTab('List'); renderShots(); const t=$('tabs'); if(t.offsetParent) scrollTo({top:t.getBoundingClientRect().top+scrollY-$('stage').offsetHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); else $('pList').scrollIntoView({block:'nearest'});
+}
+function sameSun(t0,p,sun){                 // Minute des Tages mit demselben Sonnenstand, vormittags oder nachmittags wie gemerkt
+  let top=0,hi=-99; const a=m=>sunAt(t0+m*60000,p).alt; for(let m=0;m<1440;m+=10){const x=a(m);if(x>hi){hi=x;top=m;}}
+  const from=sun.up?0:top, to=sun.up?top:1439; let best=top,d=99; for(let m=from;m<=to;m+=6){const q=Math.abs(a(m)-sun.alt);if(q<d){d=q;best=m;}} const c=best; for(let m=Math.max(from,c-5);m<=Math.min(to,c+5);m++){const q=Math.abs(a(m)-sun.alt);if(q<d){d=q;best=m;}} return best;
+}
+function rateDays(s,cols){                  // die nächsten 7 Tage: Wetter, Akku, Licht auf dem Motiv und Nebel
+  const X={cols,hours:new Map(),...s.at,alt:s.alt,model:s.model}, p=s.motif||s.drone, n=new Date(), out=[];
+  for(let k=0;k<7;k++){
+    const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k).getTime(), t=t0+sameSun(t0,p,s.sun)*60000; if(t<Date.now()-1200000) continue; const w=weatherAt(t,X); if(!w) continue;
+    const sun=sunAt(t,p), lit=sun.alt>-.8&&(!s.hz||sun.alt>skyAt(s.hz,sun.az)), dh=sun.alt-s.sun.alt, dz=angDiff(sun.az,s.sun.az), why=[...w.why], add=(...q)=>why.push(q);
+    if(s.lit&&!lit) add(2,'Das Motiv liegt dann im Schatten der Berge.','Schatten'); else if(Math.abs(dh)>2.5) add(1,'Die Sonne kommt nur auf '+nf(Math.round(sun.alt)||0)+'° statt '+nf(Math.round(s.sun.alt))+'°.','Sonne tiefer');
+    if(s.lit&&lit&&w.cloud!==null&&w.cloud>=75) add(1,'Bewölkung '+nf(w.cloud)+' %, wenig direkte Sonne.','Wolken'); if(s.fog&&!(w.fog&&X.eye>w.fog.top+30)) add(2,'Kein Nebelmeer vorhergesagt.','kein Nebel');
+    if(Math.abs(dz)>12&&sun.alt>-6) add(0,'Die Sonne steht '+nf(Math.abs(dz))+'° weiter '+(dz>0?'rechts':'links')+' als im gemerkten Bild.','');
+    why.sort((a,b)=>b[0]-a[0]); out.push({t,l:why.length?why[0][0]:0,why:why.slice(0,3).map(q=>q[1]),tag:why.length&&why[0][0]?why[0][2]:'passt',gust:w.gust,cloud:w.cloud,temp:w.temp});
+  }
+  return out;
+}
+const hitOf=s=>{const g=s.r&&s.r.days.find(d=>d.l===0);return g?g.t:Infinity;};
+async function rateShots(){                 // holt Vorhersagen für alle gemerkten Orte, höchstens alle 45 Minuten
+  const id=++rateId; if(!shots.length||world===false){renderShots();return;} let bad=0;
+  for(const s of shots.slice()){
+    if(s.r&&Date.now()-s.r.at<2700000) continue;
+    try{let o=[wx,...shotWx].find(q=>q.cols&&Date.now()-q.at<2700000&&toward(q,s.drone).d<2500); if(!o){if(bad>1) continue; o=await fetchWx(s.drone,s.at.gd,s.pts); shotWx.push(o); if(shotWx.length>8) shotWx.shift();} s.r={at:o.at,days:rateDays(s,o.cols)};}catch(e){bad++;}
+    if(id!==rateId) return; renderShots();
+  }
+  if(bad) rateNote=wxLimit?'Der Wetterdienst hat sein Tageslimit für deinen Anschluss erreicht.':'Die Vorhersage ist gerade nicht für alle Bilder erreichbar.'; renderShots();
+}
+function openShot(s,t){
+  for(const k of ['alt','yaw','pitch','follow','model','fmt','tall','zoom']) S[k]=s[k]; S.start={...s.start}; S.drone={...s.drone}; S.motif=s.motif?{...s.motif}:null; S.name=s.place||s.name; S.t=Math.round(t/60000)*60000; if(S.fog==='sim'||s.fog) S.fog='auto';
+  placeOpen(false); sizeStage(); openPlace(true); scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function renderShots(){
+  if($('pList').hidden&&$('tabs').offsetParent) return; const box=$('shots'), act=document.activeElement; if(act&&act.tagName==='INPUT'&&box.contains(act)) return; const good=shots.filter(s=>hitOf(s)<Infinity).length, stand=Math.max(0,...shots.map(s=>s.r?s.r.at:0));
+  $('listText').textContent=(rateNote?rateNote+' ':'')+(!shots.length?'Stell Ort, Höhe, Blick und Uhrzeit ein und merk dir das Bild. Gratflug zeigt dann, an welchem der nächsten 7 Tage Licht und Wetter dafür passen.':world===false?'Welche Tage passen, zeigt Gratflug auf deiner eigenen Seite bei GitHub. Hier fehlt die Vorhersage.':stand?(good?good===1?'Ein Bild passt':nf(good)+' Bilder passen':'Kein Bild passt')+' in den nächsten 7 Tagen. Die Uhrzeit ist jeweils die mit demselben Sonnenstand wie im gemerkten Bild. Stand '+new Date(stand).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' Uhr.':'Vorhersage wird geladen …');
+  const items=shots.map(s=>{
+    const li=el('li'), head=el('div','sh'), info=el('div'), name=el('input'), im=s.img?el('img'):el('div','noimg'), m=toward(s.drone,s.motif||s.drone); if(s.img){im.src=s.img;im.alt='';}
+    name.value=s.name; name.maxLength=60; name.setAttribute('aria-label','Name des Bildes'); name.addEventListener('change',()=>{s.name=name.value.trim()||s.place||'Bild';name.value=s.name;keepShots();}); name.addEventListener('keydown',e=>{if(e.key==='Enter') name.blur();});
+    const side=s.sun.alt>0?'Sonne '+nf(Math.round(s.sun.alt))+'° hoch'+(s.lit?', '+({back:'Gegenlicht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(s.sun.az,m.d>5?m.az:s.yaw)]:', Motiv im Schatten'):s.sun.alt>-6?'Dämmerung':'Nacht';
+    info.append(name,el('p','',(s.place&&s.place!==s.name?s.place+', ':'')+nf(Math.round(s.alt))+' m über Start, '+MODELS[s.model].name),el('p','',side+(s.fog?', mit Nebelmeer':''))); head.append(im,info); li.append(head);
+    const days=s.r?s.r.days:[]; let d=days.find(q=>q.t===s.pick)||days.find(q=>q.l===0)||days.find(q=>q.l===1)||days[0];
+    if(days.length){
+      const row=el('div','days'); row.setAttribute('role','group'); row.setAttribute('aria-label','Die nächsten Tage'); const text=el('p'), lead=el('b'), rest=el('span'); text.append(lead,rest);
+      const show=()=>{const x=new Date(d.t); lead.textContent=x.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+', '+hm(d.t)+' Uhr: '+['passt','mit Abstrichen','passt nicht'][d.l]+'. '; rest.textContent=(d.why.length?d.why.join(' ')+' ':'')+'Böen '+nf(d.gust)+' km/h'+(d.cloud===null?'':', Wolken '+nf(d.cloud)+' %')+(d.temp===null?'':', '+nf(Math.round(d.temp)||0)+' °C')+'.'; for(const b of row.children) b.setAttribute('aria-pressed',String(+b.dataset.t===d.t));};
+      for(const q of days){const x=new Date(q.t),b=el('button',LEVEL[q.l][0]);b.type='button';b.dataset.t=q.t;b.append(el('b','',x.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')),el('span','',hm(q.t)),el('i','',['✓','~','✕'][q.l]));b.setAttribute('aria-label',x.toLocaleDateString('de-DE',{weekday:'long'})+', '+hm(q.t)+' Uhr, '+q.tag);b.addEventListener('click',()=>{d=q;s.pick=q.t;show();});row.append(b);}
+      show(); li.append(row,text);
+    }else if(s.r) li.append(el('p','fine','Für die nächsten Tage liegt keine Vorhersage vor.'));
+    const a=el('div','act'), go=el('button','go','Bild zeigen'), del=el('button','','Löschen'); go.type=del.type='button'; go.addEventListener('click',()=>openShot(s,d?d.t:s.t)); del.addEventListener('click',()=>{lost={s,i:shots.indexOf(s)};shots.splice(lost.i,1);rateNote='';keepShots();renderShots();}); a.append(go,del); li.append(a); return li;});
+  if(lost){const li=el('li'),a=el('div','act'),b=el('button','','Rückgängig');b.type='button';b.addEventListener('click',()=>{shots.splice(lost.i,0,lost.s);lost=null;keepShots();renderShots();});li.append(el('p','','„'+lost.s.name+'“ ist gelöscht.'));a.append(b);li.append(a);items.splice(lost.i,0,li);}
+  box.replaceChildren(...items); $('listMore').hidden=false; $('listSave').disabled=!shots.length;
+}
+function enterList(){                       // beim Öffnen stehen die nächsten Treffer oben
+  lost=null; rateNote=''; shots.sort((a,b)=>hitOf(a)-hitOf(b)); renderShots(); rateShots();
+}
+function saveList(){
+  const text=JSON.stringify({app:'gratflug',v:1,bilder:shots.map(({r,pick,...s})=>s)}), f=new File([text],'gratflug-merkliste.json',{type:'application/json'});
+  const load=()=>{const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);};
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError') load();}); else load();
+}
+async function readList(f){
+  try{const j=JSON.parse(await f.text()), l=(Array.isArray(j.bilder)?j.bilder:[]).map(cleanShot).filter(Boolean), have=new Set(shots.map(s=>s.id)), add=l.filter(s=>!have.has(s.id)).slice(0,LIST_MAX-shots.length); shots.push(...add); lost=null; keepShots(); rateNote=add.length?(add.length===1?'Ein Bild geladen.':add.length+' Bilder geladen.'):l.length?'Diese Bilder stehen schon in der Liste.':'In dieser Datei ist keine Merkliste.';}catch(e){rateNote='Diese Datei ließ sich nicht lesen.';}
+  renderShots(); rateShots();
 }
 
 /* ====================== Karte ====================== */
@@ -1227,13 +1503,13 @@ function syncControls(){
 }
 function apply(o){
   if(!ready) return; computeFacts(); computeSite(); if(S.follow) aim();
-  if(o.day) computeDay(); if(o.mesh) buildMesh(); if(o.geo||o.day) wantVisible(); if(o.time||o.day){wantLight();wantShade();}
-  syncControls(); renderFacts(); renderTime(); renderWx(); if(o.geo||o.mesh||o.plan) planWeek(); wantWx(); drawMap(); requestDraw(); save();
+  if(o.day) computeDay(); if(o.mesh){buildMesh();loadHouses();} if(o.geo||o.day) wantVisible(); if(o.time||o.day){wantLight();wantShade();}
+  syncControls(); renderFacts(); renderTime(); renderWx(); renderTrip(); if(o.geo||o.mesh||o.plan) planWeek(); wantWx(); drawMap(); requestDraw(); save();
 }
 function goMinute(m){S.t=dayStart()+m*60000;apply({time:true});}
 function setDay(d){const o=new Date(S.t);S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();apply({day:true});}
 function turn(dy,dp){const m=MODELS[S.model];S.follow=false;S.yaw=norm360(S.yaw+dy);S.pitch=clamp(S.pitch+dp,m.lo,m.hi);syncControls();renderTime();drawMap();requestDraw();save();}
-function showTab(t){S.tab=t;for(const k of TABS){$('tab'+k).setAttribute('aria-selected',String(k===t));$('tab'+k).tabIndex=k===t?0:-1;$('p'+k).hidden=k!==t;}if(t==='Map'){wantShade();drawMap();}save();}
+function showTab(t){S.tab=t;for(const k of TABS){$('tab'+k).setAttribute('aria-selected',String(k===t));$('tab'+k).tabIndex=k===t?0:-1;$('p'+k).hidden=k!==t;}if(t==='Map'){wantShade();drawMap();}if(t==='List'&&ready) renderShots();save();}
 const say=t=>{$('placeMsg').textContent=t;};
 function placeOpen(on){$('place').hidden=!on;$('placeBtn').setAttribute('aria-expanded',String(on));if(on&&!$('hits').childElementCount) listPlaces();}
 function hit(name,lat,lon){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',()=>{placeOpen(false);setPlace(lat,lon,name.split(',')[0]);});li.append(b);return li;}
@@ -1289,11 +1565,13 @@ function restore(){
   $('placeBtn').addEventListener('click',()=>placeOpen($('place').hidden));
   $('searchForm').addEventListener('submit',e=>{e.preventDefault();search($('search').value);});
   $('locBtn').addEventListener('click',()=>{if(!navigator.geolocation){say('Dein Browser gibt keinen Standort weiter.');return;}say('Standort wird bestimmt …');navigator.geolocation.getCurrentPosition(p=>{placeOpen(false);setPlace(p.coords.latitude,p.coords.longitude,'Mein Standort');},()=>say('Der Standort ließ sich nicht bestimmen. Erlaube den Zugriff in den Einstellungen des Browsers.'),{enableHighAccuracy:true,timeout:15000});});
+  try{const j=JSON.parse(localStorage.getItem(LIST_KEY)); if(Array.isArray(j)) shots=j.map(cleanShot).filter(Boolean).slice(0,LIST_MAX);}catch(e){}
+  $('markBtn').addEventListener('click',markShot); $('keepBtn').addEventListener('click',markShot); $('listSave').addEventListener('click',saveList); $('listLoad').addEventListener('click',()=>$('listFile').click()); $('listFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f) readList(f);});
   $('aimBtn').addEventListener('click',()=>{S.follow=!S.follow;apply({});});
   $('barIn').addEventListener('input',e=>goMinute(+e.target.value));
   $('date').addEventListener('change',e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(y>1900&&y<2200) setDay(new Date(y,m-1,d));else renderTime();});
   const step=n=>{const d=new Date(S.t);d.setDate(d.getDate()+n);setDay(d);}; $('dayB').addEventListener('click',()=>step(-1)); $('dayF').addEventListener('click',()=>step(1));
-  TABS.forEach((k,i,a)=>{$('tab'+k).addEventListener('click',()=>showTab(k));$('tab'+k).addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=a[(i+d+a.length)%a.length];showTab(n);$('tab'+n).focus();}});});
+  TABS.forEach((k,i,a)=>{$('tab'+k).addEventListener('click',()=>{showTab(k);if(k==='List') enterList();});$('tab'+k).addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=a[(i+d+a.length)%a.length];showTab(n);$('tab'+n).focus();}});});
   const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(b.dataset.v);if(id!=='tapSeg') sizeStage();apply({});}});
   seg('tapSeg',v=>S.tap=v); seg('fmtSeg',v=>S.fmt=v); seg('zoomSeg',v=>S.zoom=+v); seg('tallSeg',v=>S.tall=v==='1');
   $('model').addEventListener('change',e=>{S.model=e.target.value;const m=MODELS[S.model];S.pitch=clamp(S.pitch,m.lo,m.hi);sizeStage();apply({plan:true});});
@@ -1302,7 +1580,7 @@ function restore(){
   document.querySelectorAll('.sl button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.s,Math.round(S[b.dataset.s])+ +b.dataset.d)));
   $('zIn').addEventListener('click',()=>mapZoom(.7)); $('zOut').addEventListener('click',()=>mapZoom(-.7)); $('fitBtn').addEventListener('click',fitMap);
   $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});});
-  $('layerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.layer=b.dataset.v;apply({});}}); $('surfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.surf=b.dataset.v;apply({});loadSkin();}});
+  $('layerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.layer=b.dataset.v;apply({});}}); $('houseBtn').addEventListener('click',()=>{S.houses=!S.houses;save();loadHouses();}); $('surfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.surf=b.dataset.v;apply({});loadSkin();}});
   $('fogSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.fog=b.dataset.v;apply({});}}); $('fogH').addEventListener('input',e=>{S.fogH=+e.target.value;apply({});});
   addEventListener('online',()=>{wx.fail=0;wantWx();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden) wantWx();});
   addEventListener('hashchange',()=>{if(takeLink()){placeOpen(false);sizeStage();openPlace(false);}});
@@ -1315,7 +1593,7 @@ function restore(){
   const size=new ResizeObserver(()=>{sizeStage();drawBar();wantShade();drawMap();}); size.observe($('stage')); size.observe($('mapBox')); size.observe($('barBox'));
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{requestDraw();drawBar();drawMap();});
   showTab(S.tab); syncControls(); sizeStage();
-  openPlace(false).then(()=>{if(first&&day&&day.best) goMinute((day.best.a+day.best.b)>>1);});
+  openPlace(false).then(()=>{if(first&&day&&day.best) goMinute((day.best.a+day.best.b)>>1); if(S.tab==='List'||!$('tabs').offsetParent) enterList();});
   if(!/claude/i.test(location.hostname)&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}      // für den Start ohne Empfang
 }
 </script>
