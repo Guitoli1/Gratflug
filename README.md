@@ -26,7 +26,7 @@ Ein Doppelklick auf `index.html` reicht nicht, der Browser lädt dann den Ordner
 
 ## Mit einem Link öffnen
 
-`https://guitoli1.github.io/Gratflug/#ort=47.4835,11.0790&t=1798533480&blick=195&name=Garmisch` öffnet Ort, Zeit (Unix-Sekunden) und Blickrichtung. Das Format ist dasselbe wie bei Gratlicht.
+`https://guitoli1.github.io/Gratflug/#ort=47.4835,11.0790&t=1798533480&blick=195&name=Garmisch` öffnet Ort, Zeit (Unix-Sekunden) und Blickrichtung. Das Motiv ist dann der auffälligste sichtbare Gipfel in dieser Richtung. Mit `&neigung=-10` bleibt die Kamera genau so stehen, mit `&nebel=1350` zeigt das Bild ein angenommenes Nebelmeer bis 1.350 m. Der Knopf „Von hier fliegen“ in Gratlicht benutzt solche Links, und Gratlicht versteht dasselbe Format.
 
 ## Ohne Empfang
 

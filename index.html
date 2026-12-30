@@ -546,14 +546,14 @@ function sees(a,ha,b,hb){                   // freie Sicht zwischen zwei Punkten
   for(let t=Math.min(20,d/4);t<d*0.985;t+=Math.max(12,t*0.02)){const f=t/d, h=groundUV(u0+du*f,v0+dv*f); if(h>ha+(hb-ha)*f-t*(d-t)*CURV+0.5) return false;}
   return true;
 }
-function pickMotif(){                       // auffälligster sichtbarer Gipfel in der Nähe, sonst ein Punkt vor der Kamera
+function pickMotif(yaw=null){               // auffälligster sichtbarer Gipfel in der Nähe oder in Blickrichtung yaw, sonst ein Punkt vor der Kamera
   const from=S.start, eye=ground(from)+Math.max(60,S.alt), all=[], set=PRESETS.find(p=>p[1]===from.lat&&p[2]===from.lon&&p[3]), wish=set&&peaks.find(p=>p[3]===set[3]);
-  if(wish) return {lat:wish[0],lon:wish[1],name:wish[3]};
-  for(const p of peaks){const q={lat:p[0],lon:p[1]}; if(Math.abs(q.lat-from.lat)>0.12||Math.abs(q.lon-from.lon)>0.18) continue; const w=toward(from,q); if(w.d>1200&&w.d<9000) all.push([(p[2]-eye)/w.d,p,q]);}
+  if(wish&&yaw===null) return {lat:wish[0],lon:wish[1],name:wish[3]};
+  for(const p of peaks){const q={lat:p[0],lon:p[1]}; if(Math.abs(q.lat-from.lat)>0.3||Math.abs(q.lon-from.lon)>0.45) continue; const w=toward(from,q), off=yaw===null?0:Math.abs(angDiff(w.az,yaw)); if(w.d>(yaw===null?1200:700)&&w.d<(yaw===null?9000:25000)&&off<14) all.push([(p[2]-eye)/w.d-off*.004,p,q]);}
   all.sort((a,b)=>b[0]-a[0]);
   for(const [,p,q] of all.slice(0,25)) if(sees(from,eye,q,ground(q)+15)) return {...q,name:p[3]};
   const at=(d,y)=>({lat:from.lat+d*Math.cos(y*D2R)/111195,lon:from.lon+d*Math.sin(y*D2R)/(111195*Math.cos(from.lat*D2R)),name:''});
-  for(const d of [800,500,300,150]) for(const t of [0,30,-30,60,-60,100,-100,140,-140,180]){const q=at(d,S.yaw+t); if(sees(from,eye,q,ground(q)+5)) return q;}
+  for(const d of yaw===null?[800,500,300,150]:[2500,1500,800,500,300,150]) for(const t of [0,30,-30,60,-60,100,-100,140,-140,180]){const q=at(d,S.yaw+t); if(sees(from,eye,q,ground(q)+5)) return q;}
   return at(80,S.yaw);
 }
 
@@ -1145,16 +1145,21 @@ function setPlace(lat,lon,name){
   if(world===false&&!inRegion(lat,lon)){say('Für diesen Ort sind in dieser Fassung keine Höhen dabei.');placeOpen(true);return;}
   S.start={lat,lon}; S.drone={lat,lon}; S.motif=null; S.name=name; S.follow=true; openPlace(false);
 }
+let wishYaw=null;                           // Blickrichtung aus einem Link, danach richtet sich das Motiv
 async function openPlace(keep){             // Gelände holen, dann alles neu rechnen
   const center=keep?S.drone:S.start, ok=await loadTerrain(center); if(ok===null) return;
   if(!ok){busy(null);say(world?'Hier ließen sich keine Höhen laden. Versuch es noch einmal.':'Ohne Verbindung geht nur das Gebiet zwischen Garmisch, Tegernsee und Brenner.');placeOpen(true);if(!ORD.length) busy('Kein Gelände geladen. Wähle oben einen anderen Ort.',0);return;}
-  peaks=await loadPeaks(center); ready=true; if(!S.motif) S.motif=pickMotif(); busy('Vorschau wird gebaut …');
+  peaks=await loadPeaks(center); ready=true; if(!S.motif) S.motif=pickMotif(wishYaw); wishYaw=null; busy('Vorschau wird gebaut …');
   apply({mesh:true,geo:true,day:true}); fitMap(); const w=setInterval(()=>{if(meshOk||!gl){clearInterval(w);busy(null);}},40);
 }
-function readLink(){                        // #ort=47.2686,11.3933&t=1798533480&blick=142.8&name=Innsbruck, wie bei Gratlicht
-  if(!/^#ort=/.test(location.hash)) return null; const q=new URLSearchParams(location.hash.slice(1)), [lat,lon]=(q.get('ort')||'').split(',').map(Number), t=+q.get('t')*1000, y=+q.get('blick');
+function readLink(){                        // #ort=47.2686,11.3933&t=1798533480&blick=142.8&name=Innsbruck wie bei Gratlicht, dazu &neigung=-14 und &nebel=1350
+  if(!/^#ort=/.test(location.hash)) return null; const q=new URLSearchParams(location.hash.slice(1)), [lat,lon]=(q.get('ort')||'').split(',').map(Number), t=+q.get('t')*1000, num=(k,a,b)=>{const v=q.get(k)===null||q.get(k)===''?NaN:+q.get(k);return isFinite(v)?clamp(v,a,b):null;}, y=num('blick',-360,360);
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} if(!(Math.abs(lat)<=85&&Math.abs(lon)<=180)) return null;
-  return {lat,lon,name:(q.get('name')||'').slice(0,60)||'Ort aus Gratlicht',t:t>0&&t<4e12?t:null,yaw:isFinite(y)?norm360(y):null};
+  return {lat,lon,name:(q.get('name')||'').slice(0,60)||'Ort aus Gratlicht',t:t>0&&t<4e12?t:null,yaw:y===null?null:norm360(y),pitch:num('neigung',-90,60),fog:num('nebel',300,3000)};
+}
+function takeLink(){                        // Ort, Zeit, Blick und Nebel aus dem Link übernehmen
+  const l=readLink(); if(!l) return false; S.start={lat:l.lat,lon:l.lon}; S.drone={...S.start}; S.name=l.name; S.motif=null; if(l.t) S.t=l.t; wishYaw=l.yaw; if(l.yaw!==null) S.yaw=l.yaw;
+  S.follow=l.pitch===null; if(l.pitch!==null) S.pitch=clamp(l.pitch,MODELS[S.model].lo,MODELS[S.model].hi); if(l.fog!==null){S.fog='sim';S.fogH=l.fog;} else if(S.fog==='sim') S.fog='auto'; return true;
 }
 function restore(){
   const pt=p=>p&&Math.abs(p.lat)<=85&&Math.abs(p.lon)<=180&&typeof p.lat==='number'&&typeof p.lon==='number';
@@ -1164,7 +1169,7 @@ function restore(){
 }
 {
   let first=true; try{first=!localStorage.getItem(KEY);}catch(e){}
-  restore(); const l=readLink(); if(l){S.start={lat:l.lat,lon:l.lon};S.drone={lat:l.lat,lon:l.lon};S.name=l.name;S.motif=null;if(l.t) S.t=l.t;if(l.yaw!==null) S.yaw=l.yaw;first=false;}
+  restore(); if(takeLink()) first=false;
   for(const k in MODELS) $('model').add(new Option(MODELS[k].name,k));
   let webgl=true; try{webgl=initGL();}catch(e){webgl=false;gl=null;console.error(e);}
   if(!webgl) $('frame').style.background='linear-gradient(#5b86c9,#cfdcec 60%,#7c8b78 60%)';
@@ -1186,6 +1191,7 @@ function restore(){
   $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});}); $('layerBtn').addEventListener('click',()=>{S.osm=!S.osm;apply({});});
   $('fogSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.fog=b.dataset.v;apply({});}}); $('fogH').addEventListener('input',e=>{S.fogH=+e.target.value;apply({});});
   addEventListener('online',()=>{wx.fail=0;wantWx();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden) wantWx();});
+  addEventListener('hashchange',()=>{if(takeLink()){placeOpen(false);sizeStage();openPlace(false);}});
   mapEvents();
   const f=$('frame'); let last=null;        // Ziehen dreht und neigt die Kamera
   f.addEventListener('pointerdown',e=>{if(e.target.closest('button')||last) return;last=[e.pointerId,e.clientX,e.clientY];f.setPointerCapture(e.pointerId);});
