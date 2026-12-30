@@ -1323,20 +1323,22 @@ function fogColumn(c,i){
   const over=L.slice(k+1).filter(l=>l.z<top+1700), dry=1-smooth(over.reduce((m,l)=>m+l.rh,0)/over.length,50,82), calm=smooth((b.t-a.t)/(b.z-a.z)*1000,-6,-1);
   // Untergrenze: am Boden bei Nebel, sonst Mittel aus Feuchteprofil und Wolkenuntergrenze nach Temperatur und Taupunkt (125 m je Grad)
   let base=c.elev-20; if(!wet){const f=L.findIndex(l=>l.rh>=90), hi=L[f], lo=f>0?L[f-1]:rh2!==null?{z:c.elev+2,rh:rh2}:null, prof=lo&&lo.rh<90?lo.z+(hi.z-lo.z)*clamp((91-lo.rh)/Math.max(1,hi.rh-lo.rh),0,1):hi.z; let lift=prof; if(rh2!==null&&t2!==null){const g=Math.log(Math.max(5,rh2)/100)+17.62*t2/(243.12+t2);lift=c.elev+125*Math.max(0,t2-243.12*g/(17.62-g));} base=clamp((prof+lift)/2,c.elev,top-60);}
-  return {top,base,q:dry*calm*(wet?1:smooth(low===null?0:low,30,75)),az:c.az};
+  return {top,base,low:wet?1:0,q:dry*calm*(wet?1:smooth(low===null?0:low,30,75)),az:c.az};
 }
 function fogHour(t,cols){
   const l=[]; for(const c of cols){const i=hourAt(c,t); if(i<0) continue; const f=fogColumn(c,i); if(f&&f.q>.2) l.push(f);} if(!l.length) return null;
-  l.sort((a,b)=>b.q-a.q); const same=l.filter(f=>Math.abs(f.top-l[0].top)<400), w=same.reduce((m,f)=>m+f.q,0); return {top:same.reduce((m,f)=>m+f.top*f.q,0)/w,base:same.reduce((m,f)=>m+f.base*f.q,0)/w,p:same.length>1?(same[0].q+same[1].q)/2:same[0].q*.75};
+  l.sort((a,b)=>b.q-a.q); const same=l.filter(f=>Math.abs(f.top-l[0].top)<400), w=same.reduce((m,f)=>m+f.q,0); return {top:same.reduce((m,f)=>m+f.top*f.q,0)/w,base:same.reduce((m,f)=>m+f.base*f.q,0)/w,low:same.reduce((m,f)=>m+f.low*f.q,0)/w,p:same.length>1?(same[0].q+same[1].q)/2:same[0].q*.75};
 }
 function fogLevel(t,{cols,hours}={cols:wx.cols,hours:fogHours}){      // Obergrenze und Chance, null ohne Nebelmeer
   if(!cols) return null; const x=t/3600000, i=Math.floor(x), w=x-i, g=j=>{if(!hours.has(j)) hours.set(j,fogHour(j*3600000,cols));return hours.get(j);}, a=g(i), b=w>0?g(i+1):null, p=(a?a.p*(1-w):0)+(b?b.p*w:0);
-  const at=k=>a&&b?a[k]+(b[k]-a[k])*w:(a||b)[k]; return p<.35?null:{top:Math.round(at('top')/10)*10,base:Math.round(at('base')/10)*10,p};
+  const at=k=>a&&b?a[k]+(b[k]-a[k])*w:(a||b)[k]; return p<.35?null:{top:Math.round(at('top')/10)*10,base:Math.round(at('base')/10)*10,low:at('low'),p};
 }
 function fogAt(t,X){                        // wo die Drohne zur Schicht steht: over, in oder under. Hochnebel über dem Kopf ist kein Nebel am Boden
-  const f=fogLevel(t,X); if(!f) return null; const c=X.cols[0], i=hourAt(c,t), v=k=>i<0?null:val(c,k,i), rh2=v('relative_humidity_2m'), vis=v('visibility'), code=v('weather_code'), rh=between(PRESS.map(p=>[v('geopotential_height_'+p+'hPa'),v('relative_humidity_'+p+'hPa')]),X.eye); let base=f.base;
-  if(X.eye<f.top+15&&code!==45&&code!==48&&(X.agl<250&&rh2!==null&&rh2<92&&(vis===null||vis>4000)||rh!==null&&rh<84)) base=Math.max(base,X.eye+60);      // hier ist die Luft klar, dann liegt die Schicht höher
-  if(base>f.top-40&&X.eye<f.top) return null; return {...f,base,where:X.eye>=f.top+15?'over':X.eye>base-30?'in':'under'};
+  const f=fogLevel(t,X); if(!f) return null; const c=X.cols[0], i=hourAt(c,t), v=k=>i<0?null:val(c,k,i), rh2=v('relative_humidity_2m'), vis=v('visibility'), code=v('weather_code'), rh=between(PRESS.map(p=>[v('geopotential_height_'+p+'hPa'),v('relative_humidity_'+p+'hPa')]),X.eye), gd=X.eye-X.agl; let {base,top}=f;
+  if(X.eye<top+15&&code!==45&&code!==48&&(X.agl<250&&rh2!==null&&rh2<92&&(vis===null||vis>4000)||rh!==null&&rh<84)){      // hier ist die Luft klar: Talnebel endet dann unterhalb des Standorts, eine Wolkendecke hängt darüber
+    if(f.low>.5&&base<gd-30) top=Math.min(top,Math.round((gd-10)/10)*10); else base=Math.max(base,X.eye+60);
+  }
+  if(base>top-40&&X.eye<top) return null; return {...f,base,top,where:X.eye>=top+15?'over':X.eye>base-30?'in':'under'};
 }
 const fogNow=()=>S.fog==='sim'?{top:S.fogH,base:-1e4,p:1,where:eyeAlt()>=S.fogH+15?'over':'in'}:S.fog==='auto'?fogAt(S.t,{cols:wx.cols,hours:fogHours,agl:Math.max(2,facts.agl),eye:eyeAlt()}):null;      // was Vorschau und Karte zeigen
 const fogShown=()=>{const f=fogNow();return f&&f.where!=='under'?f.top:0;};
@@ -1382,7 +1384,7 @@ async function planWeek(){                  // die nächsten Tage: schönstes Li
   for(let k=0;k<7;k++){
     const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k).getTime(); await pause(); if(id!==weekId) return; const L=lightOf(t0,true), b=L.best;
     const r=el('button'), t=b?t0+((b.a+b.b)>>1)*60000:t0+12*3600000, w=weatherAt(t); r.type='button'; if(!w) continue; if(t<Date.now()-1800000) continue;
-    const mid=el('span','',b?hm(t0+b.a*60000)+'–'+hm(t0+(b.b+1)*60000):'Motiv im Schatten'); mid.append(el('i','','Böen '+nf(w.gust)+(w.cloud===null?'':', Wolken '+nf(w.cloud)+' %')+(w.fog&&site.eye>w.fog.top+30?', Nebelmeer':''))); r.append(el('b','',fmt(t0)),mid,el('em',LEVEL[w.level][0],w.level?w.why[0][2]:'passt')); r.addEventListener('click',()=>go(t)); const li=el('li'); li.append(r); rows.push(li);
+    const mid=el('span','',b?hm(t0+b.a*60000)+'–'+hm(t0+(b.b+1)*60000):'Motiv im Schatten'); mid.append(el('i','','Böen '+nf(w.gust)+(w.cloud===null?'':', Wolken '+nf(w.cloud)+' %')+(w.fog&&w.fog.where==='over'?', Nebelmeer':''))); r.append(el('b','',fmt(t0)),mid,el('em',LEVEL[w.level][0],w.level?w.why[0][2]:'passt')); r.addEventListener('click',()=>go(t)); const li=el('li'); li.append(r); rows.push(li);
     for(const [m,up] of sunEdges(t0,S.drone)){const s=t0+(m+(up?10:-10))*60000, f=s>Date.now()-1800000?fogLevel(s):null; if(f&&f.p>=.45) fogs.push({s,up,f,e:t0+m*60000});}
   }
   if(id!==weekId) return; $('week').replaceChildren(...rows); const gs=ground(S.start);
@@ -1427,7 +1429,7 @@ function rateDays(s,cols){                  // die nächsten 7 Tage: Wetter, Akk
     const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k).getTime(), t=t0+sameSun(t0,p,s.sun)*60000; if(t<Date.now()-1200000) continue; const w=weatherAt(t,X); if(!w) continue;
     const sun=sunAt(t,p), lit=sun.alt>-.8&&(!s.hz||sun.alt>skyAt(s.hz,sun.az)), dh=sun.alt-s.sun.alt, dz=angDiff(sun.az,s.sun.az), why=[...w.why], add=(...q)=>why.push(q);
     if(s.lit&&!lit) add(2,'Das Motiv liegt dann im Schatten der Berge.','Schatten'); else if(Math.abs(dh)>2.5) add(1,'Die Sonne kommt nur auf '+nf(Math.round(sun.alt)||0)+'° statt '+nf(Math.round(s.sun.alt))+'°.','Sonne tiefer');
-    if(s.lit&&lit&&w.cloud!==null&&w.cloud>=75) add(1,'Bewölkung '+nf(w.cloud)+' %, wenig direkte Sonne.','Wolken'); if(s.fog&&!(w.fog&&X.eye>w.fog.top+30)) add(2,'Kein Nebelmeer vorhergesagt.','kein Nebel');
+    if(s.lit&&lit&&w.cloud!==null&&w.cloud>=75) add(1,'Bewölkung '+nf(w.cloud)+' %, wenig direkte Sonne.','Wolken'); if(s.fog&&!w.fog) add(2,'Kein Nebelmeer vorhergesagt.','kein Nebel'); else if(s.fog&&w.fog.where==='in') add(2,'Der Nebel reicht bis etwa '+nf(Math.round(w.fog.top/50)*50)+' m, für dieses Bild müsstest du höher fliegen.','Nebel zu hoch'); else if(s.fog&&w.fog.where==='under') add(2,'Die Wolken liegen über der Drohne statt darunter.','kein Nebel');
     if(Math.abs(dz)>12&&sun.alt>-6) add(0,'Die Sonne steht '+nf(Math.abs(dz))+'° weiter '+(dz>0?'rechts':'links')+' als im gemerkten Bild.','');
     why.sort((a,b)=>b[0]-a[0]); out.push({t,l:why.length?why[0][0]:0,why:why.slice(0,3).map(q=>q[1]),tag:why.length&&why[0][0]?why[0][2]:'passt',gust:w.gust,cloud:w.cloud,temp:w.temp});
   }
