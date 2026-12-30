@@ -72,6 +72,8 @@ main{display:block}
 #hudText{white-space:pre;background:rgba(5,8,15,.66);border-radius:6px;padding:6px 9px;font-variant-numeric:tabular-nums}
 #aimBtn{pointer-events:auto;background:rgba(5,8,15,.66);color:#fff;font-size:15px;padding:0 12px;flex:none}
 #aimBtn[aria-pressed=true]{background:var(--pad);color:var(--padInk)}
+#credit{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);background:rgba(5,8,15,.6);color:#fff;border-radius:6px;font-size:13px;line-height:1.35}
+#credit summary{list-style:none;cursor:pointer;padding:5px 9px}#credit summary::-webkit-details-marker{display:none}#credit p{padding:0 9px 7px}#credit a{color:#cfe0ff}
 #busy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0f1e38;color:#fff;padding:20px;text-align:center}
 #busy progress{width:200px;height:8px;accent-color:var(--pad)}
 </style>
@@ -82,6 +84,7 @@ main{display:block}
       <canvas id="gl"></canvas><canvas id="ov"></canvas>
     </div>
     <div id="hud"><span id="hudText"></span><button id="aimBtn" type="button" aria-pressed="true">Motiv im Blick</button></div>
+    <details id="credit" hidden><summary>© Quellen</summary><p></p></details>
     <div id="busy"><span id="busyText">Gelände wird geladen …</span><progress id="busyBar" max="1"></progress></div>
   </section>
 
@@ -122,7 +125,7 @@ main{display:block}
 #mapTools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #mapTools button{flex:1 1 auto}
 #mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
-#osmNote{position:absolute;left:0;bottom:0;background:rgba(255,255,255,.85);color:#0c1b33;font-size:13px;padding:1px 6px}
+#osmNote{position:absolute;left:0;bottom:0;max-width:100%;line-height:1.3;background:rgba(255,255,255,.85);color:#0c1b33;font-size:13px;padding:1px 6px}
 #osmNote a{color:#0c1b33}
 #facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:16px 0 0}
 #facts div{border-top:3px solid var(--line);padding-top:6px}
@@ -141,9 +144,10 @@ main{display:block}
     <div class="seg" id="tapSeg" role="group" aria-label="Tippen auf die Karte setzt"><button type="button" data-v="drone">Drohne</button><button type="button" data-v="motif">Motiv</button><button type="button" data-v="start">Start</button></div>
     <div id="mapBox"><canvas id="map" tabindex="0" role="img" aria-label="Karte. Tippen setzt den gewählten Punkt, Pfeiltasten verschieben, Plus und Minus zoomen, Eingabe setzt den Punkt in der Mitte."></canvas>
       <div class="mb" style="top:8px"><button id="zIn" type="button" aria-label="Näher">+</button><button id="zOut" type="button" aria-label="Weiter weg">−</button></div>
-      <span id="osmNote" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+      <span id="osmNote" hidden></span>
     </div>
-    <div id="mapTools"><button id="fitBtn" type="button">Alles zeigen</button><button id="homeBtn" type="button">Über Start</button><button id="shadeBtn" type="button" aria-pressed="true">Schatten</button><button id="layerBtn" type="button" hidden>Relief</button></div>
+    <div id="mapTools"><button id="fitBtn" type="button">Alles zeigen</button><button id="homeBtn" type="button">Über Start</button><button id="shadeBtn" type="button" aria-pressed="true">Schatten</button></div>
+    <div class="seg" id="layerSeg" role="group" aria-label="Ansicht der Karte" style="margin-top:10px" hidden><button type="button" data-v="osm">Karte</button><button type="button" data-v="img">Luftbild</button><button type="button" data-v="relief">Relief</button></div>
     <dl id="facts"><div id="fGround"><dt>Über Grund</dt><dd>–</dd></div><div id="fStart"><dt>Zum Start</dt><dd>–</dd></div><div id="fSight"><dt>Sichtlinie</dt><dd>–</dd></div><div id="fMotif"><dt>Zum Motiv</dt><dd>–</dd></div></dl>
     <ul id="warn"></ul>
     <p id="rules" class="fine">Ob du hier fliegen darfst, prüft Gratflug nicht. Das zeigen die amtlichen Karten für <a href="https://maptool-dipul.dfs.de/" target="_blank" rel="noopener">Deutschland</a>, <a href="https://map.dronespace.at/" target="_blank" rel="noopener">Österreich</a>, die <a href="https://map.aviation.admin.ch/" target="_blank" rel="noopener">Schweiz</a> und <a href="https://www.d-flight.it/" target="_blank" rel="noopener">Italien</a>.</p>
@@ -162,9 +166,10 @@ main{display:block}
 .sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pad);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pad)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opts>div:first-child{grid-column:1/-1}
-.opts .lab{display:block;font-weight:500;margin-bottom:4px}
+.lab{display:block;font-weight:500;margin-bottom:4px}
 </style>
   <section id="pCam" class="panel" role="tabpanel" aria-labelledby="tabCam" hidden>
+    <div id="surfBox" style="margin-bottom:20px" hidden><span class="lab">Oberfläche in der Vorschau</span><div class="seg" id="surfSeg" role="group" aria-label="Oberfläche in der Vorschau"><button type="button" data-v="img">Luftbild</button><button type="button" data-v="map">Karte</button><button type="button" data-v="land">Gelände</button></div></div>
     <div class="sl"><label for="alt">Höhe über Start <output id="altO"></output></label><div><button type="button" data-s="alt" data-d="-5" aria-label="5 Meter tiefer">−</button><input id="alt" type="range" min="-100" max="300" step="1"><button type="button" data-s="alt" data-d="5" aria-label="5 Meter höher">+</button></div></div>
     <div class="sl"><label for="yaw">Blickrichtung <output id="yawO"></output></label><div><button type="button" data-s="yaw" data-d="-5" aria-label="5 Grad nach links">−</button><input id="yaw" type="range" min="0" max="359" step="1"><button type="button" data-s="yaw" data-d="5" aria-label="5 Grad nach rechts">+</button></div></div>
     <div class="sl"><label for="pitch">Neigung <output id="pitchO"></output></label><div><button type="button" data-s="pitch" data-d="-5" aria-label="5 Grad nach unten">−</button><input id="pitch" type="range" min="-90" max="24" step="1"><button type="button" data-s="pitch" data-d="5" aria-label="5 Grad nach oben">+</button></div></div>
@@ -246,10 +251,11 @@ footer p{margin:0 0 10px;max-width:70ch}
 </main>
 
 <footer><details><summary>Genauigkeit und Quellen</summary>
-  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten. Häuser, Bäume, Seen und Leitungen fehlen, Wald, Fels und Schnee sind nur nach Höhe, Steilheit und Jahreszeit angedeutet. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein.</p>
+  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten. Luftbild oder Karte liegen flach darauf: Häuser und Bäume haben keine Höhe, Leitungen fehlen. Der Schnee ist nur nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein.</p>
   <p class="fine">Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Uhrzeiten stehen in der Zeitzone deines Geräts.</p>
   <p class="fine" id="srcBundle">Höhendaten in dieser Fassung: AW3D30, Originaldaten bereitgestellt von JAXA, © JAXA; <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a> aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen; umgerechnet und gerundet.</p>
   <p class="fine">Weltweite Höhendaten: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen/Mapzen Terrain Tiles</a>. Gipfelnamen, Karte und Ortssuche: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Gipfel aufbereitet von <a href="https://github.com/Dazix/caelis-landmarks" target="_blank" rel="noopener">caelis-landmarks</a>. Kameradaten der Drohnen: Angaben von DJI.</p>
+  <p class="fine">Luftbilder: <a href="https://basemap.at/" target="_blank" rel="noopener">basemap.at</a> (CC BY 4.0), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>, <a href="https://geodaten.bayern.de/" target="_blank" rel="noopener">Bayerische Vermessungsverwaltung</a> (CC BY 4.0). Überall sonst Satellitenbilder: <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0. Die Aufnahmen stammen aus verschiedenen Jahren und meist aus dem Sommer.</p>
 </details></footer>
 
 <script>
@@ -418,7 +424,7 @@ const MODELS={
   mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true},
   mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,wind:12,tall:true}};
 const KEY='gratflug-v1';
-let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',osm:true,shade:true,tab:'Map',fog:'auto',fogH:1200}, TABS=['Map','Cam','Light','Wx'];
+let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',shade:true,tab:'Map',fog:'auto',fogH:1200}, TABS=['Map','Cam','Light','Wx'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const E=createEngine();
 let ORD=[], world=null, ready=false;       // ORD: Höhenstufen, feinste zuerst; world: Geländekacheln aus dem Netz erreichbar
@@ -499,7 +505,7 @@ async function loadTerrain(p){              // true, wenn an diesem Ort Höhen d
   const id=++loadId; busy('Gelände wird geladen …');
   if(world===null){
     const n=2**8; world=await loadTile(8,Math.floor(E.mercU(p.lon)*n),Math.floor(E.mercV(p.lat)*n)).then(()=>true,()=>false);
-    document.body.classList.toggle('world',world); $('layerBtn').hidden=$('locBtn').hidden=!world;
+    document.body.classList.toggle('world',world); $('layerSeg').hidden=$('surfBox').hidden=$('locBtn').hidden=!world;
   }
   if(id!==loadId) return null;
   let ok=false;
@@ -561,6 +567,7 @@ function pickMotif(yaw=null){               // auffälligster sichtbarer Gipfel 
 // Gelände als Netz aus Ringen um die Drohne: nah fein, fern grob. Mitte ist die Drohne, x Ost, y Nord, z Höhe über dem Meer.
 const NA=1200, RINGS=(()=>{const r=[0,4]; while(r[r.length-1]<125000) r.push(r[r.length-1]+Math.max(4,0.0215*r[r.length-1])); return new Float64Array(r);})(), NR=RINGS.length;
 const LA=NA/2+1, LR=NR>>1;                  // Netz für Licht und Schatten, halb so fein
+const SKZ=9, SKN=10, SKS=1024;             // Bildstufen für Luftbild und Karte: gröbste Zoomstufe, Anzahl, Pixel je Stufe
 const glC=$('gl'), ovC=$('ov'), ox=ovC.getContext('2d');
 let gl=null, P={}, meshOk=false;
 const COMMON=`#version 300 es
@@ -573,22 +580,29 @@ vec3 tone(vec3 c){c=1.-exp(-c*uExp);return pow(c,vec3(1./2.2));}
 const VS=`#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aG;
-uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vP; out vec2 vG,vL; out float vZ;
-void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vG=aG;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
+uniform float uEye; uniform vec3 uF,uR,uU; uniform vec2 uT; layout(location=2) in vec2 aM; out vec3 vP; out vec2 vG,vL,vM; out float vZ;
+void main(){vec3 p=vec3(aP.xy,aP.z-uEye);vP=p;vG=aG;vM=aM;vZ=aP.z+dot(aP.xy,aP.xy)*${CURV.toExponential(6)};
  int r=gl_VertexID%${NR},a=gl_VertexID/${NR};vL=vec2((float(r)*.5+.5)/${LR}.,(float(a)*.5+.5)/${LA}.);
  float w=dot(p,uF);gl_Position=vec4(dot(p,uR)/uT.x,dot(p,uU)/uT.y,(w*150001.-300000.)/149999.,w);}`;
-const FS=COMMON+`in vec3 vP; in vec2 vG,vL; in float vZ; out vec4 o; uniform sampler2D uLight; uniform vec2 uOff; uniform float uSnow,uTree,uVis,uEye,uFog;
+const FS=COMMON+`precision highp sampler2DArray;
+in vec3 vP; in vec2 vG,vL,vM; in float vZ; out vec4 o; uniform sampler2D uLight; uniform sampler2DArray uTex; uniform vec3 uS[${SKN}]; uniform float uOn[${SKN}],uMode; uniform vec2 uOff; uniform float uSnow,uTree,uVis,uEye,uFog;
 uint hs(uvec2 q){q=1103515245U*((q>>1U)^q.yx);uint n=1103515245U*(q.x^(q.y>>3U));return n^(n>>16U);}
 float rnd(ivec2 i){return float(hs(uvec2(i+ivec2(1048576)))&65535U)/65535.;}
 float ns(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+ivec2(1,0)),f.x),mix(rnd(i+ivec2(0,1)),rnd(i+ivec2(1,1)),f.x),f.y);}
 float wave(vec2 p){return .5*ns(p/820.)+.3*ns(p/300.)+.2*ns(p/110.);}
+vec4 skin(){                                      // feinste vorhandene Bildstufe, Lücken füllt die nächstgröbere
+ vec2 gx=dFdx(vM),gy=dFdy(vM);vec4 A=vec4(0.);
+ for(int i=${SKN-1};i>=0;i--){if(uOn[i]<.5) continue;vec2 t=vM*uS[i].z+uS[i].xy;float e=min(min(t.x,1.-t.x),min(t.y,1.-t.y));if(e<=0.) continue;
+  A+=(1.-A.a)*smoothstep(0.,.05,e)*textureGrad(uTex,vec3(t,float(i)),gx*uS[i].z,gy*uS[i].z);if(A.a>.99) break;}
+ return A;}
 void main(){
  float d=length(vP);vec3 dir=vP/d;vec2 q=vP.xy+uOff;float px=d*.0016/max(.06,abs(dir.z)+.12);
  vec3 n=normalize(vec3(-vG,1.));float slope=1.-n.z;
  float f1=1.-smoothstep(3.,14.,px),f2=1.-smoothstep(12.,60.,px),f3=1.-smoothstep(90.,500.,px);
  float a=ns(q/9.),b=ns(q/42.),c=ns(q/260.),e=ns(q/900.);
  a=mix(.5,a,f1);b=mix(.5,b,f2);c=mix(.5,c,f3);
- n=normalize(n+vec3((a-.5)*.5*f1,(b-.5)*.35*f2,0.));
+ vec4 K=uMode>.5?skin():vec4(0.);
+ n=normalize(n+vec3((a-.5)*.5*f1,(b-.5)*.35*f2,0.)*(1.-.85*K.a));
  float line=uTree+(e-.5)*260.+(c-.5)*160.;
  float wood=smoothstep(.42,.56,c*.55+e*.3+smoothstep(.03,.22,slope)*.42)*(1.-smoothstep(line-60.,line+60.,vZ))*(1.-smoothstep(.36,.5,slope));
  vec2 cell=floor(q/vec2(150.,110.)+vec2(ns(q/400.)*1.5));float fld=mix(.5,rnd(ivec2(cell)),1.-smoothstep(30.,120.,px));
@@ -600,8 +614,20 @@ void main(){
  vec3 col=mix(mix(grass,tree,wood),rock,stone);
  float sn=smoothstep(uSnow-120.,uSnow+260.,vZ+(c-.5)*260.+(b-.5)*90.)*(1.-smoothstep(.32,.6,slope+(b-.5)*.14));
  col=mix(col,vec3(.8,.85,.93),sn*mix(1.,.5,wood));
- float L=texture(uLight,vL).r;
- vec3 lit=col*(uSunCol*max(dot(n,uSun),0.)*L+uAmb*(.45+.55*n.z));
+ float water=0.,fill=1.;
+ if(K.a>.01){
+  vec3 t=pow(K.rgb/K.a,vec3(2.2));
+  if(uMode<1.5){                                   // Luftbild: Schnee der Jahreszeit darüber, nicht auf Wasser und weniger im Wald
+   float lu=dot(t,vec3(.3,.59,.11));water=K.a*(1.-smoothstep(.0008,.004,slope))*smoothstep(.02,.12,(t.b-t.r)/(t.r+t.g+t.b+.01))*(1.-smoothstep(.12,.25,lu));
+   float s2=smoothstep(uSnow-120.,uSnow+260.,vZ+(c-.5)*260.+(b-.5)*90.)*(1.-smoothstep(.32,.6,slope))*mix(.35,1.,smoothstep(.02,.1,lu))*(1.-water);
+   col=mix(col,mix(t*.4,vec3(.8,.85,.93),s2),K.a);fill+=1.3*K.a*(1.-s2);
+  }else{col=mix(col,t*.42,K.a);fill+=.9*K.a;}
+ }
+ vec2 lp=vec2(.6/${LR}.,.6/${LA}.);float L=.25*(texture(uLight,vL+lp).r+texture(uLight,vL-lp).r+texture(uLight,vL+vec2(lp.x,-lp.y)).r+texture(uLight,vL+vec2(-lp.x,lp.y)).r);
+ vec3 lit=col*(uSunCol*max(dot(n,uSun),0.)*L+uAmb*(.45+.55*n.z)*fill);
+ if(water>.01){                                    // Seen spiegeln den Himmel
+  vec2 rp=vec2(ns(q/2.3)-.5,ns(q/2.9+40.)-.5)*.05*(1.-smoothstep(1.,6.,px));vec3 wn=normalize(vec3(rp,1.)),rd=reflect(dir,wn);rd.z=abs(rd.z);
+  lit=mix(lit,sky(rd),water*(.03+.9*pow(1.-clamp(-dot(dir,wn),0.,1.),5.)));}
  vec3 hz=sky(normalize(vec3(dir.xy,max(dir.z,.01))));
  float fog=1.-exp(-d/uVis*(1.5-.5*smoothstep(500.,1500.,vZ)));
  vec3 C=mix(lit,hz,fog);
@@ -620,17 +646,17 @@ const FS2=COMMON+`in vec3 vD; out vec4 o; void main(){vec3 d=normalize(vD);vec3 
 function initGL(){
   gl=glC.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}); if(!gl) return false;
   const prog=(v,f)=>{const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);} gl.linkProgram(p);
-    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
+    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn','uTex','uS','uOn','uMode']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
   P={land:prog(VS,FS),sky:prog(VS2,FS2),vao:gl.createVertexArray(),empty:gl.createVertexArray(),pos:gl.createBuffer(),tex:gl.createTexture()};
   gl.bindVertexArray(P.vao); gl.bindBuffer(gl.ARRAY_BUFFER,P.pos);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,28,20);
   const idx=new Uint32Array(NA*(NR-1)*6); let k=0;
   for(let a=0;a<NA;a++) for(let r=0;r<NR-1;r++){const i=a*NR+r, j=i+NR; idx[k++]=i;idx[k++]=i+1;idx[k++]=j+1;idx[k++]=i;idx[k++]=j+1;idx[k++]=j;}
   P.count=k; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW); gl.bindVertexArray(null);
   gl.bindTexture(gl.TEXTURE_2D,P.tex); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.enable(gl.DEPTH_TEST); return true;
 }
-glC.addEventListener('webglcontextlost',e=>{e.preventDefault();meshOk=false;});
+glC.addEventListener('webglcontextlost',e=>{e.preventDefault();meshOk=false;skin.id++;skin.tex=null;skin.layers.fill(null);});
 glC.addEventListener('webglcontextrestored',()=>{try{if(initGL()) buildMesh();}catch(e){}});
 
 let meshId=0, meshAt=null;
@@ -639,13 +665,13 @@ async function buildMesh(){                 // neu, sobald die Drohne woanders s
   const id=++meshId, D={...S.drone}, sp=Math.sin(D.lat*D2R), cp=Math.cos(D.lat*D2R), lam=D.lon*D2R, res=z=>CIRC*cp/(256*2**z);
   const zs=[...E.levels.keys()].sort((a,b)=>b-a), lv=zs.map(z=>({m:E.levels.get(z),W:256*2**z,res:res(z)}));
   const order=Array.from(RINGS,r=>{const s=Math.max(4,r*0.0215)*0.75, fit=lv.filter(l=>l.res<=s).sort((a,b)=>b.res-a.res), rest=lv.filter(l=>l.res>s).sort((a,b)=>a.res-b.res); return [...fit,...rest];});
-  const buf=new Float32Array((NA+1)*NR*5), h=new Float32Array((NA+1)*NR), lu=new Float64Array(LA*LR), lv2=new Float64Array(LA*LR); let t=performance.now();
+  const mu=E.mercU(D.lon), mv=E.mercV(D.lat), buf=new Float32Array((NA+1)*NR*7), h=new Float32Array((NA+1)*NR), lu=new Float64Array(LA*LR), lv2=new Float64Array(LA*LR); let t=performance.now();
   for(let a=0;a<=NA;a++){
     const A=a*2*Math.PI/NA, sa=Math.sin(A), ca=Math.cos(A);
     for(let r=0;r<NR;r++){
       const R=RINGS[r], q=R/RE, sd=Math.sin(q), cd=Math.cos(q), s2=sp*cd+cp*sd*ca, u=(lam+Math.atan2(sa*sd*cp,cd-sp*s2))/(2*Math.PI)+0.5, v=0.5-Math.log((1+s2)/(1-s2))/(4*Math.PI);
       let H=NaN; const O=order[r]; for(let j=0;j<O.length;j++){H=E.sample(O[j].m,O[j].W,u*O[j].W,v*O[j].W); if(H===H) break;}
-      const i=a*NR+r; h[i]=H===H?H:0; const o=i*5; buf[o]=R*sa; buf[o+1]=R*ca; buf[o+2]=h[i]-R*R*CURV;
+      const i=a*NR+r; h[i]=H===H?H:0; const o=i*7; buf[o]=R*sa; buf[o+1]=R*ca; buf[o+2]=h[i]-R*R*CURV; buf[o+5]=r?u-mu:0; buf[o+6]=r?v-mv:0;
       if(!(a&1)&&!(r&1)&&(r>>1)<LR){const k=(a>>1)*LR+(r>>1); lu[k]=u; lv2[k]=v;}
     }
     if(!(a&15)&&performance.now()-t>14){await pause(); if(id!==meshId) return; t=performance.now();}
@@ -654,12 +680,12 @@ async function buildMesh(){                 // neu, sobald die Drohne woanders s
     const A=a*2*Math.PI/NA, sa=Math.sin(A), ca=Math.cos(A), p=(a?a-1:NA-1)*NR, n=(a<NA?a+1:1)*NR;
     for(let r=0;r<NR;r++){
       const i=a*NR+r, r0=Math.max(0,r-1), r1=Math.min(NR-1,r+1), gr=(h[a*NR+r1]-h[a*NR+r0])/(RINGS[r1]-RINGS[r0]), ga=r?(h[n+r]-h[p+r])/(RINGS[r]*4*Math.PI/NA):0;
-      buf[i*5+3]=gr*sa+ga*ca; buf[i*5+4]=gr*ca-ga*sa;
+      buf[i*7+3]=gr*sa+ga*ca; buf[i*7+4]=gr*ca-ga*sa;
     }
     if(!(a&63)&&performance.now()-t>14){await pause(); if(id!==meshId) return; t=performance.now();}
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,P.pos); gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
-  E.points('view',D.lat,D.lon,lu,lv2); meshAt=D; meshOk=true; light.key=''; wantLight(); requestDraw();
+  E.points('view',D.lat,D.lon,lu,lv2); meshAt=D; meshOk=true; light.key=''; wantLight(); requestDraw(); loadSkin();
 }
 
 // Licht und Schatten auf dem Gelände, zuerst im Bildfeld
@@ -678,6 +704,82 @@ async function runLight(){
     if(performance.now()-t>12){await pause(); t=performance.now(); if(id!==meshId||(light.again&&i>first)){alive=false;break;}}
   }
   light.busy=false; if(alive) put(); else light.key=''; if(light.again||!alive) runLight();
+}
+
+/* ====================== Luftbild und Straßenkarte auf dem Gelände ====================== */
+// amtliche Luftbilder, wo es sie frei gibt; box: West, Süd, Ost, Nord. Österreich zuerst: außerhalb liefert es nichts, Bayern dagegen grobe Ersatzbilder
+const PHOTO=[
+  {id:'at',box:[9.5,46.35,17.2,49.05],url:(z,x,y)=>'https://maps1.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/'+z+'/'+y+'/'+x+'.jpeg',by:[['© basemap.at','https://basemap.at/']]},
+  {id:'ch',box:[5.9,45.8,10.5,47.82],url:(z,x,y)=>'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/'+z+'/'+x+'/'+y+'.jpeg',by:[['© swisstopo','https://www.swisstopo.admin.ch/']]},
+  {id:'by',box:[8.97,47.26,13.85,50.57],url:(z,x,y)=>'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/'+z+'/'+x+'/'+y,by:[['© Bayerische Vermessungsverwaltung','https://geodaten.bayern.de/']]}];
+const SPACE={id:'s2',url:(z,x,y)=>'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/'+z+'/'+y+'/'+x+'.jpg',by:[['EOxCloudless','https://cloudless.eox.at/'],[' by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)']]};
+const ROAD={id:'osm',url:(z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png',by:[['© OpenStreetMap-Mitwirkende','https://www.openstreetmap.org/copyright']]};
+const skinTiles=new Map(), gone=new Set(); let spaceOk=false;
+const scratch=document.createElement('canvas'); scratch.width=scratch.height=256; const sx=scratch.getContext('2d',{willReadFrequently:true});
+async function skinPart(src,z,x,y){          // ein Kachelbild; leere weiße oder schwarze Ränder werden durchsichtig
+  const r=await fetch(src.url(z,x,y)); if(!r.ok) throw new Error('HTTP '+r.status); const b=await createImageBitmap(await r.blob());
+  if(src.id==='osm'||src.id==='s2') return {img:b,full:true};
+  sx.clearRect(0,0,256,256); sx.drawImage(b,0,0,256,256); const im=sx.getImageData(0,0,256,256), d=im.data, blank=i=>Math.min(d[i],d[i+1],d[i+2])>251||Math.max(d[i],d[i+1],d[i+2])<4; let hint=0;
+  for(let q=0;q<256&&!hint;q+=15) for(let p=0;p<256;p+=15) if(blank((q*256+p)*4)){hint=1;break;}
+  if(!hint) return {img:b,full:true};
+  let n=0; for(let i=0;i<d.length;i+=4) if(blank(i)){d[i+3]=0;n++;} if(n>65000) return null;
+  const c=document.createElement('canvas'); c.width=c.height=256; c.getContext('2d').putImageData(im,0,0); return {img:c,full:n<1500};
+}
+function keepTile(k,make){let p=skinTiles.get(k); if(p){skinTiles.delete(k);skinTiles.set(k,p);return p;} p=make(); p.catch(()=>skinTiles.delete(k)); if(skinTiles.size>170) skinTiles.delete(skinTiles.keys().next().value); skinTiles.set(k,p); return p;}
+const roadTile=(z,x,y)=>keepTile('r'+z+'/'+x+'/'+y,async()=>({img:(await skinPart(ROAD,z,x,y)).img,by:['osm']}));
+const photoIn=(z,x,y)=>{const n=2**z,w=lonOf(x/n),e=lonOf((x+1)/n),t=latOf(y/n),b=latOf((y+1)/n);return z<14?[]:PHOTO.filter(s=>e>s.box[0]&&w<s.box[2]&&t>s.box[1]&&b<s.box[3]);};
+function photoTile(z,x,y){                   // {img,by} oder null, wo es kein Bild gibt
+  return keepTile('p'+z+'/'+x+'/'+y,async()=>{
+    const parts=[], by=[]; let bad=0;
+    for(const s of photoIn(z,x,y)){
+      const root=s.id+(x>>(z-14))+'/'+(y>>(z-14)); if(gone.has(root)) continue; let p=null;
+      try{p=await skinPart(s,z,x,y);}catch(e){bad++;} if(!p){if(z===14&&spaceOk) gone.add(root); continue;}
+      parts.push(p.img); by.push(s.id); if(p.full) break;
+    }
+    if(z<=14&&(!parts.length||by.length&&parts[parts.length-1] instanceof HTMLCanvasElement)){try{parts.push((await skinPart(SPACE,z,x,y)).img);by.push('s2');spaceOk=true;}catch(e){bad++;}}
+    if(!parts.length){if(bad&&!spaceOk) throw new Error('nicht erreichbar'); return null;}
+    if(parts.length===1) return {img:parts[0],by};
+    const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); for(const p of parts.reverse()) g.drawImage(p,0,0,256,256); return {img:c,by};
+  });
+}
+// Auf dem Gelände liegen zehn Bildstufen übereinander, jede 4 x 4 Kacheln um die Drohne: Zoom 9 (weit) bis 18 (nah)
+let skin={id:0,tex:null,mode:'',layers:Array(SKN).fill(null),by:new Set(),busy:false,fail:false,dirty:false,last:0};
+const surfMode=()=>world?S.surf:'land';
+function skinTexture(){
+  if(skin.tex) return; gl.activeTexture(gl.TEXTURE1); skin.tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY,skin.tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY,7,gl.RGBA8,SKS,SKS,SKN);
+  for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY,a,b);
+  const x=gl.getExtension('EXT_texture_filter_anisotropic'); if(x) gl.texParameterf(gl.TEXTURE_2D_ARRAY,x.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.activeTexture(gl.TEXTURE0); skin.fbo=gl.createFramebuffer();
+}
+function skinClear(i){gl.bindFramebuffer(gl.FRAMEBUFFER,skin.fbo); gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,skin.tex,0,i); gl.viewport(0,0,SKS,SKS); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER,null); skin.dirty=true;}
+function skinPut(i,tx,ty,img){
+  if(img.width!==256||img.height!==256){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,0,0,256,256);img=c;}
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY,skin.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,tx*256,ty*256,i,256,256,1,gl.RGBA,gl.UNSIGNED_BYTE,img); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.activeTexture(gl.TEXTURE0); skin.dirty=true;
+}
+function skinReady(){                        // kleinere Bildstufen nachrechnen, beim Laden nur ab und zu
+  if(!skin.dirty||skin.busy&&performance.now()-skin.last<350) return; skin.dirty=false; skin.last=performance.now(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY,skin.tex); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.activeTexture(gl.TEXTURE0);
+}
+async function loadSkin(){
+  if(!gl||!meshOk||gl.isContextLost()) return; const mode=surfMode(), id=++skin.id, M=meshAt; if(skin.mode!==mode){skin.layers.fill(null);skin.mode=mode;} skin.fail=false; skin.busy=false; skin.by=new Set();
+  if(mode==='land'){renderCredit();requestDraw();return;}
+  skinTexture(); const top=mode==='map'?17:PHOTO.some(s=>M.lon>s.box[0]&&M.lon<s.box[2]&&M.lat>s.box[1]&&M.lat<s.box[3])?18:14, low=mode==='map'?13:SKZ, jobs=[];
+  for(let i=0;i<SKN;i++){
+    const z=SKZ+i; if(z<low||z>top){skin.layers[i]=null;continue;} const n=2**z, x0=Math.round(E.mercU(M.lon)*n)-2, y0=Math.round(E.mercV(M.lat)*n)-2; let L=skin.layers[i];
+    if(!L||L.x0!==x0||L.y0!==y0){skinClear(i);L=skin.layers[i]={z,x0,y0,done:new Map()};}
+    for(let q=0;q<16;q++) if(!L.done.has(q)) jobs.push({i,L,q,x:x0+q%4,y:y0+(q>>2),n}); else for(const b of L.done.get(q)) skin.by.add(b);
+  }
+  skin.busy=jobs.length>0; renderCredit(); requestDraw(); let bad=0; const all=jobs.length, get=mode==='map'?roadTile:photoTile;
+  await Promise.all(Array.from({length:8},async()=>{while(jobs.length&&id===skin.id){const j=jobs.shift(); if(j.y<0||j.y>=j.n) continue; let t=null; try{t=await get(j.L.z,((j.x%j.n)+j.n)%j.n,j.y);}catch(e){bad++;continue;} if(id!==skin.id||gl.isContextLost()) return; if(t){skinPut(j.i,j.q%4,j.q>>2,t.img);for(const b of t.by) skin.by.add(b);} j.L.done.set(j.q,t?t.by:[]); requestDraw();}}));
+  if(id!==skin.id) return; skin.busy=false; skin.fail=all>0&&bad>all*.8; renderCredit(); requestDraw();
+}
+function skinUniforms(u){
+  const on=new Float32Array(SKN), s=new Float32Array(SKN*3), m=surfMode(); if(m!=='land'&&skin.tex&&meshAt) skin.layers.forEach((L,i)=>{if(!L) return; const n=2**L.z; on[i]=1; s.set([(E.mercU(meshAt.lon)*n-L.x0)/4,(E.mercV(meshAt.lat)*n-L.y0)/4,n/4],i*3);});
+  gl.uniform1fv(u.uOn,on); gl.uniform3fv(u.uS,s); gl.uniform1f(u.uMode,m==='img'?1:m==='map'?2:0); gl.uniform1i(u.uLight,0); gl.uniform1i(u.uTex,1); if(skin.tex){skinReady(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY,skin.tex); gl.activeTexture(gl.TEXTURE0);}
+}
+const creditOf=(ids,to)=>{const out=[]; [...PHOTO,SPACE,ROAD].filter(s=>ids.has(s.id)).forEach((s,i)=>{if(i) out.push(', '); for(const [t,h] of s.by){if(!h){out.push(t);continue;} const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';out.push(a);}}); to.replaceChildren(...out);};
+function renderCredit(){
+  const m=surfMode(), c=$('credit'); c.hidden=m==='land'; if(m==='land') return;
+  c.firstElementChild.textContent=skin.busy?(m==='img'?'Luftbild lädt …':'Karte lädt …'):skin.fail?(m==='img'?'Luftbild nicht erreichbar':'Karte nicht erreichbar'):'© Quellen'; creditOf(skin.by,c.lastElementChild);
 }
 
 const SKY=[ // Sonnenhöhe, Zenit, Horizont, Sonnenlicht, Himmelslicht, Glut
@@ -714,7 +816,7 @@ function draw(){
     const common=u=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,k.exp);gl.uniform1f(u.uGlow,k.glow);gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);};
     gl.useProgram(P.sky.p); common(P.sky.u); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     if(meshOk){
-      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
+      const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); skinUniforms(u); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
       gl.uniform2f(u.uOff,(E.mercU(meshAt.lon)*c0)%65536,(-E.mercV(meshAt.lat)*c0)%65536);
       gl.bindTexture(gl.TEXTURE_2D,P.tex); gl.bindVertexArray(P.vao); gl.drawElements(gl.TRIANGLES,P.count,gl.UNSIGNED_INT,0); gl.bindVertexArray(null);
     }
@@ -748,7 +850,7 @@ function drawOverlay(C,eye,fog,inside){
   ox.strokeStyle='#ffc93c'; ox.lineWidth=2; ox.beginPath(); for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i]; if(a[0]&&b[0]&&(a[1].free||b[1].free)&&b[1].m-a[1].m===10){ox.moveTo(...a[0]);ox.lineTo(...b[0]);}} ox.stroke();
   const text=(t,x,y,col,font)=>{ox.font=font||'600 14px "Barlow Semi Condensed",sans-serif'; ox.lineJoin='round'; ox.strokeStyle='rgba(5,10,22,.75)'; ox.lineWidth=3.5; ox.strokeText(t,x,y); ox.fillStyle=col; ox.fillText(t,x,y);};
   const free=(x,y,w,h)=>{if(x<4||x+w>W-4||y<4) return false; for(const r of taken) if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1]) return false; taken.push([x,y,w,h]); return true;};
-  taken.push([0,H-54,W,54]);
+  taken.push([0,H-54,W,54]); if(!$('credit').hidden) taken.push([0,0,$('credit').offsetWidth+12,$('credit').offsetHeight+12]);
   // Motiv und Start
   const mark=(p,h,col,label,clear)=>{const w=toward(S.drone,p); if(w.d<3) return; const q=proj(place3(w,h,eye)); if(!q||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20) return;
     ox.globalAlpha=clear?1:.55; ox.lineWidth=5; ox.strokeStyle='rgba(5,10,22,.7)'; ox.beginPath(); ox.arc(q[0],q[1],11,0,7); ox.stroke(); ox.lineWidth=2.5; ox.strokeStyle=col; ox.stroke(); ox.fillStyle=col; ox.beginPath(); ox.arc(q[0],q[1],2.5,0,7); ox.fill();
@@ -1005,6 +1107,11 @@ function osmTile(z,x,y){
   const k=z+'/'+x+'/'+y; let i=osmTiles.get(k); if(i) return i.complete&&i.naturalWidth?i:null;
   i=new Image(); i.onload=()=>drawMap(); i.src='https://tile.openstreetmap.org/'+k+'.png'; if(osmTiles.size>200) osmTiles.delete(osmTiles.keys().next().value); osmTiles.set(k,i); return null;
 }
+const photoBy=new Set(), photoNow=new Map();
+function photoShown(z,x,y){                  // Luftbildkachel für die Karte, sobald sie da ist
+  const k=z+'/'+x+'/'+y, t=photoNow.get(k); if(t!==undefined) return t; photoNow.set(k,null); if(photoNow.size>90) photoNow.delete(photoNow.keys().next().value);
+  photoTile(z,x,y).then(p=>{if(!p) return; for(const b of p.by) photoBy.add(b); photoNow.set(k,p.img); drawMap();},()=>photoNow.delete(k)); return null;
+}
 // Grundriss des Bildes auf dem Gelände: Strahlen durch den Bildrand bis zum Boden
 let foot={key:'',pts:[]};
 function footprint(){
@@ -1037,11 +1144,11 @@ function drawMap(){
     map.queued=false; const {w,h}=mapSize(), d=Math.min(2,devicePixelRatio||1); if(!w||!ready) return;
     if(mapC.width!==Math.round(w*d)||mapC.height!==Math.round(h*d)){mapC.width=Math.round(w*d);mapC.height=Math.round(h*d);}
     mc.setTransform(d,0,0,d,0,0); mc.fillStyle='#c9d3de'; mc.fillRect(0,0,w,h);
-    const sc=256*2**map.z, left=map.u*sc-w/2, top=map.v*sc-h/2, osm=world&&S.osm; let made=0, more=false;
+    const sc=256*2**map.z, left=map.u*sc-w/2, top=map.v*sc-h/2, view=world?S.layer:'relief', osm=view==='osm'; let made=0, more=false;
     const layer=(get,tz,slow)=>{const n=2**tz, ts=sc/n; for(let y=Math.max(0,Math.floor(top/ts));y<=Math.min(n-1,Math.floor((top+h)/ts));y++) for(let x=Math.floor(left/ts);x<=Math.floor((left+w)/ts);x++){
       const X=((x%n)+n)%n; if(slow&&!reliefTiles.has(tz+'/'+X+'/'+y)&&++made>2){more=true;continue;} const t=get(tz,X,y); if(t) mc.drawImage(t,x*ts-left,y*ts-top,ts+.6,ts+.6);}};
-    if(osm) layer(osmTile,clamp(Math.round(map.z+(d>1?.6:0)),2,18)); else layer(reliefTile,clamp(Math.round(map.z),6,world?15:13),true);
-    $('osmNote').hidden=!osm;
+    if(osm) layer(osmTile,clamp(Math.round(map.z+(d>1?.6:0)),2,18)); else{if(view!=='img'||map.z<8) layer(reliefTile,clamp(Math.round(map.z),6,world?15:13),true); if(view==='img'){const z=clamp(Math.round(map.z+(d>1?.6:0)),6,19), M=mapPoint(w/2,h/2), fine=PHOTO.some(s=>M.lon>s.box[0]&&M.lon<s.box[2]&&M.lat>s.box[1]&&M.lat<s.box[3]); if(z>14) layer(photoShown,14); layer(photoShown,fine?z:Math.min(z,14));}}
+    if($('osmNote').dataset.v!==view+[...photoBy]){$('osmNote').dataset.v=view+[...photoBy]; $('osmNote').hidden=view==='relief'; creditOf(osm?new Set(['osm']):photoBy,$('osmNote'));}
     const sun=sunAt(S.t,S.drone), P2=p=>[E.mercU(p.lon)*sc-left,E.mercV(p.lat)*sc-top];
     if(S.shade){if(sun.alt<-0.8){mc.fillStyle='rgba(14,24,66,.46)';mc.fillRect(0,0,w,h);} else if(map.shade){const g=map.shade.g; mc.imageSmoothingEnabled=true; mc.drawImage(map.shade.c,g.u0*sc-left,g.v0*sc-top,g.nx*g.du*sc,g.ny*g.du*sc);}}
     const fog=fogShown(); if(fog&&ORD.length){                    // alles unterhalb der Obergrenze liegt im Nebel
@@ -1110,7 +1217,7 @@ function syncControls(){
   $('hudText').textContent=nf(Math.round(S.alt))+' m   '+Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw)+'   '+nf(Math.round(S.pitch)||0)+'°'; $('aimBtn').setAttribute('aria-pressed',String(S.follow)); $('aimBtn').textContent=S.follow?'Motiv im Blick':'Zum Motiv';
   $('model').value=S.model; $('tallBox').hidden=!m.tall; for(const [id,v] of [['fmtSeg',S.fmt],['zoomSeg',String(S.zoom)],['tallSeg',S.tall?'1':'0'],['tapSeg',S.tap]]) for(const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===v));
   $('camNote').textContent='Feste Blende f/'+nf(m.f,1)+', Neigung '+nf(m.lo)+'° bis '+m.hi+'°.'+(S.model==='air2'?' Über 0° geht es nur, wenn der erweiterte Neigungsbereich eingeschaltet ist.':'')+(S.zoom>1?' Der Ausschnitt 2× entspricht 48 mm Kleinbild und kostet Auflösung.':'');
-  $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); $('layerBtn').textContent=S.osm?'Relief zeigen':'Karte zeigen'; $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
+  $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); for(const b of $('layerSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===S.layer)); for(const b of $('surfSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===surfMode())); $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
 }
 function apply(o){
   if(!ready) return; computeFacts(); computeSite(); if(S.follow) aim();
@@ -1163,7 +1270,7 @@ function takeLink(){                        // Ort, Zeit, Blick und Nebel aus de
 }
 function restore(){
   const pt=p=>p&&Math.abs(p.lat)<=85&&Math.abs(p.lon)<=180&&typeof p.lat==='number'&&typeof p.lon==='number';
-  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!TABS.includes(S.tab)) S.tab='Map'; if(!['auto','sim','off'].includes(S.fog)) S.fog='auto'; S.fogH=clamp(S.fogH,300,3000); if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300);}}catch(e){}
+  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!TABS.includes(S.tab)) S.tab='Map'; if(!['osm','img','relief'].includes(S.layer)) S.layer='osm'; if(!['img','map','land'].includes(S.surf)) S.surf='img'; if(!['auto','sim','off'].includes(S.fog)) S.fog='auto'; S.fogH=clamp(S.fogH,300,3000); if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300);}}catch(e){}
   if(!S.drone) S.drone={...S.start};
   if(!isFinite(S.t)||!S.t){const d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes()).getTime();} else if(S.t<Date.now()-86400000){const o=new Date(S.t),d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();}
 }
@@ -1188,7 +1295,8 @@ function restore(){
   for(const k of ['alt','yaw','pitch']) $(k).addEventListener('input',e=>setV(k,+e.target.value));
   document.querySelectorAll('.sl button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.s,Math.round(S[b.dataset.s])+ +b.dataset.d)));
   $('zIn').addEventListener('click',()=>mapZoom(.7)); $('zOut').addEventListener('click',()=>mapZoom(-.7)); $('fitBtn').addEventListener('click',fitMap);
-  $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});}); $('layerBtn').addEventListener('click',()=>{S.osm=!S.osm;apply({});});
+  $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});});
+  $('layerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.layer=b.dataset.v;apply({});}}); $('surfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.surf=b.dataset.v;apply({});loadSkin();}});
   $('fogSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.fog=b.dataset.v;apply({});}}); $('fogH').addEventListener('input',e=>{S.fogH=+e.target.value;apply({});});
   addEventListener('online',()=>{wx.fail=0;wantWx();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden) wantWx();});
   addEventListener('hashchange',()=>{if(takeLink()){placeOpen(false);sizeStage();openPlace(false);}});

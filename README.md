@@ -6,8 +6,8 @@ Planer für Drohnenfotos in den Bergen: Gratflug zeigt vor dem Start, was die Dr
 
 ## Was die App zeigt
 
-- **Vorschau** aus der Drohne mit echtem Gelände, Gipfelnamen, Sonnenbahn, Licht und Schatten. Ziehen dreht und neigt die Kamera.
-- **Karte** mit Start, Drohne, Motiv, Bildausschnitt am Boden, Sonnenrichtung und Schatten der Berge. Alle drei Punkte lassen sich antippen oder ziehen.
+- **Vorschau** aus der Drohne mit echtem Gelände, Gipfelnamen, Sonnenbahn, Licht und Schatten. Ziehen dreht und neigt die Kamera. Als Oberfläche gibt es Luftbild, Straßenkarte oder nur das Gelände; Seen spiegeln den Himmel.
+- **Karte** (Straßenkarte, Luftbild oder Relief) mit Start, Drohne, Motiv, Bildausschnitt am Boden, Sonnenrichtung und Schatten der Berge. Alle drei Punkte lassen sich antippen oder ziehen.
 - **Flugwerte:** Höhe über Grund, Entfernung und Sichtlinie zum Start, Abstand zum nächsten Boden mit Hinweis ab 120 m
 - **Licht:** wann die Sonne das Motiv über den Bergen wirklich trifft, von welcher Seite sie kommt und welche halbe Stunde am schönsten ist. Liegt das Motiv im Winterschatten, steht dort der nächste Tag mit Sonne.
 - **Wetter in Flughöhe:** Wind an der Drohne, Böen im Vergleich zur Windgrenze des Modells, Temperatur, Niederschlag und Wolken, mit einem Urteil für die gewählte Stunde. Der schmale Streifen unter der Zeitleiste zeigt den ganzen Tag, eine Liste die nächsten 7 Tage mit dem schönsten Licht.
@@ -30,11 +30,12 @@ Ein Doppelklick auf `index.html` reicht nicht, der Browser lädt dann den Ordner
 
 ## Ohne Empfang
 
-Den Ort einmal mit Empfang öffnen. Seite, Gelände und Gipfelnamen bleiben dann im Browser gespeichert, die Straßenkarte nicht: Ohne Netz hilft die Ansicht „Relief“. Das Gebiet 47–48° N, 11–12° O ist immer dabei. Vom Wetter bleibt die letzte geladene Vorhersage mit Uhrzeit gespeichert. Browser dürfen gespeicherte Daten nach längerer Pause löschen.
+Den Ort einmal mit Empfang öffnen. Seite, Gelände, Luftbilder und Gipfelnamen bleiben dann im Browser gespeichert, die Straßenkarte nicht: Ohne Netz helfen die Ansichten „Luftbild“ und „Relief“. Das Gebiet 47–48° N, 11–12° O ist immer dabei. Vom Wetter bleibt die letzte geladene Vorhersage mit Uhrzeit gespeichert. Browser dürfen gespeicherte Daten nach längerer Pause löschen.
 
 ## Genauigkeit und Grenzen
 
-- Die Vorschau zeigt nur Gelände. **Häuser, Bäume, Seen und Leitungen fehlen.** Wald, Fels und Schnee sind nach Höhe, Steilheit und Jahreszeit angedeutet.
+- Luftbild und Karte liegen flach auf dem Gelände: **Häuser und Bäume haben keine Höhe, Leitungen fehlen.** Schnee ist nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels.
+- Scharfe amtliche Luftbilder gibt es für Bayern, Österreich und die Schweiz. Überall sonst kommen Satellitenbilder mit etwa 10 m je Bildpunkt, in der Nähe sind sie unscharf. Die Aufnahmen stammen aus verschiedenen Jahren, meist aus dem Sommer.
 - Das Höhenraster liegt in der Nähe je nach Quelle bei etwa 5 bis 50 m. Scharfe Grate sind abgerundet. Plane beim Abstand zum Boden immer Reserve ein.
 - Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Das Motiv ist dabei ein einzelner Punkt, nicht die ganze Bergflanke.
 - Wind in Flughöhe: Zwischenwert der Vorhersage für 10, 80, 120 und 180 m über Grund. Steht die Drohne frei über einem Grat, zählt der Wind der freien Luft in dieser Höhe. Als Böe gilt der Vorhersagewert, mindestens aber 20 % mehr als der Wind. Hangwind, Düsen und Leewirbel kennt das Modell nicht. Das Urteil ist eine Hilfe beim Planen, vor Ort entscheidest du.
@@ -43,7 +44,7 @@ Den Ort einmal mit Empfang öffnen. Seite, Gelände und Gipfelnamen bleiben dann
 
 ## Internet und Daten
 
-Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen (GitHub), Karte (tile.openstreetmap.org), Wetter und Nebel (Open-Meteo) und auf Suche hin Ortsnamen (Nominatim). Diese Dienste sehen die übliche Verbindung, die angefragten Kacheln, die Koordinaten der Drohne für das Wetter und den Suchtext. Deine Planung bleibt im Browser. Der Link nach Gratlicht enthält Ort, Zeit und Blickrichtung.
+Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen (GitHub), Karte (tile.openstreetmap.org), Luftbilder (basemap.at, swisstopo, Bayerische Vermessungsverwaltung, EOX), Wetter und Nebel (Open-Meteo) und auf Suche hin Ortsnamen (Nominatim). Diese Dienste sehen die übliche Verbindung, die angefragten Kacheln, die Koordinaten der Drohne für das Wetter und den Suchtext. Deine Planung bleibt im Browser. Der Link nach Gratlicht enthält Ort, Zeit und Blickrichtung.
 
 ## Quellen und Lizenzen
 
@@ -51,6 +52,8 @@ Geladen werden: Schrift (Google Fonts), Geländekacheln (Amazon S3), Gipfelnamen
 - **Höhendaten in der Ferne (Ordner `data`):** [© Mapterhorn](https://mapterhorn.com/attribution) aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen, Liste und Lizenzen dort; umgerechnet und gerundet
 - **Weltweite Geländekacheln:** [Tilezen/Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - **Karte und Ortssuche:** © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende
+- **Luftbilder:** [basemap.at](https://basemap.at/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)), © [swisstopo](https://www.swisstopo.admin.ch/), [Bayerische Vermessungsverwaltung](https://geodaten.bayern.de/) (CC BY 4.0)
+- **Satellitenbilder:** [EOxCloudless](https://cloudless.eox.at/) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), nur für nicht kommerzielle Nutzung
 - **Gipfelnamen:** © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), aufbereitet von [caelis-landmarks](https://github.com/Dazix/caelis-landmarks); `data/peaks.json` ist ein gefilterter Auszug daraus und steht ebenfalls unter der ODbL
 - **Wetter und Nebel:** [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), kostenlos für nicht kommerzielle Nutzung
 - **Kamera- und Winddaten der Drohnen:** technische Angaben von DJI
