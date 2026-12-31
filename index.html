@@ -83,9 +83,10 @@ main{display:block}
 #hudText{white-space:pre;background:rgba(5,8,15,.66);border-radius:6px;padding:6px 9px;font-variant-numeric:tabular-nums}
 #hud div{display:flex;gap:6px;flex:none}
 #hud button{pointer-events:auto;background:rgba(5,8,15,.66);color:#fff;font-size:15px;padding:0 12px;flex:none}
-@media(max-width:350px){#hud{gap:4px}#hudText{font-size:13px;padding:6px}#hud #aimBtn{padding:0 7px}}
+@media(max-width:350px){#when #clock{font-size:28px}#hud{gap:4px}#hudText{font-size:13px;padding:6px}#hud #aimBtn{padding:0 7px}}
 #hud .ic{width:44px;padding:0;display:grid;place-items:center}#hud .ic svg{width:22px;height:22px}
 #hud #aimBtn[aria-pressed=true]{background:var(--pad);color:var(--padInk)}
+#cloudChip{position:absolute;right:8px;top:8px;min-height:44px;background:rgba(5,8,15,.66);color:#fff;font:600 15px/1.2 var(--num);padding:0 12px;border-radius:8px}#cloudChip:disabled{opacity:1;min-height:30px;font-size:13px}
 #credit{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);background:rgba(5,8,15,.6);color:#fff;border-radius:6px;font-size:13px;line-height:1.35}
 #credit summary{list-style:none;cursor:pointer;padding:5px 9px}#credit summary::-webkit-details-marker{display:none}#credit p{padding:0 9px 7px}#credit a{color:#cfe0ff}
 #busy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0f1e38;color:#fff;padding:20px;text-align:center}
@@ -98,6 +99,7 @@ main{display:block}
       <canvas id="gl"></canvas><img id="shotImg" alt="" hidden><canvas id="ov"></canvas>
     </div>
     <div id="hud"><span id="hudText"></span><div><button id="markBtn" class="ic" type="button" aria-label="Dieses Bild merken" title="Dieses Bild merken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button><button id="aimBtn" type="button" aria-pressed="true">Motiv im Blick</button></div></div>
+    <button id="cloudChip" type="button" hidden></button>
     <details id="credit" hidden><summary>© Quellen</summary><p></p></details>
     <div id="busy"><span id="busyText">Gelände wird geladen …</span><progress id="busyBar" max="1"></progress></div>
   </section>
@@ -140,7 +142,7 @@ main{display:block}
 .mb button{width:44px;padding:0;background:var(--bg);font-size:20px;box-shadow:0 1px 4px rgba(5,12,28,.35)}
 #mapTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 #fogObs{margin:6px 0 14px}#hugBtn{margin-bottom:4px}#hugBox{margin:12px 0 0}#hugText{margin-top:8px}#hugWarn{margin-top:10px}#fogList{margin-top:14px}
-#houseBtn[aria-pressed=true],#hugBtn[aria-pressed=true],#mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+#houseBtn[aria-pressed=true],#cloudBtn[aria-pressed=true],#hugBtn[aria-pressed=true],#mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
 #osmNote{position:absolute;left:0;bottom:0;max-width:100%;line-height:1.3;background:rgba(255,255,255,.85);color:#0c1b33;font-size:13px;padding:1px 6px}
 #osmNote a{color:#0c1b33}
 #facts,#trip dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:16px 0 0}
@@ -196,7 +198,7 @@ main{display:block}
 .lab{display:block;font-weight:500;margin-bottom:4px}
 </style>
   <section id="pCam" class="panel" role="tabpanel" aria-labelledby="tabCam" hidden>
-    <div id="surfBox" style="margin-bottom:20px" hidden><span class="lab">Oberfläche in der Vorschau</span><div class="seg" id="surfSeg" role="group" aria-label="Oberfläche in der Vorschau"><button type="button" data-v="img">Luftbild</button><button type="button" data-v="map">Karte</button><button type="button" data-v="land">Gelände</button></div><div class="act"><button id="houseBtn" type="button" aria-pressed="true">Häuser in 3D</button></div><p id="houseNote" class="fine" style="margin-top:6px" role="status"></p></div>
+    <div id="surfBox" style="margin-bottom:20px" hidden><span class="lab">Oberfläche in der Vorschau</span><div class="seg" id="surfSeg" role="group" aria-label="Oberfläche in der Vorschau"><button type="button" data-v="img">Luftbild</button><button type="button" data-v="map">Karte</button><button type="button" data-v="land">Gelände</button></div><div class="act"><button id="houseBtn" type="button" aria-pressed="true">Häuser in 3D</button><button id="cloudBtn" type="button" aria-pressed="true">Wolken laut Vorhersage</button></div><p id="houseNote" class="fine" style="margin-top:6px" role="status"></p></div>
     <div class="sl"><label for="alt">Höhe über Start <output id="altO"></output></label><div><button type="button" data-s="alt" data-d="-5" aria-label="5 Meter tiefer">−</button><input id="alt" type="range" min="-100" max="300" step="1"><button type="button" data-s="alt" data-d="5" aria-label="5 Meter höher">+</button></div></div>
     <div class="sl"><label for="yaw">Blickrichtung <output id="yawO"></output></label><div><button type="button" data-s="yaw" data-d="-5" aria-label="5 Grad nach links">−</button><input id="yaw" type="range" min="0" max="359" step="1"><button type="button" data-s="yaw" data-d="5" aria-label="5 Grad nach rechts">+</button></div></div>
     <div class="sl"><label for="pitch">Neigung <output id="pitchO"></output></label><div><button type="button" data-s="pitch" data-d="-5" aria-label="5 Grad nach unten">−</button><input id="pitch" type="range" min="-90" max="24" step="1"><button type="button" data-s="pitch" data-d="5" aria-label="5 Grad nach oben">+</button></div></div>
@@ -322,7 +324,7 @@ footer p{margin:0 0 10px;max-width:70ch}
 </main>
 
 <footer><details><summary>Genauigkeit und Quellen</summary>
-  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten, Luftbild oder Karte liegen darauf. Die Häuser stammen aus OpenStreetMap: Der Grundriss stimmt meist, Dachform und viele Höhen sind geschätzt. Bäume haben keine Höhe, Leitungen und Kräne fehlen. Der Schnee ist nur nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein.</p>
+  <p class="fine">Die Vorschau zeigt das Gelände aus Höhendaten, Luftbild oder Karte liegen darauf. Die Häuser stammen aus OpenStreetMap: Der Grundriss stimmt meist, Dachform und viele Höhen sind geschätzt. Bäume haben keine Höhe, Leitungen und Kräne fehlen. Der Schnee ist nur nach Höhe, Steilheit und Jahreszeit angedeutet, in der Ansicht „Gelände“ auch Wald und Fels. In der Nähe liegt das Raster je nach Quelle bei etwa 5 bis 50 m, scharfe Grate sind deshalb etwas abgerundet. Plane beim Abstand zum Boden immer Reserve ein. Wolken erscheinen in der Vorschau so dicht und so hoch, wie sie vorhergesagt sind, Form und Lage der einzelnen Wolken sind erfunden.</p>
   <p class="fine">Sonnenzeiten gelten für klaren Himmel und stimmen meist auf wenige Minuten. Uhrzeiten stehen in der Zeitzone deines Geräts.</p>
   <p class="fine" id="srcBundle">Höhendaten in dieser Fassung: AW3D30, Originaldaten bereitgestellt von JAXA, © JAXA; <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a> aus Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA, alle Rechte vorbehalten) und amtlichen Geländemodellen; umgerechnet und gerundet.</p>
   <p class="fine">Weltweite Höhendaten: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen/Mapzen Terrain Tiles</a>. Gipfelnamen, Karte und Ortssuche: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Gipfel aufbereitet von <a href="https://github.com/Dazix/caelis-landmarks" target="_blank" rel="noopener">caelis-landmarks</a>. Häuser: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Kamera-, Wind- und Akkudaten der Drohnen: Angaben von DJI.</p>
@@ -500,7 +502,7 @@ const MODELS={
   mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true,hover:30,up:5,down:5,fast:16},
   mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,wind:12,tall:true,hover:31,up:5,down:5,fast:18}};
 const KEY='gratflug-v1';
-let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',houses:true,zones:true,fly:{type:'back',len:{orbit:360,back:80,up:60,side:80},climb:0,speed:4,dir:1},shade:true,tab:'Map',fog:'auto',fogH:1200,hug:false,gap:30}, TABS=['Map','Cam','Light','Wx','List'];
+let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',houses:true,clouds:true,zones:true,fly:{type:'back',len:{orbit:360,back:80,up:60,side:80},climb:0,speed:4,dir:1},shade:true,tab:'Map',fog:'auto',fogH:1200,hug:false,gap:30}, TABS=['Map','Cam','Light','Wx','List'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const E=createEngine();
 let ORD=[], world=null, ready=false;       // ORD: Höhenstufen, feinste zuerst; world: Geländekacheln aus dem Netz erreichbar
@@ -645,10 +647,10 @@ const NA=1200, RINGS=(()=>{const r=[0,4]; while(r[r.length-1]<125000) r.push(r[r
 const LA=NA/2+1, LR=NR>>1;                  // Netz für Licht und Schatten, halb so fein
 const SKZ=9, SKN=11, SKS=1024;             // Bildstufen für Luftbild und Karte: gröbste Zoomstufe, Anzahl, Pixel je Stufe
 const glC=$('gl'), ovC=$('ov'), ox=ovC.getContext('2d');
-let gl=null, P={}, meshOk=false;
+let gl=null, P={}, meshOk=false, noiseTex=null;
 const COMMON=`#version 300 es
 precision highp float; precision highp int;
-uniform vec3 uSun,uSunCol,uZen,uHor,uAmb; uniform float uExp,uGlow,uIn;
+uniform vec3 uSun,uSunCol,uZen,uHor,uAmb,uDeck; uniform vec2 uBase; uniform float uExp,uGlow,uIn;
 vec3 sky(vec3 d){float h=clamp(d.z,0.,1.),c=max(dot(d,uSun),0.);vec3 k=mix(uHor,uZen,1.-exp(-h*3.6));
  float low=exp(-h*7.);k+=uGlow*vec3(1.,.42,.12)*(pow(c,5.)*low*.55+pow(c,40.)*.5);k+=uSunCol*(pow(c,350.)*.12);return k;}
 vec3 tone(vec3 c){c=1.-exp(-c*uExp);return pow(c,vec3(1./2.2));}
@@ -686,6 +688,7 @@ vec3 air(vec3 lit,float d,vec3 dir,float z){      // Dunst mit der Entfernung un
   if(cov>0.){float sl=(mix(.5,wave(w+normalize(uSun.xy+1e-4)*70.),far)-n0);
    vec3 F=vec3(.84,.87,.92)*(uAmb*(1.3+(n0-.5)*1.1)+uSunCol*(.17+.55*max(uSun.z,0.))*clamp(1.-sl*8.,.2,2.2));
    C=mix(C,mix(F,hz,1.-exp(-t/uVis)),cov);}}
+ if(uBase.y>0.) C=mix(C,uDeck*.97,uBase.y*smoothstep(-40.,120.,z-uBase.x+(wave(vW.xy+uOff)-.5)*190.));      // Hänge, die in die Wolkendecke ragen
  return C;}
 `;
 const FS=COMMON+SHARED+`in vec2 vG;
@@ -745,11 +748,26 @@ precision mediump float; void main(){}`;
 const VS2=`#version 300 es
 precision highp float; uniform vec3 uF,uR,uU; uniform vec2 uT; out vec3 vD;
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=uF+uR*p.x*uT.x+uU*p.y*uT.y;gl_Position=vec4(p,.99999,1.);}`;
-const FS2=COMMON+`in vec3 vD; out vec4 o; void main(){vec3 d=normalize(vD);vec3 c=sky(d);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunCol*6.*(1.-smoothstep(.0045,.0060,a));if(uIn>.5) c=uAmb*1.05+uSunCol*.1;o=vec4(tone(c),1.);}`;
+// Wolken: drei flache Schichten (hoch, mittel, tief), jede bedeckt so viel Himmel wie vorhergesagt. Form und Lage sind erfunden.
+const FS2=COMMON+`in vec3 vD; out vec4 o; uniform highp sampler2D uNoise; uniform float uCl; uniform vec4 uL[3],uM[3]; uniform vec2 uN[3]; uniform vec3 uHor2,uWhite,uWarm;      // uL: Höhe über dem Auge, 1/Maßstab, Schwelle, Weichheit; uM: Bedeckung fern, Deckkraft, Morgenrot, Dichte
+vec2 turn(vec2 p,int i){float a=i==0?.9:i==1?.4:0.,c=cos(a),s=sin(a);p=vec2(c*p.x-s*p.y,s*p.x+c*p.y);p.x*=i==0?.3:i==1?.75:1.;return p;}
+float rank(vec2 q){return textureLod(uNoise,q/256.,0.).r;}
+void main(){vec3 d=normalize(vD);vec3 c=sky(d);float a=acos(clamp(dot(d,uSun),-1.,1.));c+=uSunCol*6.*(1.-smoothstep(.0045,.0060,a));
+ if(uCl>.5&&d.z>-.06){
+  float hl=max(length(d.xy),1e-4),T=clamp(d.z/hl,-.03,200.),K=${CURV.toExponential(6)};vec2 g=d.xy/hl,sg=uSun.xy/max(length(uSun.xy),1e-4);
+  float near=exp((dot(d,uSun)-1.)*28.),side=.5+.5*dot(g,sg),glow=side*side*side*exp(-max(d.z,0.)*2.4);vec3 C=vec3(0.);float A=0.;
+  for(int i=0;i<3;i++){
+   if(uL[i].x<=0.) continue;float H=uL[i].x,D=2.*H/(T+sqrt(T*T+4.*K*H)),fade=exp(-D/(H*17.)),lo=uL[i].z,sf=uL[i].w;
+   vec2 q=turn(g*D*uL[i].y,i)+uN[i];float n=rank(q),u=clamp((n+(rank(q*3.7+91.)-.5)*.09-lo)/sf,0.,1.);u=u*u*(3.-2.*u);
+   float dens=mix(uM[i].x,u,fade),core=clamp((n-lo)/(1.001-lo),0.,1.),slope=(n-rank(q+turn(sg*2.2,i)))*fade,hz=(1.-exp(-D/140000.))*.62,k=dens*uM[i].y,warm=uM[i].z*(.16+.84*glow)*(i==2?.7:.85);
+   vec3 body=mix(uWhite,uDeck,uM[i].w),b=mix(body*(1.+(.2-.56*core*fade)*(i==0?.3:1.)+slope*1.5),uWarm,warm)+uSunCol*near*.16*(1.-.8*dens);
+   C=C*(1.-k)+mix(b,uHor2,hz)*k;A=A*(1.-k)+k;}
+  c=c*(1.-A)+C;}
+ if(uIn>.5) c=uAmb*1.05+uSunCol*.1;o=vec4(tone(c),1.);}`;
 function initGL(){
-  gl=glC.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}); if(!gl) return false;
+  gl=glC.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}); if(!gl) return false; noiseTex=null;
   const prog=(v,f)=>{const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);} gl.linkProgram(p);
-    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn','uTex','uS','uOn','uMode','uShade','uA','uB','uC','uCast','uCam']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
+    const u={}; for(const n of ['uSun','uSunCol','uZen','uHor','uAmb','uExp','uGlow','uEye','uF','uR','uU','uT','uLight','uOff','uSnow','uTree','uVis','uFog','uIn','uTex','uS','uOn','uMode','uShade','uA','uB','uC','uCast','uCam','uDeck','uBase','uNoise','uCl','uL','uM','uN','uHor2','uWhite','uWarm']) u[n]=gl.getUniformLocation(p,n); return {p,u};};
   P={land:prog(VS,FS),sky:prog(VS2,FS2),house:prog(VS3,FS3),cast:prog(VS4,FS4),vao:gl.createVertexArray(),empty:gl.createVertexArray(),pos:gl.createBuffer(),tex:gl.createTexture()};
   gl.bindVertexArray(P.vao); gl.bindBuffer(gl.ARRAY_BUFFER,P.pos);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,28,20);
@@ -1021,11 +1039,11 @@ function sizeStage(){
 }
 function draw(){
   if(!ready) return;
-  const C=camera(), Q=pose(), here=!meshAt||(meshAt.lat===S.drone.lat&&meshAt.lon===S.drone.lon), eye=here?shownEye=Q.eye:shownEye, fog=fogShown(), inside=fog>0&&eye<fog+15, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
+  const C=camera(), Q=pose(), here=!meshAt||(meshAt.lat===S.drone.lat&&meshAt.lon===S.drone.lon), eye=here?shownEye=Q.eye:shownEye, fog=fogShown(), inside=fog>0&&eye<fog+15, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), sky=inside?null:cloudsShown(sun,eye), kl=sky?cloudLight(k,sky,sun.alt):k, dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
   if(gl&&!gl.isContextLost()){
     gl.viewport(0,0,glC.width,glC.height); gl.clearColor(.06,.12,.22,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const common=u=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,k.exp);gl.uniform1f(u.uGlow,k.glow);gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);gl.uniform2f(u.uCam,Q.x,Q.y);};
-    gl.useProgram(P.sky.p); common(P.sky.u); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    const common=(u,k=kl)=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform3fv(u.uDeck,kl.deck||[0,0,0]);gl.uniform2f(u.uBase,sky?sky.base:0,sky?sky.soak:0);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,kl.exp);gl.uniform1f(u.uGlow,k===kl?kl.glow:k.glow*(sky?.3+.7*sky.free:1));gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);gl.uniform2f(u.uCam,Q.x,Q.y);};
+    gl.useProgram(P.sky.p); common(P.sky.u,k); cloudUniforms(P.sky.u,sky,kl,sun,Q); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     if(meshOk){
       const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); if(housesShown()) castHouses(dir); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); skinUniforms(u); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
       gl.uniform2f(u.uOff,(E.mercU(meshAt.lon)*c0)%65536,(-E.mercV(meshAt.lat)*c0)%65536);
@@ -1038,7 +1056,51 @@ function draw(){
       gl.bindVertexArray(null);
     }
   }
-  drawOverlay(C,eye,fog,inside);
+  cloudChip(sky); drawOverlay(C,eye,fog,inside,sky&&sky.thick>=.6?dir:null,!!sky&&sky.soak>.5);
+}
+// Wolken nach der Vorhersage
+const CLOUD=[{k:'high',m:120,soft:.8,max:.52,night:.42,v:1.6,o:[91,37],a:.9,x:.3},{k:'mid',m:58,soft:.5,max:.9,night:.8,v:1.1,o:[17,143],a:.4,x:.75},{k:'low',m:23,soft:.32,max:.97,night:.9,v:.7,o:[0,0],a:0,x:1}];
+function cloudsAt(t){                       // Bedeckung tief, mittel, hoch von 0 bis 1, zwischen zwei Stunden gemischt, null ohne Vorhersage
+  const c=wx.cols&&wx.cols[0]; if(!c) return null; const x=(t-c.t0)/3600000; if(x<-.5||x>c.n-.5) return null; const i=clamp(Math.floor(x),0,c.n-1), w=clamp(x-i,0,1), at=k=>{const a=val(c,k,i),b=i+1<c.n?val(c,k,i+1):null;return a===null?null:(b===null?a:a+(b-a)*w)/100;};
+  const all=at('cloud_cover'), low=at('cloud_cover_low')||0; let mid=at('cloud_cover_mid'), high=at('cloud_cover_high'); if(all===null) return null;
+  if(mid===null&&high===null) mid=clamp(1-(1-all)/Math.max(.001,1-low),0,1);      // gespeicherte Vorhersage ohne Stockwerke
+  return {all,low,mid:mid||0,high:high||0,elev:c.elev,lift:125*Math.max(0,(at('temperature_2m')||0)-(at('dew_point_2m')||0))*100};
+}
+function cloudsShown(sun,eye){              // was davon über der Drohne hängt
+  const c=S.clouds?cloudsAt(S.t):null; if(!c) return null; const F=S.fog==='off'?fogAt(S.t,{cols:wx.cols,hours:fogHours,gs:ground(S.start),eye}):fogFrom(eye), over=!!F&&F.where==='over', under=!!F&&F.where==='under';
+  const low=over?0:c.low*(under?1:1-smooth(eye,2400,3200)), {mid,high}=c, all=over?1-(1-mid)*(1-high):c.all, base=under?F.base:c.elev+clamp(c.lift,350,2400); if(Math.max(low,mid,high)<.05) return null;
+  const side=wx.cols.slice(1).filter(q=>q.az!==null&&Math.abs(angDiff(q.az,sun.az))<50).map(q=>val(q,'cloud_cover_low',hourAt(q,S.t))).filter(x=>x!==null), gate=side.length?side.reduce((a,b)=>a+b)/side.length/100:low, s=x=>smooth(x,.12,.95);      // tiefe Sonne muss auch an den Wolken in der Ferne vorbei
+  const free=1-.9*smooth(gate,.35,.95)*(1-smooth(sun.alt,1,7)), thick=1-(1-low)*(1-.9*mid);
+  return {low,mid,high,all,base,free,thick,h:{low:Math.max(under?130:700,base-eye),mid:Math.max(900,4500-eye),high:Math.max(2500,9500-eye)},sun:(1-.96*s(low))*(1-.8*s(mid))*(1-.25*s(high))*free,ov:1-(1-.97*low)*(1-.8*mid)*(1-.25*high),soak:under&&S.fog==='auto'?smooth(low,.45,.85):0,word:thick>=.8?'hinter Wolken':thick>=.3?'zwischen Wolken':high>=.6?'hinter Schleierwolken':''};
+}
+function cloudLight(k,v,alt){               // Licht unter den Wolken: weniger Sonne, mehr gleichmäßiges Grau
+  const mix=(a,b,f)=>a.map((x,i)=>x+(b[i]-x)*f), lum=c=>.25*c[0]+.6*c[1]+.15*c[2], m=mix(k.hor,k.zen,.5), L=lum(m), deck=mix([L*.97,L,L*1.05],m,.3).map(x=>x*1.05), A=lum(k.amb), o=v.ov*.92;
+  return {deck,zen:mix(k.zen,deck,o),hor:mix(k.hor,deck.map(x=>x*1.08),o),sun:k.sun.map(x=>x*v.sun),amb:mix(k.amb,[A*1.27,A*1.3,A*1.36],v.ov*.9),glow:k.glow*(1-.95*v.ov)*(.3+.7*v.free),exp:k.exp*(1+.2*v.ov),white:deck.map(x=>x*(1+1.6*smooth(alt,-2,12))),warm:mix([1,.31,.2],[1,.62,.37],smooth(alt,-2,5)).map(x=>x*lum(k.hor)*1.6)};
+}
+function cloudEdge(c,soft){                 // Schwelle, bei der genau der Anteil c bedeckt ist
+  const G=x=>x<=0?0:x>=1?x-.5:x*x*x*(1-x/2); let a=-soft,b=1; for(let i=0;i<14;i++){const m=(a+b)/2; if(soft*(G((1-m)/soft)-G(-m/soft))>c) a=m; else b=m;} return (a+b)/2;
+}
+function cloudNoise(){                      // Kachel 256 × 256 ohne Naht. Die Werte sind Ränge, darum entspricht ein Anteil der Werte einem Anteil des Himmels
+  const N=256,o=new Float32Array(N*N); let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let c=5,w=1;c<=80;c*=2,w*=.52){const g=Float32Array.from({length:c*c},rnd),f=N/c; for(let y=0;y<N;y++) for(let x=0;x<N;x++){const u=x/f,v=y/f,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,p=a*a*(3-2*a),q=b*b*(3-2*b),i1=(i+1)%c,j1=(j+1)%c; o[y*N+x]+=w*((g[j*c+i]*(1-p)+g[j*c+i1]*p)*(1-q)+(g[j1*c+i]*(1-p)+g[j1*c+i1]*p)*q);}}
+  const t=new Float32Array(N*N); Uint32Array.from({length:N*N},(_,i)=>i).sort((a,b)=>o[a]-o[b]).forEach((i,k)=>{t[i]=k/(N*N);}); return t;
+}
+function cloudUniforms(u,v,kl,sun,Q){
+  gl.uniform1f(u.uCl,v?1:0); gl.uniform1i(u.uNoise,v?3:0); if(!v) return; gl.activeTexture(gl.TEXTURE3);
+  if(!noiseTex){noiseTex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,noiseTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,256,256,0,gl.RED,gl.FLOAT,cloudNoise()); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D,a,b);} else gl.bindTexture(gl.TEXTURE_2D,noiseTex);
+  gl.activeTexture(gl.TEXTURE0);
+  const L=[],M=[],N=[], alt=sun.alt, dark=1-smooth(alt,-10,-3), c0=CIRC*Math.cos(S.drone.lat*D2R), X=E.mercU(S.drone.lon)*c0+Q.x, Y=-E.mercV(S.drone.lat)*c0+Q.y, mod=x=>((x%256)+256)%256;
+  for(const q of CLOUD){
+    const c=v[q.k], thick=smooth(c,.35,.95), hue=q.k==='high'?smooth(alt,-6.5,-2)*(1-smooth(alt,3,10)):q.k==='mid'?smooth(alt,-5,-1.5)*(1-smooth(alt,3,9)):smooth(alt,-3,.5)*(1-smooth(alt,3,9));
+    L.push(c>=.03?v.h[q.k]:0,1/q.m,cloudEdge(c,q.soft),q.soft); M.push(1-(1-c)**1.5,q.max+(q.night-q.max)*dark,hue*v.free*(q.k==='low'?1-.6*thick:1-.6*v.low),q.k==='high'?.25:thick);
+    const x=X/q.m, y=Y/q.m, s=Math.sin(q.a), k=Math.cos(q.a); N.push(mod((k*x-s*y)*q.x+q.o[0]-S.t/1000*q.v/q.m),mod(s*x+k*y+q.o[1]));      // fest am Ort, mit der Uhrzeit ziehen sie weiter
+  }
+  gl.uniform4fv(u.uL,L); gl.uniform4fv(u.uM,M); gl.uniform2fv(u.uN,N); gl.uniform3fv(u.uHor2,kl.hor); gl.uniform3fv(u.uWhite,kl.white); gl.uniform3fv(u.uWarm,kl.warm);
+}
+let cloudSeen='';
+function cloudChip(v){                      // Schild im Bild, ein Tipp blendet die Wolken aus
+  const p=v?Math.round(v.all*100):0, gone=S.clouds&&!wx.cols&&world&&wx.fail&&Math.abs(S.t-Date.now()-259200000)<345600000, key=[p>=5?p:'',gone].join('|'); if(key===cloudSeen) return; cloudSeen=key;
+  const b=$('cloudChip'); b.hidden=!(p>=5||gone); b.disabled=!!gone; b.textContent=gone?'Ohne Wolken, Vorhersage fehlt':'Wolken '+p+'\u00a0%\u00a0\u00a0×'; b.setAttribute('aria-label',gone?b.textContent:'Wolken laut Vorhersage '+p+' Prozent. In der Vorschau ausblenden');
 }
 // Beschriftung über dem Bild
 let vis=[], path=[], visKey='', visId=0;
@@ -1057,7 +1119,7 @@ async function findVisible(){               // Gipfel und Sonnenbahn, die von de
   path=out; requestDraw();
 }
 let visTimer=0; const wantVisible=()=>{clearTimeout(visTimer);visTimer=setTimeout(findVisible,120);};
-function drawOverlay(C,eye,fog,inside){
+function drawOverlay(C,eye,fog,inside,veiled,solid){
   const d=Math.min(2,devicePixelRatio||1), W=ovC.width/d, H=ovC.height/d, taken=[]; ox.setTransform(d,0,0,d,0,0); ox.clearRect(0,0,W,H);
   const proj=v=>{const z=v[0]*C.f[0]+v[1]*C.f[1]+v[2]*C.f[2]; if(z<=0) return null; return [W/2*(1+(v[0]*C.r[0]+v[1]*C.r[1])/z/C.w),H/2*(1-(v[0]*C.u[0]+v[1]*C.u[1]+v[2]*C.u[2])/z/C.h)];};
   ox.strokeStyle='rgba(255,255,255,.28)'; ox.lineWidth=1; ox.beginPath(); for(const k of [1/3,2/3]){ox.moveTo(W*k,0);ox.lineTo(W*k,H);ox.moveTo(0,H*k);ox.lineTo(W,H*k);} ox.stroke();
@@ -1067,17 +1129,18 @@ function drawOverlay(C,eye,fog,inside){
   ox.strokeStyle='#ffc93c'; ox.lineWidth=2; ox.beginPath(); for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i]; if(a[0]&&b[0]&&(a[1].free||b[1].free)&&b[1].m-a[1].m===10){ox.moveTo(...a[0]);ox.lineTo(...b[0]);}} ox.stroke();
   const text=(t,x,y,col,font)=>{ox.font=font||'600 14px "Barlow Semi Condensed",sans-serif'; ox.lineJoin='round'; ox.strokeStyle='rgba(5,10,22,.75)'; ox.lineWidth=3.5; ox.strokeText(t,x,y); ox.fillStyle=col; ox.fillText(t,x,y);};
   const free=(x,y,w,h)=>{if(x<4||x+w>W-4||y<4) return false; for(const r of taken) if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1]) return false; taken.push([x,y,w,h]); return true;};
-  taken.push([0,H-54,W,54]); if(!$('credit').hidden) taken.push([0,0,$('credit').offsetWidth+12,$('credit').offsetHeight+12]);
-  const Fz=fogNow(), deck=Fz&&Fz.where==='under'?Fz.base+20:1e5;
+  taken.push([0,H-54,W,54]); if(!$('credit').hidden) taken.push([0,0,$('credit').offsetWidth+12,$('credit').offsetHeight+12]); if(!$('cloudChip').hidden) taken.push([W-$('cloudChip').offsetWidth-12,0,$('cloudChip').offsetWidth+12,$('cloudChip').offsetHeight+12]);
+  const Fz=fogNow(), deck=Fz&&Fz.where==='under'?Fz.base+20:1e5, clear=solid?1e5:Fz?Fz.top+100:0;      // clear: ab hier ragt ein Gipfel wieder aus den Wolken
+  if(veiled&&veiled[2]>-.01){const q=proj(veiled), s=path.reduce((a,b)=>!a||Math.abs(b.m-minuteOf())<Math.abs(a.m-minuteOf())?b:a,null); if(q&&s&&s.free) for(const [w,c,l] of [[4,'rgba(5,10,22,.6)',[]],[2,'#ffc93c',[3,3]]]){ox.lineWidth=w;ox.strokeStyle=c;ox.setLineDash(l);ox.beginPath();ox.arc(q[0],q[1],8,0,7);ox.stroke();ox.setLineDash([]);}}      // wo die Sonne hinter den Wolken steht
   // Motiv und Start
   const mark=(p,h,col,label,clear)=>{const w=toward(S.drone,p); if(w.d<3) return; const q=proj(place3(w,h,eye)); if(!q||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20) return;
     ox.globalAlpha=clear?1:.55; ox.lineWidth=5; ox.strokeStyle='rgba(5,10,22,.7)'; ox.beginPath(); ox.arc(q[0],q[1],11,0,7); ox.stroke(); ox.lineWidth=2.5; ox.strokeStyle=col; ox.stroke(); ox.fillStyle=col; ox.beginPath(); ox.arc(q[0],q[1],2.5,0,7); ox.fill();
     ox.font='600 15px "Barlow Semi Condensed",sans-serif'; const tw=ox.measureText(label).width, x=clamp(q[0]-tw/2,6,W-tw-6); let y=q[1]-18; if(y<18) y=q[1]+30; taken.push([x-3,y-15,tw+6,20],[q[0]-13,q[1]-13,26,26]); text(label,x,y,col,ox.font); ox.globalAlpha=1;};
-  if(S.motif){const seen=facts.motifSeen!==false, under=ground(S.motif)<fog-20, up=ground(S.motif)>deck&&ground(S.motif)<Fz.top+100; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(under?' (im Nebel)':up?' (in Wolken)':seen?'':' (verdeckt)'),seen&&!under);}
+  if(S.motif){const seen=facts.motifSeen!==false, under=ground(S.motif)<fog-20, up=ground(S.motif)>deck&&ground(S.motif)<clear; mark(S.motif,ground(S.motif)+3,'#ff8a42',(S.motif.name||'Motiv')+(under?' (im Nebel)':up?' (in Wolken)':seen?'':' (verdeckt)'),seen&&!under);}
   if(facts.dStart>25) mark(S.start,ground(S.start)+2,'#8db8ff','Start',facts.sight);
   // Gipfelnamen
   ox.textAlign='left'; let n=0; ox.font='600 14px "Barlow Semi Condensed",sans-serif';
-  for(const p of vis){if(n>=7) break; if(p.h<fog+20||p.h>deck&&p.h<Fz.top+100||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
+  for(const p of vis){if(n>=7) break; if(p.h<fog+20||p.h>deck&&p.h<clear||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
     ox.strokeStyle='rgba(255,255,255,.8)'; ox.lineWidth=1; ox.beginPath(); ox.moveTo(q[0],q[1]-2); ox.lineTo(q[0],q[1]-10); ox.stroke(); text(p.name,x,y,'#fff');}
   for(const [q,p] of pts) if(q&&p.free&&p.m%60===0&&q[0]>0&&q[0]<W&&q[1]>14&&q[1]<H){ox.fillStyle='#ffc93c'; ox.beginPath(); ox.arc(q[0],q[1],3,0,7); ox.fill(); const t=String(p.m/60); if(free(q[0]+5,q[1]-16,16,16)) text(t,q[0]+6,q[1]-4,'#ffd970');}
 }
@@ -1258,7 +1321,7 @@ function drawBar(){
 }
 function renderTime(){
   const m=minuteOf(), d=new Date(S.t); $('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes()); $('barIn').value=m; $('barIn').setAttribute('aria-valuetext',$('clock').textContent+' Uhr'); $('date').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  if(day){const a=day.alt[m], g=day.geo[m]; $('now').textContent=g<-12?'Nacht':g<-6?'Späte Dämmerung':g<-4?'Blaue Stunde':a<-0.8?'Dämmerung, Sonne unter dem Horizont':day.lit[m]?'Sonne auf dem Motiv, '+nf(Math.max(0,a))+'° hoch, '+({back:'Gegenlicht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(day.az[m],day.view)]:'Motiv im Schatten, Sonne '+nf(Math.max(0,a))+'° hoch';}
+  if(day){const a=day.alt[m], g=day.geo[m]; $('now').textContent=g<-12?'Nacht':g<-6?'Späte Dämmerung':g<-4?'Blaue Stunde':a<-0.8?'Dämmerung, Sonne unter dem Horizont':day.lit[m]?(()=>{const v=cloudsShown({alt:a,az:day.az[m]},eyeAlt());return v&&v.word?'Sonne '+v.word:'Sonne auf dem Motiv';})()+', '+nf(Math.max(0,a))+'° hoch, '+({back:'Gegenlicht',front:'im Rücken',left:'von links',right:'von rechts'})[sideOf(day.az[m],day.view)]:'Motiv im Schatten, Sonne '+nf(Math.max(0,a))+'° hoch';}
   setGl();
   drawBar(); if(yearSeen()) drawYear();
 }
@@ -1271,7 +1334,7 @@ function setGl(){                           // die Wege zu Gratlicht und Gassenl
 const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const WX_KEY='gratflug-wetter', PRESS=[1000,975,950,925,900,850,800,700], HEIGHTS=[10,80,120,180];
 const AIR=['temperature_2m','relative_humidity_2m','weather_code','cloud_cover_low','visibility',...PRESS.flatMap(p=>['relative_humidity_','temperature_','geopotential_height_'].map(k=>k+p+'hPa'))];
-const SITE=[...AIR,'dew_point_2m','precipitation','precipitation_probability','cloud_cover','wind_gusts_10m',...HEIGHTS.flatMap(h=>['wind_speed_'+h+'m','wind_direction_'+h+'m']),...PRESS.map(p=>'wind_speed_'+p+'hPa')];
+const SITE=[...AIR,'dew_point_2m','precipitation','precipitation_probability','cloud_cover','cloud_cover_mid','cloud_cover_high','wind_gusts_10m',...HEIGHTS.flatMap(h=>['wind_speed_'+h+'m','wind_direction_'+h+'m']),...PRESS.map(p=>'wind_speed_'+p+'hPa')];
 let wx={at:0,lat:0,lon:0,cols:null}, wxLimit='', wxTries=0, wxAgain=0, wxJob=0, wxTimer=0, fogHours=new Map();
 const wxFar=()=>toward(wx,S.drone).d>2500;
 function wantWx(){                          // holt die Vorhersage für die Drohne, höchstens alle 45 Minuten für denselben Ort
@@ -1778,7 +1841,7 @@ function syncControls(){
   $('hudText').textContent=nf(Math.round(S.alt))+' m   '+Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw)+'   '+nf(Math.round(S.pitch)||0)+'°'; $('aimBtn').setAttribute('aria-pressed',String(S.follow)); $('aimBtn').textContent=S.follow?'Motiv im Blick':'Zum Motiv';
   $('model').value=S.model; $('tallBox').hidden=!m.tall; for(const [id,v] of [['fmtSeg',S.fmt],['zoomSeg',String(S.zoom)],['tallSeg',S.tall?'1':'0'],['tapSeg',S.tap]]) for(const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===v));
   $('camNote').textContent='Feste Blende f/'+nf(m.f,1)+', Neigung '+nf(m.lo)+'° bis '+m.hi+'°.'+(S.model==='air2'?' Über 0° geht es nur, wenn der erweiterte Neigungsbereich eingeschaltet ist.':'')+(S.zoom>1?' Der Ausschnitt 2× entspricht 48 mm Kleinbild und kostet Auflösung.':'');
-  $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); for(const b of $('layerSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===S.layer)); for(const b of $('surfSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===surfMode())); $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
+  $('cloudBtn').setAttribute('aria-pressed',String(S.clouds)); $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); for(const b of $('layerSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===S.layer)); for(const b of $('surfSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===surfMode())); $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
 }
 function apply(o){
   if(!ready) return; if(S.hug){const a=S.alt; hugFog(); if(S.alt!==a) o.geo=true;} computeFacts(); computeSite(); if(S.follow) aim();
@@ -1865,7 +1928,7 @@ function restore(){
   document.querySelectorAll('.sl button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.s,Math.round(S[b.dataset.s])+ +b.dataset.d)));
   $('zIn').addEventListener('click',()=>mapZoom(.7)); $('zOut').addEventListener('click',()=>mapZoom(-.7)); $('fitBtn').addEventListener('click',fitMap);
   $('homeBtn').addEventListener('click',()=>movePoint('drone',S.start)); $('zoneBtn').addEventListener('click',()=>{S.zones=!S.zones;zone.at=null;renderZones();wantZones();drawMap();save();}); $('shadeBtn').addEventListener('click',()=>{S.shade=!S.shade;apply({time:true});});
-  $('layerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.layer=b.dataset.v;apply({});}}); $('houseBtn').addEventListener('click',()=>{S.houses=!S.houses;save();loadHouses();}); $('surfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.surf=b.dataset.v;apply({});loadSkin();}});
+  $('layerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.layer=b.dataset.v;apply({});}}); for(const id of ['cloudBtn','cloudChip']) $(id).addEventListener('click',()=>{S.clouds=!S.clouds;apply({});}); $('houseBtn').addEventListener('click',()=>{S.houses=!S.houses;save();loadHouses();}); $('surfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.surf=b.dataset.v;apply({});loadSkin();}});
   $('fogSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.fog=b.dataset.v;apply({});}}); $('fogH').addEventListener('input',e=>{S.fogH=+e.target.value;apply({});}); $('hugBtn').addEventListener('click',()=>{S.hug=!S.hug;if(S.hug&&S.fog==='off') S.fog=world===false?'sim':'auto';apply({geo:true});}); $('gap').addEventListener('input',e=>{S.gap=+e.target.value;apply({geo:true});});
   addEventListener('online',()=>{wx.fail=0;wantWx();if(house.part||house.fail) loadHouses();}); document.addEventListener('visibilitychange',()=>{if(!document.hidden){wantWx();if(house.part||house.fail) loadHouses();}});
   addEventListener('hashchange',()=>{if(takeLink()){placeOpen(false);sizeStage();openPlace(false);}});
