@@ -37,7 +37,11 @@ header svg{width:30px;height:30px;flex:none}
 h1{font-size:24px;flex:none}
 #glBtn{flex:none;display:flex;align-items:center;gap:5px;height:44px;padding:0 10px;border:solid transparent;border-width:4px 0;border-radius:12px;background:#0c1b33 padding-box;color:#fff;font:600 17px/1 var(--num);text-decoration:none}
 #glBtn svg{width:19px;height:19px}
-@media(max-width:480px){header{gap:8px}#glBtn svg{display:none}#placeBtn{padding:0 6px;gap:4px}}
+#gaBtn{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 10px 0 0;border:solid transparent;border-width:4px 0;border-radius:12px;background:#1c4f9f padding-box;color:#fff;font:600 17px/1 var(--num);text-decoration:none;overflow:hidden}
+#gaBtn svg{width:36px;height:36px}
+@media(max-width:640px){#gaBtn{width:36px;padding:0}#gaBtn b{display:none}}#gaBtn b{font-weight:600}
+@media(max-width:359px){#gaBtn{display:none}}
+@media(max-width:480px){header{gap:8px}header>svg,#glBtn svg{display:none}#placeBtn{padding:0 6px;gap:4px}}
 #placeBtn{margin-left:auto;min-width:0;background:transparent;color:inherit;display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden}
 #placeBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #placeBtn svg{width:18px;height:18px}
@@ -47,6 +51,7 @@ header :focus-visible{outline-color:var(--padInk)}
   <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1450b8"/><circle cx="15" cy="15" r="11.6" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M11 9.5v11M19 9.5v11M11 15h8" stroke="#fff" stroke-width="2.6"/></svg>
   <h1>Gratflug</h1>
   <a id="glBtn" href="https://guitoli1.github.io/Gratlicht/" target="_blank" rel="noopener" aria-label="Gratlicht: Sonne, Mond und Sterne an dieser Stelle öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="8.5" r="4.5" fill="#ffc93c"/><path d="M1 21l7.5-11 4 5.5 3-3.5L23 21z" fill="#fff"/></svg>Gratlicht</a>
+  <a id="gaBtn" href="https://guitoli1.github.io/Gassenlicht/" target="_blank" rel="noopener" aria-label="Gassenlicht: Sonne und Schatten in den Gassen an dieser Stelle öffnen"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M0 0h36v36H0z" fill="#1c4f9f"/><circle cx="18" cy="13" r="5" fill="#ffc22e"/><path d="M0 36V11l6-5 6 5v25z" fill="#0f2f66"/><path d="M36 36V11l-6-5-6 5v25z" fill="#fff3d6"/><path d="M12.500 36l4-11h3l4 11z" fill="#ffc22e"/></svg><b>Gassenlicht</b></a>
   <button id="placeBtn" type="button" aria-expanded="false" aria-controls="place"><span id="placeName">Ort wählen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
 </header>
 
@@ -243,7 +248,7 @@ footer p{margin:0 0 10px;max-width:70ch}
     <ul id="runs"></ul>
     <div class="blk"><h3 id="yearHead">Sonne auf dem Motiv übers Jahr</h3><div id="yearBox"><canvas id="year" tabindex="0" role="img" aria-label="Jahresübersicht: Monate nach rechts, Uhrzeit nach unten. Tippen springt zu Tag und Uhrzeit."></canvas></div><p class="fine" id="yearText"></p>
       <div class="act"><button id="photoBtn2" type="button">Eigenes Drohnenfoto vergleichen</button></div></div>
-    <div id="lightInfo"><p id="dusk" class="fine"></p><p class="fine">Mond, Sterne und Alpenglühen an dieser Stelle: <a id="glLink" href="https://guitoli1.github.io/Gratlicht/" target="_blank" rel="noopener">in Gratlicht öffnen</a></p></div>
+    <div id="lightInfo"><p id="dusk" class="fine"></p><p class="fine">Mond, Sterne und Alpenglühen an dieser Stelle: <a id="glLink" href="https://guitoli1.github.io/Gratlicht/" target="_blank" rel="noopener">in Gratlicht öffnen</a></p><p class="fine">Sonne auf Fassaden und Plätzen im Ort: <a id="gaLink" href="https://guitoli1.github.io/Gassenlicht/" target="_blank" rel="noopener">in Gassenlicht öffnen</a></p></div>
   </section>
 
 <style>
@@ -1257,7 +1262,8 @@ function renderTime(){
   setGl();
   drawBar(); if(yearSeen()) drawYear();
 }
-function setGl(){                           // beide Wege nach Gratlicht nehmen Ort, Zeit und Blick mit
+function setGl(){                           // die Wege zu Gratlicht und Gassenlicht nehmen Ort und Zeit mit, Gassenlicht geht zum Motiv
+  const m=S.motif||S.drone; $('gaBtn').href=$('gaLink').href='https://guitoli1.github.io/Gassenlicht/#ort='+m.lat.toFixed(5)+','+m.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&name='+encodeURIComponent(S.name);
   $('glBtn').href=$('glLink').href='https://guitoli1.github.io/Gratlicht/#ort='+S.drone.lat.toFixed(5)+','+S.drone.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&blick='+S.yaw.toFixed(1)+'&name='+encodeURIComponent(S.name);
 }
 
@@ -1835,7 +1841,7 @@ function restore(){
   for(const k in MODELS) $('model').add(new Option(MODELS[k].name,k));
   let webgl=true; try{webgl=initGL();}catch(e){webgl=false;gl=null;console.error(e);}
   if(!webgl) $('frame').style.background='linear-gradient(#5b86c9,#cfdcec 60%,#7c8b78 60%)';
-  for(const k of ['glBtn','glLink']) for(const n of ['pointerdown','focus','click','contextmenu']) $(k).addEventListener(n,()=>{if(S.drone) setGl();});
+  for(const k of ['glBtn','glLink','gaBtn','gaLink']) for(const n of ['pointerdown','focus','click','contextmenu']) $(k).addEventListener(n,()=>{if(S.drone) setGl();});
   $('placeBtn').addEventListener('click',()=>placeOpen($('place').hidden));
   $('searchForm').addEventListener('submit',e=>{e.preventDefault();search($('search').value);});
   $('locBtn').addEventListener('click',()=>{if(!navigator.geolocation){say('Dein Browser gibt keinen Standort weiter.');return;}say('Standort wird bestimmt …');navigator.geolocation.getCurrentPosition(p=>{placeOpen(false);setPlace(p.coords.latitude,p.coords.longitude,'Mein Standort');},()=>say('Der Standort ließ sich nicht bestimmen. Erlaube den Zugriff in den Einstellungen des Browsers.'),{enableHighAccuracy:true,timeout:15000});});
