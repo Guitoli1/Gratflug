@@ -1056,7 +1056,7 @@ function draw(){
       gl.bindVertexArray(null);
     }
   }
-  cloudChip(sky); drawOverlay(C,eye,fog,inside,sky&&sky.thick>=.6?dir:null,!!sky&&sky.soak>.5);
+  cloudChip(gl?sky:null); drawOverlay(C,eye,fog,inside,sky&&sky.thick>=.6?dir:null,!!sky&&sky.soak>.5);
 }
 // Wolken nach der Vorhersage
 const CLOUD=[{k:'high',m:120,soft:.8,max:.52,night:.42,v:1.6,o:[91,37],a:.9,x:.3},{k:'mid',m:58,soft:.5,max:.9,night:.8,v:1.1,o:[17,143],a:.4,x:.75},{k:'low',m:23,soft:.32,max:.97,night:.9,v:.7,o:[0,0],a:0,x:1}];
