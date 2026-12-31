@@ -1262,8 +1262,8 @@ function renderTime(){
   setGl();
   drawBar(); if(yearSeen()) drawYear();
 }
-function setGl(){                           // die Wege zu Gratlicht und Gassenlicht nehmen Ort und Zeit mit, Gassenlicht geht zum Motiv
-  const m=S.motif||S.drone; $('gaBtn').href=$('gaLink').href='https://guitoli1.github.io/Gassenlicht/#ort='+m.lat.toFixed(5)+','+m.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&name='+encodeURIComponent(S.name);
+function setGl(){                           // die Wege zu Gratlicht und Gassenlicht nehmen Ort und Zeit mit, Gassenlicht geht zur Drohne, bei einem nahen Motiv zum Motiv
+  const n=S.motif&&S.drone&&Math.hypot((S.motif.lat-S.drone.lat)*111320,(S.motif.lon-S.drone.lon)*111320*Math.cos(S.drone.lat*D2R))<600, m=n?S.motif:S.drone; $('gaBtn').href=$('gaLink').href='https://guitoli1.github.io/Gassenlicht/#ort='+m.lat.toFixed(5)+','+m.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&name='+encodeURIComponent(S.name);
   $('glBtn').href=$('glLink').href='https://guitoli1.github.io/Gratlicht/#ort='+S.drone.lat.toFixed(5)+','+S.drone.lon.toFixed(5)+'&t='+Math.round(S.t/1000)+'&blick='+S.yaw.toFixed(1)+'&name='+encodeURIComponent(S.name);
 }
 
