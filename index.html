@@ -136,6 +136,7 @@ main{display:block}
 .seg{display:flex;gap:4px;background:var(--field);border-radius:10px;padding:4px}
 .seg button{flex:1;background:transparent;border-radius:7px;padding:0 6px}
 .seg button[aria-pressed=true]{background:var(--blue);color:var(--onBlue)}
+#flySeg{flex-wrap:wrap}#flySeg button{flex:1 0 28%}@media(min-width:560px){#flySeg button{flex:1 0 auto}}
 #mapBox{position:relative;margin-top:10px;height:min(86vw,360px);border-radius:10px;overflow:hidden;background:var(--field)}
 #map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 .mb{position:absolute;right:8px;display:grid;gap:6px}
@@ -210,7 +211,7 @@ main{display:block}
     </div>
     <p id="camNote" class="fine" style="margin-top:14px"></p>
     <div class="blk" id="flyBox"><h3>Videoflug</h3>
-      <div class="seg" id="flySeg" role="group" aria-label="Art des Flugs"><button type="button" data-v="orbit">Kreis</button><button type="button" data-v="back">Rückwärts</button><button type="button" data-v="up">Aufstieg</button><button type="button" data-v="side">Seitlich</button></div>
+      <div class="seg" id="flySeg" role="group" aria-label="Art des Flugs"><button type="button" data-v="orbit">Kreis</button><button type="button" data-v="fwd">Vorwärts</button><button type="button" data-v="back">Rückwärts</button><button type="button" data-v="up">Aufstieg</button><button type="button" data-v="side">Seitlich</button></div>
       <div id="flyGo"><button id="flyPlay" class="go" type="button">Flug ansehen</button><input id="flyAt" class="rng" type="range" min="0" max="1000" value="0" aria-label="Stelle im Flug"><span id="flyT"></span></div>
       <p id="flyText" class="fine" role="status"></p><ul id="flyWarn" class="wl"></ul>
       <div class="sl"><label for="flyLen"><span id="flyLenL"></span> <output id="flyLenO"></output></label><div><input id="flyLen" type="range"></div></div>
@@ -502,7 +503,7 @@ const MODELS={
   mini4:{name:'Mini 4 Pro',fov:82.1,f:1.7,lo:-90,hi:60,wind:10.7,tall:true,hover:30,up:5,down:5,fast:16},
   mini5:{name:'Mini 5 Pro',fov:84,f:1.8,lo:-90,hi:55,wind:12,tall:true,hover:31,up:5,down:5,fast:18}};
 const KEY='gratflug-v1';
-let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',houses:true,clouds:true,zones:true,fly:{type:'back',len:{orbit:360,back:80,up:60,side:80},climb:0,speed:4,dir:1},shade:true,tab:'Map',fog:'auto',fogH:1200,hug:false,gap:30}, TABS=['Map','Cam','Light','Wx','List'];
+let S={name:PRESETS[0][0],start:{lat:PRESETS[0][1],lon:PRESETS[0][2]},drone:null,motif:null,alt:90,yaw:195,pitch:4,follow:true,model:'air2',fmt:'photo',tall:false,zoom:1,t:null,tap:'drone',layer:'osm',surf:'img',houses:true,clouds:true,zones:true,fly:{type:'back',len:{orbit:360,fwd:80,back:80,up:60,side:80},climb:0,speed:4,dir:1},shade:true,tab:'Map',fog:'auto',fogH:1200,hug:false,gap:30}, TABS=['Map','Cam','Light','Wx','List'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const E=createEngine();
 let ORD=[], world=null, ready=false;       // ORD: Höhenstufen, feinste zuerst; world: Geländekacheln aus dem Netz erreichbar
@@ -1183,10 +1184,10 @@ function aim(){                             // Kamera aufs Motiv
   if(!S.motif) return; const w=toward(S.drone,S.motif), q=aimAt(w.d*Math.sin(w.az*D2R),w.d*Math.cos(w.az*D2R),ground(S.motif),eyeAlt()); S.yaw=q.yaw; S.pitch=q.pitch;
 }
 
-/* ====================== Videoflug: Kreis, Rückwärts, Aufstieg und Seitflug ====================== */
+/* ====================== Videoflug: Kreis, Vorwärts, Rückwärts, Aufstieg und Seitflug ====================== */
 let flight={key:'',pts:[],dur:0,at:0,now:null,play:0,note:''};
 const pose=()=>flight.now||{x:0,y:0,eye:eyeAlt(),yaw:S.yaw,pitch:S.pitch};
-const FLY={orbit:['Bogen',30,360,10,'°'],back:['Strecke',10,250,5,' m'],up:['Aufstieg',10,120,5,' m'],side:['Strecke',10,250,5,' m']};
+const FLY={orbit:['Bogen',30,360,10,'°'],fwd:['Strecke',10,250,5,' m'],back:['Strecke',10,250,5,' m'],up:['Aufstieg',10,120,5,' m'],side:['Strecke',10,250,5,' m']};
 function planFlight(){                      // Weg der Drohne als Punkte, dazu Dauer, Akku und die engste Stelle
   const F=S.fly, eye0=eyeAlt(), key=JSON.stringify([F,S.drone,S.motif,S.start,S.alt,S.follow,S.follow?0:[S.yaw,S.pitch],S.model,S.fmt,S.zoom,S.tall,house.id,house.n,terrainKey,fogShown()]); if(key===flight.key) return; stopFlight(); flight={key,pts:[],dur:0,at:0,now:null,play:0,note:''};
   const m=MODELS[S.model], w=S.motif?toward(S.drone,S.motif):null, M=w?{x:w.d*Math.sin(w.az*D2R),y:w.d*Math.cos(w.az*D2R),z:ground(S.motif)}:null, len=F.len[F.type], up=F.type==='up', climb=up?len:F.climb, R=w?w.d:0;
@@ -1195,8 +1196,8 @@ function planFlight(){                      // Weg der Drohne als Punkte, dazu D
   const fogT=fogShown(); let mist=1e9,mistT=0,hid=null,hidT=0,tight=1e9,tightT=0,roof=1e9,roofT=0,high=0,lost=-1; const ease=f=>{const e=Math.min(.25,1.5/dur);return f<e?f*f/(2*e*(1-e)):f>1-e?1-(1-f)*(1-f)/(2*e*(1-e)):(f-e/2)/(1-e);};      // sanft an- und abbremsen
   for(let i=0;i<=n;i++){
     const f=ease(i/n), t=dur*i/n, q={t,x:0,y:0,eye:eye0+climb*f,yaw:S.yaw,pitch:S.pitch};
-    if(F.type==='orbit'){const a=a0-F.dir*len*D2R*f;q.x=M.x+R*Math.sin(a);q.y=M.y+R*Math.cos(a);} else if(F.type==='back'){q.x=-Math.sin(base)*len*f;q.y=-Math.cos(base)*len*f;} else if(F.type==='side'){q.x=Math.cos(base)*len*f*F.dir;q.y=-Math.sin(base)*len*f*F.dir;}
-    if(look) Object.assign(q,aimAt(M.x-q.x,M.y-q.y,M.z,q.eye)); flight.pts.push(q);
+    if(F.type==='orbit'){const a=a0-F.dir*len*D2R*f;q.x=M.x+R*Math.sin(a);q.y=M.y+R*Math.cos(a);} else if(F.type==='fwd'||F.type==='back'){const s=F.type==='fwd'?len*f:-len*f;q.x=Math.sin(base)*s;q.y=Math.cos(base)*s;} else if(F.type==='side'){q.x=Math.cos(base)*len*f*F.dir;q.y=-Math.sin(base)*len*f*F.dir;}
+    if(look) Object.assign(q,F.type==='fwd'&&(M.x-q.x)*Math.sin(base)+(M.y-q.y)*Math.cos(base)<2?{pitch:-90}:aimAt(M.x-q.x,M.y-q.y,M.z,q.eye)); flight.pts.push(q);      // über das Motiv hinweg: Kamera senkrecht nach unten, sie dreht sich nicht um
     const H=(dx,dy)=>groundUV(u0+(q.x+dx)*kk,v0-(q.y+dy)*kk), g=H(0,0); let c=q.eye-(g===g?g:0); high=Math.max(high,c); for(const [dx,dy] of [[12,0],[-12,0],[0,12],[0,-12]]){const h=H(dx,dy);if(h===h) c=Math.min(c,q.eye>h?Math.hypot(q.eye-h,12):q.eye-h);} if(c<tight){tight=c;tightT=t;}
     if(fogT){if(q.eye-fogT<mist){mist=q.eye-fogT;mistT=t;} if(i%3===0){const h=hidden(u0+q.x*kk,v0-q.y*kk,q.eye,fogT);if(h&&(!hid||h.tree<hid.tree)){hid=h;hidT=t;}}}
     const r=house.at?roofGap(q.eye,q.x,q.y,15):null; if(r!==null&&r<roof){roof=r;roofT=t;}
@@ -1894,7 +1895,7 @@ function takeLink(){                        // Ort, Zeit, Blick und Nebel aus de
 }
 function restore(){
   const pt=p=>p&&Math.abs(p.lat)<=85&&Math.abs(p.lon)<=180&&typeof p.lat==='number'&&typeof p.lon==='number';
-  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!TABS.includes(S.tab)) S.tab='Map'; if(!['osm','img','relief'].includes(S.layer)) S.layer='osm'; if(!['img','map','land'].includes(S.surf)) S.surf='img'; if(!['auto','sim','off'].includes(S.fog)) S.fog='auto'; S.fogH=clamp(S.fogH,300,3000); S.gap=clamp(S.gap,15,100); if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300); const F=S.fly||{}, D={orbit:360,back:80,up:60,side:80}, n=(x,a,b,d)=>typeof x==='number'&&isFinite(x)?clamp(x,a,b):d; S.fly={type:FLY[F.type]?F.type:'back',len:Object.fromEntries(Object.keys(D).map(k=>[k,n(F.len&&F.len[k],FLY[k][1],FLY[k][2],D[k])])),climb:n(F.climb,0,100,0),speed:n(F.speed,1,12,4),dir:F.dir===-1?-1:1};}}catch(e){}
+  try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&pt(j.start)&&pt(j.drone)){for(const k in S) if(j[k]!==undefined&&(S[k]===null||typeof j[k]===typeof S[k])) S[k]=j[k]; if(!pt(S.motif)) S.motif=null; if(!MODELS[S.model]) S.model='air2'; if(S.zoom!==2) S.zoom=1; if(!TABS.includes(S.tab)) S.tab='Map'; if(!['osm','img','relief'].includes(S.layer)) S.layer='osm'; if(!['img','map','land'].includes(S.surf)) S.surf='img'; if(!['auto','sim','off'].includes(S.fog)) S.fog='auto'; S.fogH=clamp(S.fogH,300,3000); S.gap=clamp(S.gap,15,100); if(!['drone','motif','start'].includes(S.tap)) S.tap='drone'; S.alt=clamp(S.alt,-100,300); const F=S.fly||{}, D={orbit:360,fwd:80,back:80,up:60,side:80}, n=(x,a,b,d)=>typeof x==='number'&&isFinite(x)?clamp(x,a,b):d; S.fly={type:FLY[F.type]?F.type:'back',len:Object.fromEntries(Object.keys(D).map(k=>[k,n(F.len&&F.len[k],FLY[k][1],FLY[k][2],D[k])])),climb:n(F.climb,0,100,0),speed:n(F.speed,1,12,4),dir:F.dir===-1?-1:1};}}catch(e){}
   if(!S.drone) S.drone={...S.start};
   if(!isFinite(S.t)||!S.t){const d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes()).getTime();} else if(S.t<Date.now()-86400000){const o=new Date(S.t),d=new Date();S.t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),o.getHours(),o.getMinutes()).getTime();}
 }
