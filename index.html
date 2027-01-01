@@ -106,6 +106,27 @@ main{display:block}
 
 <style>
 @media(max-width:959px){#left,#right{display:contents}#stage{position:sticky;top:0;z-index:5}}
+#pad:not([hidden]){display:grid;grid-template-columns:auto minmax(44px,1fr) auto;gap:10px 8px;align-items:center;justify-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--st:clamp(108px,19svh,146px)}
+#padInfo{grid-column:1/-1;justify-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+#padInfo dt{font-size:13px;color:var(--soft);line-height:1.15}#padInfo dd{margin:1px 0 0;font:600 19px/1.1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+#padWarn{grid-column:1/-1;justify-self:stretch;min-height:30px;display:flex;align-items:center;font-size:14px;line-height:1.2;color:var(--soft);padding:0 10px;margin:0 -10px;border-radius:8px}#padWarn.on{background:var(--pad);color:var(--padInk);font-weight:500}
+.stick{position:relative;width:var(--st);height:var(--st);border-radius:50%;background:var(--field);box-shadow:inset 0 0 0 2px var(--line);touch-action:none;cursor:grab}
+.stick span{position:absolute;font-size:13px;line-height:1;color:var(--soft);left:0;right:0;text-align:center;pointer-events:none}.stick span:nth-child(1){top:9px}.stick span:nth-child(2){bottom:9px}.stick span:nth-child(3),.stick span:nth-child(4){top:50%;transform:translateY(-50%);font-size:17px}.stick span:nth-child(3){text-align:left;left:9px}.stick span:nth-child(4){text-align:right;right:9px}
+.stick i{position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;background:var(--pad);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pad);pointer-events:none}
+#padTilt{display:grid;justify-items:center;gap:3px;font-size:13px;color:var(--soft)}#padTilt button{width:44px;padding:0;font-size:16px;touch-action:none}
+#padAct{grid-column:1/-1;justify-self:stretch;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}#padAct button{padding:0 6px;white-space:nowrap}#padTempo{font-size:15px}
+#padKeys{display:none;grid-column:1/-1;justify-self:start}
+@media(max-width:959px){#pad{position:fixed;left:0;right:0;bottom:0;z-index:30;box-shadow:0 -3px 14px rgba(5,12,28,.3)}body.flying{overflow:hidden}body.flying #stage{position:fixed;left:0;right:0;top:0;bottom:var(--padh,0);height:auto;z-index:30}}
+@media(max-width:350px){#padAct{grid-template-columns:auto auto 1fr}#padAct button{font-size:15px;padding:0 7px}#padAct #padTempo{font-size:13px}}
+@media(min-width:960px),(max-width:959px) and (max-height:540px) and (orientation:landscape){      /* Knüppel liegen im Bild */
+  body.flying{--st:clamp(108px,36svh,146px)}body.flying #cloudChip,body.flying #credit{display:none}body.flying #hud{left:calc(var(--st) + 34px);right:calc(var(--st) + 34px)}
+  #pad:not([hidden]){--st:clamp(108px,36svh,146px);top:0;background:none;box-shadow:none;pointer-events:none;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto 1fr auto;padding:8px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));gap:6px 10px}#pad>*{pointer-events:auto}
+  #padInfo{grid-area:1/1/2/3;justify-self:start;width:310px;background:var(--bg);border-radius:8px;padding:5px 10px}#padAct{grid-area:1/3/2/4;grid-template-columns:repeat(3,auto)}#padAct button{padding:0 10px}#padWarn{grid-area:2/1/3/3;margin:0;justify-self:start;min-height:28px}#padWarn:not(.on){visibility:hidden}
+  #stL{grid-area:4/1/5/2;justify-self:start}#stR{grid-area:4/3/5/4;justify-self:end}#padTilt{grid-area:3/3/4/4;justify-self:end;align-self:end;display:flex}#padTilt span{display:none}.stick{opacity:.86}
+}
+@media(max-width:959px) and (max-height:540px) and (orientation:landscape){body.flying #stage{bottom:0}}
+@media(min-width:960px){#pad{position:absolute;left:0;right:0;height:var(--stageh,400px);z-index:6}}
+@media(min-width:960px) and (hover:hover){#pad #padKeys:not([hidden]){display:block;grid-area:3/1/4/3;align-self:start;color:#fff;background:rgba(5,8,15,.66);border-radius:6px;padding:5px 9px;max-width:310px;pointer-events:none}}
 #time{padding:12px 16px 14px}
 #when{display:flex;align-items:center;gap:6px}
 #when button{padding:0;width:44px;font-size:20px;flex:none}
@@ -122,6 +143,15 @@ main{display:block}
     <div id="when"><button id="dayB" type="button" aria-label="Einen Tag zurück">‹</button><input id="date" type="date" aria-label="Datum"><button id="dayF" type="button" aria-label="Einen Tag vor">›</button><output id="clock">–</output></div>
     <div id="barBox"><canvas id="bar"></canvas><input id="barIn" type="range" min="0" max="1439" step="1" aria-label="Uhrzeit"></div>
     <p id="now" role="status"></p>
+  </section>
+  <section id="pad" aria-label="Steuerpult" hidden>
+    <dl id="padInfo"><div><dt>Über Grund</dt><dd id="padG">–</dd></div><div><dt>Zum Start</dt><dd id="padS">–</dd></div><div><dt>Tempo</dt><dd id="padV">–</dd></div><div><dt>Akku</dt><dd id="padA">–</dd></div></dl>
+    <p id="padWarn" role="status"></p>
+    <div class="stick" id="stL" role="group" aria-label="Linker Knüppel: steigen, sinken und drehen"><span>Steigen</span><span>Sinken</span><span>↺</span><span>↻</span><i></i></div>
+    <div id="padTilt"><button type="button" data-d="1" aria-label="Kamera nach oben">▲</button><span>Kamera</span><button type="button" data-d="-1" aria-label="Kamera nach unten">▼</button></div>
+    <div class="stick" id="stR" role="group" aria-label="Rechter Knüppel: vorwärts, rückwärts und seitlich"><span>Vor</span><span>Zurück</span><span>←</span><span>→</span><i></i></div>
+    <div id="padAct"><button id="padTempo" type="button">Tempo: normal</button><button id="padOff" type="button">Abbrechen</button><button id="padKeep" class="go" type="button">Hier bleiben</button></div>
+    <p id="padKeys" class="fine">Tasten: W A S D fliegen, Pfeile steigen, sinken und drehen, R und F neigen die Kamera, Esc bricht ab.</p>
   </section>
 </div>
 
@@ -143,6 +173,7 @@ main{display:block}
 .mb button{width:44px;padding:0;background:var(--bg);font-size:20px;box-shadow:0 1px 4px rgba(5,12,28,.35)}
 #mapTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 #fogObs{margin:6px 0 14px}#hugBtn{margin-bottom:4px}#hugBox{margin:12px 0 0}#hugText{margin-top:8px}#hugWarn{margin-top:10px}#fogList{margin-top:14px}
+#freeBox{margin-bottom:22px}#freeBox button{width:100%}#freeBox p{margin-top:8px}
 #houseBtn[aria-pressed=true],#cloudBtn[aria-pressed=true],#hugBtn[aria-pressed=true],#mapTools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
 #osmNote{position:absolute;left:0;bottom:0;max-width:100%;line-height:1.3;background:rgba(255,255,255,.85);color:#0c1b33;font-size:13px;padding:1px 6px}
 #osmNote a{color:#0c1b33}
@@ -199,6 +230,7 @@ main{display:block}
 .lab{display:block;font-weight:500;margin-bottom:4px}
 </style>
   <section id="pCam" class="panel" role="tabpanel" aria-labelledby="tabCam" hidden>
+    <div id="freeBox"><button id="freeBtn" class="go wide" type="button">Frei fliegen</button><p class="fine">Steuere die Drohne mit zwei Knüppeln wie an der Fernbedienung und such dir den Standpunkt im Flug.</p></div>
     <div id="surfBox" style="margin-bottom:20px" hidden><span class="lab">Oberfläche in der Vorschau</span><div class="seg" id="surfSeg" role="group" aria-label="Oberfläche in der Vorschau"><button type="button" data-v="img">Luftbild</button><button type="button" data-v="map">Karte</button><button type="button" data-v="land">Gelände</button></div><div class="act"><button id="houseBtn" type="button" aria-pressed="true">Häuser in 3D</button><button id="cloudBtn" type="button" aria-pressed="true">Wolken laut Vorhersage</button></div><p id="houseNote" class="fine" style="margin-top:6px" role="status"></p></div>
     <div class="sl"><label for="alt">Höhe über Start <output id="altO"></output></label><div><button type="button" data-s="alt" data-d="-5" aria-label="5 Meter tiefer">−</button><input id="alt" type="range" min="-100" max="300" step="1"><button type="button" data-s="alt" data-d="5" aria-label="5 Meter höher">+</button></div></div>
     <div class="sl"><label for="yaw">Blickrichtung <output id="yawO"></output></label><div><button type="button" data-s="yaw" data-d="-5" aria-label="5 Grad nach links">−</button><input id="yaw" type="range" min="0" max="359" step="1"><button type="button" data-s="yaw" data-d="5" aria-label="5 Grad nach rechts">+</button></div></div>
@@ -648,7 +680,7 @@ const NA=1200, RINGS=(()=>{const r=[0,4]; while(r[r.length-1]<125000) r.push(r[r
 const LA=NA/2+1, LR=NR>>1;                  // Netz für Licht und Schatten, halb so fein
 const SKZ=9, SKN=11, SKS=1024;             // Bildstufen für Luftbild und Karte: gröbste Zoomstufe, Anzahl, Pixel je Stufe
 const glC=$('gl'), ovC=$('ov'), ox=ovC.getContext('2d');
-let gl=null, P={}, meshOk=false, noiseTex=null;
+let gl=null, P={}, meshOk=false, noiseTex=null, hand=null;      // hand: laufender Freiflug
 const COMMON=`#version 300 es
 precision highp float; precision highp int;
 uniform vec3 uSun,uSunCol,uZen,uHor,uAmb,uDeck; uniform vec2 uBase; uniform float uExp,uGlow,uIn;
@@ -782,9 +814,9 @@ glC.addEventListener('webglcontextlost',e=>{e.preventDefault();meshOk=false;hous
 glC.addEventListener('webglcontextrestored',()=>{try{if(initGL()){buildMesh();loadHouses();}}catch(e){}});
 
 let meshId=0, meshAt=null;
-async function buildMesh(){                 // neu, sobald die Drohne woanders steht
+async function buildMesh(at,before){        // neu, sobald die Drohne woanders steht. before: darauf warten, bevor das neue Netz das alte ablöst
   if(!gl||!ORD.length) return;
-  const id=++meshId, D={...S.drone}, sp=Math.sin(D.lat*D2R), cp=Math.cos(D.lat*D2R), lam=D.lon*D2R, res=z=>CIRC*cp/(256*2**z);
+  const id=++meshId, D={...(at||S.drone)}, sp=Math.sin(D.lat*D2R), cp=Math.cos(D.lat*D2R), lam=D.lon*D2R, res=z=>CIRC*cp/(256*2**z);
   const zs=[...E.levels.keys()].sort((a,b)=>b-a), lv=zs.map(z=>({m:E.levels.get(z),W:256*2**z,res:res(z)}));
   const order=Array.from(RINGS,r=>{const s=Math.max(4,r*0.0215)*0.75, fit=lv.filter(l=>l.res<=s).sort((a,b)=>b.res-a.res), rest=lv.filter(l=>l.res>s).sort((a,b)=>a.res-b.res); return [...fit,...rest];});
   const mu=E.mercU(D.lon), mv=E.mercV(D.lat), buf=new Float32Array((NA+1)*NR*7), h=new Float32Array((NA+1)*NR), lu=new Float64Array(LA*LR), lv2=new Float64Array(LA*LR); let t=performance.now();
@@ -806,6 +838,7 @@ async function buildMesh(){                 // neu, sobald die Drohne woanders s
     }
     if(!(a&63)&&performance.now()-t>14){await pause(); if(id!==meshId) return; t=performance.now();}
   }
+  if(before){await before(); if(id!==meshId) return;}
   gl.bindBuffer(gl.ARRAY_BUFFER,P.pos); gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
   E.points('view',D.lat,D.lon,lu,lv2); meshAt=D; meshOk=true; light.key=''; wantLight(); requestDraw(); loadSkin();
 }
@@ -956,8 +989,8 @@ function shapeOf(P){                        // P: [x,y] in Metern, erster Ring a
 function townAgain(){                       // fehlt etwas, nach und nach neu versuchen
   clearTimeout(townTimer); townTimer=setTimeout(()=>{if(!document.hidden&&(house.part||house.fail)) loadHouses();},[15,45,120,300][Math.min(3,townTries++)]*1000);
 }
-async function loadHouses(){                // Häuser im Umkreis von 1,8 km holen und als Netz bauen
-  const id=++house.id, D={...S.drone}, done=o=>{if(gl&&house.vao){gl.deleteVertexArray(house.vao);gl.deleteBuffer(house.vb);gl.deleteBuffer(house.ib);} house={id,n:0,count:0,at:null,near:[],busy:false,...o};sunMap&&(sunMap.key='');renderCredit();renderHouses();renderFacts();if(ready) planFlight();requestDraw();};
+async function loadHouses(at){              // Häuser im Umkreis von 1,8 km holen und als Netz bauen
+  const id=++house.id, D={...(at||hand&&meshAt||S.drone)}, done=o=>{if(gl&&house.vao){gl.deleteVertexArray(house.vao);gl.deleteBuffer(house.vb);gl.deleteBuffer(house.ib);} house={id,n:0,count:0,at:null,near:[],busy:false,...o};sunMap&&(sunMap.key='');renderCredit();renderHouses();renderFacts();if(ready) planFlight();requestDraw();};
   if(!world||!S.houses){if(house.n||house.busy) done({}); else renderHouses(); return;}
   if(house.at&&house.at.lat===D.lat&&house.at.lon===D.lon&&(house.count||!gl)&&!house.fail&&!house.part) return;
   if(!house.at||house.at.lat!==D.lat||house.at.lon!==D.lon) townTries=0;
@@ -975,7 +1008,7 @@ async function loadHouses(){                // Häuser im Umkreis von 1,8 km hol
     const s2=CIRC/Math.cosh(Math.PI*(1-2*cv)), lift=cx*cx*tan0, XY=q=>[cx+(q[0]-cu)*sx,cy+lift-(q[1]-cv)*s2], P={h:Math.min(p.h,400),min:p.min,rnd:Math.abs(Math.sin(cu*9e6+cv*7e6)*43758.5)%1,rings:p.rings.map(r=>r.map(XY))};
     if(far>1000&&(b-a)*sx*(e-c)*s2<40) continue;
     const {h,gable:G}=shapeOf(P); let low=1e9,sum=0; for(const q of p.rings[0]){const g=groundUV(q[0],q[1]),z=g===g?g:0;sum+=z;if(z<low)low=z;} const base=sum/p.rings[0].length, bend=far*far*CURV, bot=(p.min?base+p.min:low-1.5)-bend, top=base+h-bend, eave=G?top-G.rise:top;
-    if(far<340) near.push({ring:P.rings[0],top:base+h,x:cx,y:cy,r:Math.hypot(b-a,e-c)*sx/2});
+    if(far<900) near.push({ring:P.rings[0],top:base+h,x:cx,y:cy,r:Math.hypot(b-a,e-c)*sx/2});
     // Farbe, Licht am Standort
     const w=PLASTER[Math.floor(P.rnd*PLASTER.length)], rf=G?TILES[Math.floor(P.rnd*997)%TILES.length]:[150,146,140], tint=p.col?[1,3,5].map(i=>parseInt(p.col.slice(i,i+2),16)):w; let lo=0,hi=NR-1; while(hi-lo>1){const m=(lo+hi)>>1;if(RINGS[m]<=far) lo=m;else hi=m;}
     const lr=Math.round((((lo+(far-RINGS[lo])/(RINGS[hi]-RINGS[lo]))*.5+.5)/LR)*65535), la=Math.round(((norm360(Math.atan2(cx,cy)/D2R)/360*NA*.5+.5)/LA)*65535);
@@ -1040,10 +1073,11 @@ function sizeStage(){
 }
 function draw(){
   if(!ready) return;
-  const C=camera(), Q=pose(), here=!meshAt||(meshAt.lat===S.drone.lat&&meshAt.lon===S.drone.lon), eye=here?shownEye=Q.eye:shownEye, fog=fogShown(), inside=fog>0&&eye<fog+15, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), sky=inside?null:cloudsShown(sun,eye), kl=sky?cloudLight(k,sky,sun.alt):k, dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
+  const C=camera(), Q=pose(), off=meshAt&&(meshAt.lat!==S.drone.lat||meshAt.lon!==S.drone.lon)?toward(meshAt,S.drone):{d:0,az:0}, here=off.d<5000, eye=here?shownEye=Q.eye:shownEye, cx=Q.x+(here?off.d*Math.sin(off.az*D2R):0), cy=Q.y+(here?off.d*Math.cos(off.az*D2R):0),      // das Netz darf um eine andere Stelle gebaut sein als die, an der die Drohne steht
+   fog=fogShown(), inside=fog>0&&eye<fog+15, sun=sunAt(S.t,S.drone), k=skyOf(sun.alt), sky=inside?null:cloudsShown(sun,eye), kl=sky?cloudLight(k,sky,sun.alt):k, dir=[Math.sin(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.cos(sun.az*D2R)*Math.cos(sun.alt*D2R),Math.sin(sun.alt*D2R)];
   if(gl&&!gl.isContextLost()){
     gl.viewport(0,0,glC.width,glC.height); gl.clearColor(.06,.12,.22,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const common=(u,k=kl)=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform3fv(u.uDeck,kl.deck||[0,0,0]);gl.uniform2f(u.uBase,sky?sky.base:0,sky?sky.soak:0);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,kl.exp);gl.uniform1f(u.uGlow,k===kl?kl.glow:k.glow*(sky?.3+.7*sky.free:1));gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);gl.uniform2f(u.uCam,Q.x,Q.y);};
+    const common=(u,k=kl)=>{gl.uniform3fv(u.uSun,dir);gl.uniform3fv(u.uSunCol,k.sun);gl.uniform3fv(u.uZen,k.zen);gl.uniform3fv(u.uHor,k.hor);gl.uniform3fv(u.uAmb,k.amb);gl.uniform3fv(u.uDeck,kl.deck||[0,0,0]);gl.uniform2f(u.uBase,sky?sky.base:0,sky?sky.soak:0);gl.uniform1f(u.uIn,inside?1:0);gl.uniform1f(u.uExp,kl.exp);gl.uniform1f(u.uGlow,k===kl?kl.glow:k.glow*(sky?.3+.7*sky.free:1));gl.uniform3fv(u.uF,C.f);gl.uniform3fv(u.uR,C.r);gl.uniform3fv(u.uU,C.u);gl.uniform2f(u.uT,C.w,C.h);gl.uniform2f(u.uCam,cx,cy);};
     gl.useProgram(P.sky.p); common(P.sky.u,k); cloudUniforms(P.sky.u,sky,kl,sun,Q); gl.bindVertexArray(P.empty); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     if(meshOk){
       const u=P.land.u, c0=CIRC*Math.cos(meshAt.lat*D2R); if(housesShown()) castHouses(dir); gl.useProgram(P.land.p); common(u); gl.uniform1f(u.uFog,fog); gl.uniform1f(u.uEye,eye); skinUniforms(u); gl.uniform1f(u.uSnow,snowLine()); gl.uniform1f(u.uTree,1850+(47-Math.abs(meshAt.lat))*90); gl.uniform1f(u.uVis,52000);
@@ -1111,7 +1145,7 @@ async function findVisible(){               // Gipfel und Sonnenbahn, die von de
   for(const p of peaks){
     const q={lat:p[0],lon:p[1]}; if(Math.abs(q.lat-D.lat)>0.6||Math.abs(q.lon-D.lon)>0.9) continue;
     const w=toward(D,q), h=ground(q); if(w.d>60000||w.d<150||h<eye-900) continue;
-    if(sees(D,eye,q,h+12)) list.push({w,h,name:p[3],s:(h-eye)/w.d+Math.min(h,4000)/16000-w.d/160000});
+    if(sees(D,eye,q,h+12)) list.push({q,h,name:p[3],s:(h-eye)/w.d+Math.min(h,4000)/16000-w.d/160000});
     if(performance.now()-t>12){await pause(); if(id!==visId) return; t=performance.now();}
   }
   list.sort((a,b)=>b.s-a.s); vis=list;
@@ -1141,7 +1175,7 @@ function drawOverlay(C,eye,fog,inside,veiled,solid){
   if(facts.dStart>25) mark(S.start,ground(S.start)+2,'#8db8ff','Start',facts.sight);
   // Gipfelnamen
   ox.textAlign='left'; let n=0; ox.font='600 14px "Barlow Semi Condensed",sans-serif';
-  for(const p of vis){if(n>=7) break; if(p.h<fog+20||p.h>deck&&p.h<clear||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(p.w,p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
+  for(const p of vis){if(n>=7) break; if(p.h<fog+20||p.h>deck&&p.h<clear||S.motif&&p.name===S.motif.name) continue; const q=proj(place3(toward(S.drone,p.q),p.h,eye)); if(!q||q[0]<0||q[0]>W||q[1]<24||q[1]>H-60) continue; const tw=ox.measureText(p.name).width, x=q[0]-tw/2, y=q[1]-14; if(!free(x-4,y-13,tw+8,17)) continue; n++;
     ox.strokeStyle='rgba(255,255,255,.8)'; ox.lineWidth=1; ox.beginPath(); ox.moveTo(q[0],q[1]-2); ox.lineTo(q[0],q[1]-10); ox.stroke(); text(p.name,x,y,'#fff');}
   for(const [q,p] of pts) if(q&&p.free&&p.m%60===0&&q[0]>0&&q[0]<W&&q[1]>14&&q[1]<H){ox.fillStyle='#ffc93c'; ox.beginPath(); ox.arc(q[0],q[1],3,0,7); ox.fill(); const t=String(p.m/60); if(free(q[0]+5,q[1]-16,16,16)) text(t,q[0]+6,q[1]-4,'#ffd970');}
 }
@@ -1189,6 +1223,7 @@ let flight={key:'',pts:[],dur:0,at:0,now:null,play:0,note:''};
 const pose=()=>flight.now||{x:0,y:0,eye:eyeAlt(),yaw:S.yaw,pitch:S.pitch};
 const FLY={orbit:['Bogen',30,360,10,'°'],fwd:['Strecke',10,250,5,' m'],back:['Strecke',10,250,5,' m'],up:['Aufstieg',10,120,5,' m'],side:['Strecke',10,250,5,' m']};
 function planFlight(){                      // Weg der Drohne als Punkte, dazu Dauer, Akku und die engste Stelle
+  if(hand) return;
   const F=S.fly, eye0=eyeAlt(), key=JSON.stringify([F,S.drone,S.motif,S.start,S.alt,S.follow,S.follow?0:[S.yaw,S.pitch],S.model,S.fmt,S.zoom,S.tall,house.id,house.n,terrainKey,fogShown()]); if(key===flight.key) return; stopFlight(); flight={key,pts:[],dur:0,at:0,now:null,play:0,note:''};
   const m=MODELS[S.model], w=S.motif?toward(S.drone,S.motif):null, M=w?{x:w.d*Math.sin(w.az*D2R),y:w.d*Math.cos(w.az*D2R),z:ground(S.motif)}:null, len=F.len[F.type], up=F.type==='up', climb=up?len:F.climb, R=w?w.d:0;
   if(F.type==='orbit'&&(!M||R<8||R>250)){flight.note=!M||R>250?'Für einen Kreis muss das Motiv näher sein, höchstens 250 m. Setz auf der Karte ein nahes Motiv, zum Beispiel eine Kapelle oder ein Gipfelkreuz.':'Die Drohne steht direkt über dem Motiv. Zieh sie auf der Karte ein Stück weg.';renderFlight();return;}
@@ -1227,6 +1262,75 @@ function playFlight(){
 }
 function stopFlight(){                      // zurück zum Standbild
   if(!flight.now&&!flight.play) return; flight.play=0; flight.now=null; flight.at=0; showFlight(); syncControls(); drawMap(); requestDraw();
+}
+
+/* ====================== Frei fliegen ======================
+   Die Drohne selbst bewegt sich (S.drone, S.alt, S.yaw, S.pitch). Das Geländenetz bleibt zunächst stehen und wird unterwegs im Hintergrund neu gebaut. */
+const TEMPO=[['ruhig',5,1],['normal',12,1],['4×',12,4]];      // Name, Höchsttempo in m/s, Zeitraffer
+function handStart(){
+  if(hand||!ready||!gl||!meshOk) return; stopFlight(); const was=JSON.parse(JSON.stringify({drone:S.drone,alt:S.alt,yaw:S.yaw,pitch:S.pitch,follow:S.follow,hug:S.hug})), gs=ground(S.start); S.hug=false;
+  hand={was,l:[0,0],r:[0,0],tilt:0,keys:new Set(),v:[0,0,0],spin:0,nod:0,time:0,used:0,last:0,run:false,tempo:1,trail:[{...S.drone}],warn:'',stop:'',check:0,look:null,mesh:false,idle:0};
+  S.alt=Math.max(S.alt,ground(S.drone)+2-gs); const g=handRoof(0,0,eyeAlt()); if(g!==null&&g<1.5) S.alt+=1.5-g;      // nie im Hang oder im Haus beginnen
+  document.body.classList.add('flying'); $('pad').hidden=false; handTempo(1); computeFacts(); renderHand(); handRoom(); sizeStage(); drawMap(); handWake();
+}
+function handOff(){const f=hand; hand=null; if(!f) return null; clearTimeout(f.idle); document.body.classList.remove('flying'); $('pad').hidden=true; for(const id of ['stL','stR']) $(id).lastElementChild.style.transform=''; sizeStage(); return f;}
+function handEnd(keep){                     // Standpunkt übernehmen oder alles zurück
+  const f=handOff(); if(!f) return; if(keep){S.drone={lat:+S.drone.lat.toFixed(6),lon:+S.drone.lon.toFixed(6)};S.alt=clamp(Math.round(S.alt),-100,300);S.yaw=norm360(S.yaw);} else Object.assign(S,f.was);
+  if(keep&&world&&terrainAt&&toward(terrainAt,S.drone).d>2500){openPlace(true);return;}
+  if(meshAt&&toward(meshAt,S.drone).d<1) S.drone={...meshAt}; else{const D={...S.drone};buildMesh(D,()=>Promise.race([loadHouses(D),new Promise(q=>setTimeout(q,2500))]));} apply({geo:true,day:true,time:true});
+}
+const handTempo=i=>{hand.tempo=i;$('padTempo').textContent='Tempo: '+TEMPO[i][0];};
+const handRoom=()=>{if(hand) {document.body.style.setProperty('--padh',$('pad').offsetHeight+'px');document.body.style.setProperty('--stageh',$('stage').offsetHeight+'px');}};      // die Vorschau füllt am Handy den Platz über dem Steuerpult
+function handRoof(x,y,eye){const a=S.houses&&house.at; if(!a) return null; const w=toward(a,S.drone); return w.d>900?null:roofGap(eye,w.d*Math.sin(w.az*D2R)+x,w.d*Math.cos(w.az*D2R)+y,3);}
+function handWake(){const f=hand; if(!f) return; clearTimeout(f.idle); if(!f.run){f.run=true;f.last=performance.now();requestAnimationFrame(handStep);}}
+function handStep(now){
+  const f=hand; if(!f) return; const dt=clamp((now-f.last)/1000,0,.06), m=MODELS[S.model], [,top,fast]=TEMPO[f.tempo], s=dt*fast, K=f.keys, key=(a,b)=>(K.has(a)?1:0)-(K.has(b)?1:0), soft=v=>v*(.4+.6*Math.abs(v)), go=(a,b,T,t)=>a+(b-a)*(1-Math.exp(-t/T)); f.last=now;
+  const turnIn=clamp(f.l[0]+key('arrowright','arrowleft'),-1,1), lift=clamp(f.l[1]+key('arrowup','arrowdown'),-1,1), nod=clamp(f.tilt+key('r','f'),-1,1); let side=f.r[0]+key('d','a'), fwd=f.r[1]+key('w','s'); const len=Math.hypot(side,fwd); if(len>1){side/=len;fwd/=len;}
+  // Blick
+  f.spin=go(f.spin,soft(turnIn)*75,.14,dt); f.nod=go(f.nod,nod*32,.12,dt); if(turnIn||nod) S.follow=false; if(!turnIn&&Math.abs(f.spin)<.4) f.spin=0; if(!nod&&Math.abs(f.nod)<.4) f.nod=0;
+  S.yaw=norm360(S.yaw+f.spin*dt); S.pitch=clamp(S.pitch+f.nod*dt,m.lo,m.hi);
+  // Geschwindigkeit, mit etwas Trägheit
+  const a=S.yaw*D2R, sn=Math.sin(a), cs=Math.cos(a), q=soft(Math.min(1,len)), ux=len?(side*cs+fwd*sn)/Math.min(1,len):0, uy=len?(fwd*cs-side*sn)/Math.min(1,len):0;
+  f.v[0]=go(f.v[0],ux*q*top,.45,s); f.v[1]=go(f.v[1],uy*q*top,.45,s); f.v[2]=go(f.v[2],soft(lift)*(lift>0?Math.min(m.up,top):Math.min(m.down,top)),.3,s); if(!len&&Math.hypot(f.v[0],f.v[1])<.15) f.v[0]=f.v[1]=0; if(!lift&&Math.abs(f.v[2])<.08) f.v[2]=0;
+  const gs=ground(S.start), eye=gs+S.alt, kk=1/(CIRC*Math.cos(S.drone.lat*D2R)), u=E.mercU(S.drone.lon), v=E.mercV(S.drone.lat), sp=Math.hypot(f.v[0],f.v[1]); let dx=f.v[0]*s, dy=f.v[1]*s, dz=f.v[2]*s, stop='';
+  // Hindernisse wie mit Abstandssensor: die Drohne bleibt davor stehen
+  if(sp>.05){
+    const X=f.v[0]/sp, Y=f.v[1]/sp, step=Math.hypot(dx,dy); for(const d of [step,step+4,step+9]){const h=groundUV(u+X*d*kk,v-Y*d*kk); if(h===h&&eye+dz<h+2.5-d*.05){stop='Hang voraus, die Drohne bleibt stehen.';break;}}
+    if(!stop){const g=handRoof(dx,dy,eye+Math.min(0,dz)); if(g!==null&&g<1) stop='Haus voraus, die Drohne bleibt stehen.';}
+    if(!stop){const to={lat:latOf(v-dy*kk),lon:lonOf(u+dx*kk)}; if(world?terrainAt&&toward(terrainAt,to).d>3300&&toward(terrainAt,to).d>toward(terrainAt,S.drone).d:!inRegion(to.lat,to.lon)) stop='Weiter reicht das geladene Gelände nicht. Mit „Hier bleiben“ lädt Gratflug von dort aus neu.';}
+    if(stop){f.v[0]=f.v[1]=0;dx=dy=0;}
+  }
+  if(dx||dy) S.drone={lat:latOf(v-dy*kk),lon:lonOf(u+dx*kk)};
+  if(dz<0){const g=handRoof(0,0,eye+dz); if(g!==null&&g<1){dz=0;f.v[2]=0;stop=stop||'Direkt über einem Haus.';}}
+  const lo=ground(S.drone)+2-gs, alt=S.alt+dz; S.alt=clamp(Math.max(alt,lo),Math.min(-100,S.alt),Math.max(300,lo)); if(alt>300&&dz>0) stop=stop||'Höher als 300 m über dem Start geht es hier nicht.'; if(alt<lo&&dz<0) stop=stop||'Tiefer geht es nicht, hier ist der Boden.'; else if(alt<-100&&dz<0) stop=stop||'Tiefer als 100 m unter dem Start geht es hier nicht.'; if(S.alt!==alt) f.v[2]=0;
+  if(S.follow&&S.motif) aim();
+  const busy=turnIn||lift||nod||len||f.v.some(Boolean)||f.spin||f.nod; if(f.v.some(Boolean)||f.spin){f.time+=s;f.used+=s*handRate(Math.hypot(...f.v));}
+  f.stop=stop; const l=f.trail[f.trail.length-1]; if(toward(l,S.drone).d>6) f.trail.push({...S.drone}); hud();
+  if(now-f.check>250||!busy){f.check=now; computeFacts(); renderHand(); handLook();}
+  const off=meshAt?toward(meshAt,S.drone).d:0; if(off>450&&!f.mesh) handMesh();
+  draw(); drawMap(); if(busy) requestAnimationFrame(handStep); else{f.run=false; if(off>40) f.idle=setTimeout(()=>{if(hand===f&&!f.run&&!f.mesh) handMesh();},1100);}
+}
+function handRate(v){const w=weatherAt(S.t), cold=1-clamp(15-(w&&w.temp!==null?w.temp:15),0,30)*.007; return 100/(MODELS[S.model].hover*51*cold)*power(v)*Math.exp(Math.max(0,eyeAlt())/17800);}      // Prozent je Sekunde
+async function handMesh(){                  // Gelände und Häuser um die jetzige Stelle neu bauen, bis dahin gilt das alte Netz
+  const f=hand, D={...S.drone}; f.mesh=true; try{await buildMesh(D,()=>Promise.race([loadHouses(D),new Promise(q=>setTimeout(q,6000))]));}finally{f.mesh=false;} requestDraw();
+}
+function handLook(){                        // Gipfelnamen und Sonnenbahn für die neue Stelle
+  const f=hand, e=eyeAlt(); if(f.looking||f.look&&toward(f.look,S.drone).d<60&&Math.abs(f.look.e-e)<15) return; f.look={...S.drone,e}; f.looking=true; findVisible().finally(()=>{f.looking=false;});
+}
+function renderHand(){
+  const f=hand, x=facts, fog=fogShown(); $('padG').textContent=nf(Math.round(x.agl))+' m'; $('padS').textContent=x.dStart<5?'darüber':distText(x.dStart); $('padV').textContent=nf(Math.round(Math.hypot(...f.v)*3.6))+' km/h'; $('padA').textContent=f.used<.05?'–':'−'+nf(Math.ceil(f.used))+' %';
+  const t=f.stop||(fog&&eyeAlt()<fog+15?'Du fliegst im Nebel.':x.near>120?nf(Math.round(x.near))+' m bis zum nächsten Boden, erlaubt sind 120 m.':!x.sight?'Vom Start aus ist die Drohne verdeckt.':x.dStart>300?'So weit weg ist die Drohne mit bloßem Auge kaum zu sehen.':''), b=$('padWarn'), on=!!t, text=t||(f.time?'Flugzeit '+secs(f.time)+' min':'Zieh an den Knüppeln, um loszufliegen.'); if(b.textContent!==text) b.textContent=text; b.classList.toggle('on',on); $('padKeys').hidden=f.time>6;
+}
+function handEvents(){
+  for(const [id,k] of [['stL','l'],['stR','r']]){
+    const b=$(id); let p=null; const set=e=>{if(!hand) return; const r=b.getBoundingClientRect(), R=r.width*.36; let x=(e.clientX-r.left-r.width/2)/R, y=-(e.clientY-r.top-r.height/2)/R; const n=Math.hypot(x,y); if(n>1){x/=n;y/=n;} b.lastElementChild.style.transform='translate('+x*R+'px,'+-y*R+'px)'; const z=v=>Math.abs(v)<.14?0:Math.sign(v)*(Math.abs(v)-.14)/.86; hand[k]=[z(x),z(y)]; handWake();}, off=e=>{if(p!==e.pointerId) return; p=null; b.lastElementChild.style.transform=''; if(hand){hand[k]=[0,0];handWake();}};
+    b.addEventListener('pointerdown',e=>{if(p!==null) return; e.preventDefault(); p=e.pointerId; try{b.setPointerCapture(p);}catch(_){} set(e);}); b.addEventListener('pointermove',e=>{if(p===e.pointerId) set(e);}); for(const n of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(n,off);
+  }
+  for(const b of $('padTilt').querySelectorAll('button')){const set=v=>{if(hand){hand.tilt=v;handWake();}}; b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}set(+b.dataset.d);}); for(const n of ['pointerup','pointercancel','lostpointercapture','blur']) b.addEventListener(n,()=>set(0)); b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(+b.dataset.d);}}); b.addEventListener('keyup',()=>set(0)); b.addEventListener('contextmenu',e=>e.preventDefault());}
+  $('freeBtn').addEventListener('click',handStart); $('padKeep').addEventListener('click',()=>handEnd(true)); $('padOff').addEventListener('click',()=>handEnd(false)); $('padTempo').addEventListener('click',()=>{if(hand) handTempo((hand.tempo+1)%TEMPO.length);});
+  $('pad').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  addEventListener('keydown',e=>{if(!hand||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const k=e.key.toLowerCase(); if(k==='escape'){handEnd(false);return;} if(/^(w|a|s|d|r|f|arrow(up|down|left|right))$/.test(k)){e.preventDefault();hand.keys.add(k);handWake();}});
+  addEventListener('keyup',e=>{if(hand) hand.keys.delete(e.key.toLowerCase());}); addEventListener('blur',()=>{if(hand) hand.keys.clear();});
 }
 
 /* ====================== Licht auf dem Motiv ====================== */
@@ -1550,7 +1654,7 @@ function cleanShot(o){                      // nur bekannte Felder in sinnvollen
 }
 const keepShots=()=>{try{localStorage.setItem(LIST_KEY,JSON.stringify(shots.map(({r,pick,...s})=>s)));return true;}catch(e){return false;}};
 function markShot(){                        // das Bild, wie es jetzt in der Vorschau steht
-  if(!ready) return; const p=target(), s=sunAt(S.t,p), has=setProbe(), hz=[], same=shots.find(q=>q.t===S.t&&q.alt===S.alt&&q.model===S.model&&Math.abs(q.yaw-norm360(S.yaw))<.5&&Math.abs(q.pitch-S.pitch)<.5&&toward(q.drone,S.drone).d<2&&toward(q.start,S.start).d<2);
+  if(!ready) return; S.alt=Math.round(S.alt); const p=target(), s=sunAt(S.t,p), has=setProbe(), hz=[], same=shots.find(q=>q.t===S.t&&q.alt===S.alt&&q.model===S.model&&Math.abs(q.yaw-norm360(S.yaw))<.5&&Math.abs(q.pitch-S.pitch)<.5&&toward(q.drone,S.drone).d<2&&toward(q.start,S.start).d<2);
   if(!same){
     if(shots.length>=LIST_MAX){rateNote='Mehr als '+LIST_MAX+' Bilder passen nicht in die Liste. Lösche zuerst eines.';toList();return;}
     if(has) for(let az=0;az<360;az++){let lo=-3,hi=70;for(let i=0;i<9;i++){const m=(lo+hi)/2;if(E.light('motif',az,m,0,1)[0]>127) hi=m;else lo=m;}hz.push(Math.round((lo+hi)*50)/100);}      // Berghorizont am Motiv, damit das Licht auch ohne Gelände stimmt
@@ -1790,6 +1894,7 @@ function drawMap(){
     }
     mc.beginPath();mc.arc(A[0],A[1],19,0,7);mc.fillStyle='#1450b8';mc.fill();mc.lineWidth=2;mc.strokeStyle='#fff';mc.stroke(); mc.lineWidth=3;mc.beginPath();for(const q of [[-5,-7,-5,7],[5,-7,5,7],[-5,0,5,0]]){mc.moveTo(A[0]+q[0],A[1]+q[1]);mc.lineTo(A[0]+q[2],A[1]+q[3]);}mc.stroke();
     const Q=pose(), m2=sc/(CIRC*Math.cos(S.drone.lat*D2R)), P3=q=>[D[0]+q.x*m2,D[1]-q.y*m2]; if(!drag&&flight.pts.length&&(flight.now||S.tab==='Cam')&&S.fly.type!=='up'){mc.beginPath();flight.pts.forEach((q,i)=>mc[i?'lineTo':'moveTo'](...P3(q)));for(const [c,b] of [['#fff',6],['#0c1b33',3]]){mc.strokeStyle=c;mc.lineWidth=b;mc.lineJoin='round';mc.stroke();}}
+    if(hand&&hand.trail.length>1){mc.beginPath();[...hand.trail,S.drone].forEach((q,i)=>mc[i?'lineTo':'moveTo'](...P2(q)));for(const [c,b] of [['#fff',6],['#0c1b33',3]]){mc.strokeStyle=c;mc.lineWidth=b;mc.lineJoin='round';mc.stroke();}}
     mc.save();mc.translate(...P3(Q));mc.beginPath();mc.arc(0,0,13,0,7);mc.fillStyle='#ff6a13';mc.fill();mc.lineWidth=2;mc.strokeStyle='#0c1b33';mc.stroke();mc.rotate(Q.yaw*D2R);mc.beginPath();mc.moveTo(0,-9);mc.lineTo(6.5,6);mc.lineTo(0,2.5);mc.lineTo(-6.5,6);mc.closePath();mc.fillStyle='#0c1b33';mc.fill();mc.restore();
     if(more) drawMap();
   });
@@ -1836,17 +1941,18 @@ function mapEvents(){
 }
 
 /* ====================== Bedienung ====================== */
+function hud(){$('hudText').textContent=nf(Math.round(S.alt))+' m   '+Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw)+'   '+nf(Math.round(S.pitch)||0)+'°'; $('aimBtn').setAttribute('aria-pressed',String(S.follow)); $('aimBtn').textContent=S.follow?'Motiv im Blick':'Zum Motiv';}
 function syncControls(){
   const m=MODELS[S.model], p=$('pitch'); p.min=m.lo; p.max=m.hi; $('alt').value=S.alt; $('yaw').value=Math.round(norm360(S.yaw))%360; p.value=Math.round(S.pitch);
   $('altO').textContent=nf(Math.round(S.alt))+' m'; $('yawO').textContent=Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw); $('pitchO').textContent=nf(Math.round(S.pitch)||0)+'°';
-  $('hudText').textContent=nf(Math.round(S.alt))+' m   '+Math.round(norm360(S.yaw))%360+'° '+compass(S.yaw)+'   '+nf(Math.round(S.pitch)||0)+'°'; $('aimBtn').setAttribute('aria-pressed',String(S.follow)); $('aimBtn').textContent=S.follow?'Motiv im Blick':'Zum Motiv';
+  hud();
   $('model').value=S.model; $('tallBox').hidden=!m.tall; for(const [id,v] of [['fmtSeg',S.fmt],['zoomSeg',String(S.zoom)],['tallSeg',S.tall?'1':'0'],['tapSeg',S.tap]]) for(const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===v));
   $('camNote').textContent='Feste Blende f/'+nf(m.f,1)+', Neigung '+nf(m.lo)+'° bis '+m.hi+'°.'+(S.model==='air2'?' Über 0° geht es nur, wenn der erweiterte Neigungsbereich eingeschaltet ist.':'')+(S.zoom>1?' Der Ausschnitt 2× entspricht 48 mm Kleinbild und kostet Auflösung.':'');
   $('cloudBtn').setAttribute('aria-pressed',String(S.clouds)); $('shadeBtn').setAttribute('aria-pressed',String(S.shade)); for(const b of $('layerSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===S.layer)); for(const b of $('surfSeg').children) b.setAttribute('aria-pressed',String(b.dataset.v===surfMode())); $('homeBtn').disabled=toward(S.start,S.drone).d<1; $('placeName').textContent=S.name;
 }
 function apply(o){
   if(!ready) return; if(S.hug){const a=S.alt; hugFog(); if(S.alt!==a) o.geo=true;} computeFacts(); computeSite(); if(S.follow) aim();
-  if(o.day){computeDay();wantYear();} if(o.mesh){buildMesh();loadHouses();} if(o.geo||o.day) wantVisible(); if(o.time||o.day){wantLight();wantShade();}
+  if(o.day){computeDay();wantYear();} if(o.mesh){buildMesh();loadHouses({...S.drone});} if(o.geo||o.day) wantVisible(); if(o.time||o.day){wantLight();wantShade();}
   syncControls(); renderFacts(); renderTime(); renderWx(); renderTrip(); renderHug(); planFlight(); if(flight.now) showFlight(); if(o.geo||o.mesh||o.plan) planWeek(); wantWx(); wantZones(); drawMap(); requestDraw(); save();
 }
 function goMinute(m){S.t=dayStart()+m*60000;apply({time:true});}
@@ -1879,7 +1985,7 @@ function setPlace(lat,lon,name){
 }
 let wishYaw=null;                           // Blickrichtung aus einem Link, danach richtet sich das Motiv
 async function openPlace(keep){             // Gelände holen, dann alles neu rechnen
-  const center=keep?S.drone:S.start, ok=await loadTerrain(center); if(ok===null) return;
+  handOff(); const center=keep?S.drone:S.start, ok=await loadTerrain(center); if(ok===null) return;
   if(!ok){busy(null);say(world?'Hier ließen sich keine Höhen laden. Versuch es noch einmal.':'Ohne Verbindung geht nur das Gebiet zwischen Garmisch, Tegernsee und Brenner.');placeOpen(true);if(!ORD.length) busy('Kein Gelände geladen. Wähle oben einen anderen Ort.',0);return;}
   peaks=await loadPeaks(center); ready=true; if(!S.motif) S.motif=pickMotif(wishYaw); wishYaw=null; busy('Vorschau wird gebaut …');
   apply({mesh:true,geo:true,day:true}); fitMap(); const w=setInterval(()=>{if(meshOk||!gl){clearInterval(w);busy(null);}},40);
@@ -1938,8 +2044,9 @@ function restore(){
   f.addEventListener('pointerdown',e=>{if(e.target.closest('button')||last) return;last=[e.pointerId,e.clientX,e.clientY];f.setPointerCapture(e.pointerId);});
   f.addEventListener('pointermove',e=>{if(!last||last[0]!==e.pointerId||!ready) return;const l=lens(),k=2*Math.atan(l.w)/D2R/f.clientWidth;turn(-(e.clientX-last[1])*k/Math.max(.35,Math.cos(S.pitch*D2R)),(e.clientY-last[2])*k);last=[e.pointerId,e.clientX,e.clientY];});
   for(const n of ['pointerup','pointercancel']) f.addEventListener(n,()=>{last=null;});
-  f.addEventListener('keydown',e=>{const k={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key];if(k&&e.target===f&&ready){e.preventDefault();turn(...k);}});
-  const size=new ResizeObserver(()=>{sizeStage();drawBar();wantYear();wantShade();drawMap();}); size.observe($('stage')); size.observe($('mapBox')); size.observe($('barBox')); size.observe($('yearBox'));
+  f.addEventListener('keydown',e=>{const k={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key];if(k&&e.target===f&&ready&&!hand){e.preventDefault();turn(...k);}});
+  handEvents();
+  const size=new ResizeObserver(()=>{sizeStage();drawBar();wantYear();wantShade();drawMap();}); size.observe($('stage')); size.observe($('mapBox')); size.observe($('barBox')); size.observe($('yearBox')); {const o=new ResizeObserver(handRoom);o.observe($('pad'));o.observe($('stage'));}
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{requestDraw();drawBar();drawMap();});
   showTab(S.tab); syncControls(); sizeStage();
   openPlace(false).then(()=>{if(first&&day&&day.best) goMinute((day.best.a+day.best.b)>>1); if(S.tab==='List'||!$('tabs').offsetParent) enterList();});
