@@ -2010,6 +2010,7 @@ function restore(){
   restore(); if(takeLink()) first=false;
   for(const k in MODELS) $('model').add(new Option(MODELS[k].name,k));
   let webgl=true; try{webgl=initGL();}catch(e){webgl=false;gl=null;console.error(e);}
+  if(!webgl){$('freeBtn').disabled=true;$('freeBox').lastElementChild.textContent='Zum freien Fliegen braucht dein Browser 3D-Grafik (WebGL 2).';}
   if(!webgl) $('frame').style.background='linear-gradient(#5b86c9,#cfdcec 60%,#7c8b78 60%)';
   for(const k of ['glBtn','glLink','gaBtn','gaLink']) for(const n of ['pointerdown','focus','click','contextmenu']) $(k).addEventListener(n,()=>{if(S.drone) setGl();});
   $('placeBtn').addEventListener('click',()=>placeOpen($('place').hidden));
